@@ -1,0 +1,78 @@
+---
+// Pagina NASCosta: non è nel menu, non è nel footer, non viene indicizzata.
+// Si raggiunge solo con il link diretto: https://www.pietronoli.it/materiali-corsi
+//
+// COME AGGIORNARLA
+// 1. Su Dropbox crea una cartella per ogni corso e carica i file.
+// 2. Sulla cartella: Condividi → Crea link → copia il link.
+// 3. Qui sotto, nell'elenco "corsi", incolla il link nel campo "link".
+//
+// Se il tuo piano Dropbox lo permette, imposta sul link una password
+// e comunicala agli studenti all'inizio del corso (campo "password" = true
+// mostra solo un promemoria agli studenti, NON contiene la password).
+const corsi = [
+  {
+    titolo: 'Power BI — Corso base',
+    descrizione: 'Slide, dataset di esempio e file .pbix degli esercizi.',
+    link: 'https://www.dropbox.com/scl/fo/INCOLLA-QUI-IL-LINK-POWER-BI-BASE',
+    password: true,
+  },
+  {
+    titolo: 'Power BI — Corso avanzato (DAX e modellazione)',
+    descrizione: 'Slide, dataset e soluzioni degli esercizi.',
+    link: 'https://www.dropbox.com/scl/fo/INCOLLA-QUI-IL-LINK-POWER-BI-AVANZATO',
+    password: true,
+  },
+  {
+    titolo: 'IBM Cognos Analytics',
+    descrizione: 'Manuali, package di esempio ed esercitazioni.',
+    link: 'https://www.dropbox.com/scl/fo/INCOLLA-QUI-IL-LINK-COGNOS',
+    password: true,
+  },
+  {
+    titolo: 'Intelligenza Artificiale per il business',
+    descrizione: 'Slide, prompt di esempio e materiali dei laboratori.',
+    link: 'https://www.dropbox.com/scl/fo/INCOLLA-QUI-IL-LINK-AI',
+    password: true,
+  },
+];
+---
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Materiali dei corsi — Pietro Noli</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    body { font-family: -apple-system, 'Segoe UI', sans-serif; max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem 4rem; line-height: 1.65; color: #222; }
+    h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+    .meta { color: #666; font-size: 0.95rem; margin-bottom: 2rem; }
+    .corso { border: 1px solid #ddd; border-radius: 6px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: #fafafa; }
+    .corso h2 { font-size: 1.05rem; margin: 0 0 0.25rem; }
+    .corso p { margin: 0 0 0.75rem; color: #555; font-size: 0.95rem; }
+    .btn { display: inline-block; background: #16357d; color: #fff; text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.95rem; }
+    .btn:hover { background: #0f2760; }
+    .pw { color: #8a5a00; font-size: 0.85rem; margin-left: 0.75rem; }
+    .nota { color: #666; font-size: 0.9rem; margin-top: 2rem; }
+    a { color: #16357d; }
+  </style>
+</head>
+<body>
+  <h1>Materiali dei corsi</h1>
+  <p class="meta">Area riservata agli studenti. Scarica i file del tuo corso dal pulsante qui sotto.</p>
+
+  {corsi.map((c) => (
+    <div class="corso">
+      <h2>{c.titolo}</h2>
+      <p>{c.descrizione}</p>
+      <a class="btn" href={c.link} target="_blank" rel="noopener noreferrer">Apri la cartella su Dropbox</a>
+      {c.password && <span class="pw">Password comunicata in aula</span>}
+    </div>
+  ))}
+
+  <p class="nota">
+    Problemi con il download? Scrivi a <a href="mailto:pietro@pietronoli.it">pietro@pietronoli.it</a>.
+  </p>
+</body>
+</html>
