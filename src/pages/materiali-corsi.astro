@@ -14,23 +14,29 @@ const corsi = [
   {
     titolo: '1. Corso di Power BI (PL-300)',
     descrizione: 'Slide, files per gli esercizi e file .pbix per ogni capitolo.',
-    link: 'https://www.dropbox.com/scl/fo/zx0xfw3cghn4pxxdc1imw/h?rlkey=6igbxnhk7szf3zian8pwikapf&st=mbl0njfv&dl=0',
+    link: 'https://www.dropbox.com/scl/fo/zx0xfw3cghn4pxxdc1imw/h?rlkey=6igbxnhk7szf3zian8pwikapf&st=mbl0njfv&dl=1,
     password: true,
   },
   {
-    titolo: 'Power BI — Corso avanzato (DAX e modellazione)',
-    descrizione: 'Slide, dataset e soluzioni degli esercizi.',
-    link: 'https://www.dropbox.com/scl/fo/INCOLLA-QUI-IL-LINK-POWER-BI-AVANZATO',
+    titolo: '2. Corso di Power Automate',
+    descrizione: 'Slides.',
+    link: 'https://www.dropbox.com/scl/fo/52i4n5du0ey5h0fx25ydb/AJgbkpMDkogl1O2YnIIIosA?rlkey=bup91ok21z416eir6endfzrr6&st=pea2cotb&dl=1',
     password: true,
   },
   {
-    titolo: 'IBM Cognos Analytics',
-    descrizione: 'Manuali, package di esempio ed esercitazioni.',
-    link: 'https://www.dropbox.com/scl/fo/INCOLLA-QUI-IL-LINK-COGNOS',
+    titolo: '3. Corso di Power Apps',
+    descrizione: 'Slides e files per esercitazioni.',
+    link: 'https://www.dropbox.com/scl/fo/w5gpto3ock0gs8u6d09z5/AJ-c8-6S_4ycf48Tfxp_K30?rlkey=va3w1wokdtzxizrii4vkvtcvu&st=sdo6se01&dl=1',
     password: true,
   },
   {
-    titolo: 'Intelligenza Artificiale per il business',
+    titolo: '4. Corso base di Intelligenza Artificiale (AI-900)',
+    descrizione: 'Slide, prompt di esempio e materiali dei laboratori.',
+    link: 'https://www.dropbox.com/scl/fo/dj56mty3soajq0z64gt9q/AErXNecnFtBFrxOMmasYk5w?rlkey=q0gj778tp791s4ajgdvzg8bmg&st=s4ypuvdp&dl=1',
+    password: true,
+  },
+  {
+    titolo: '5. Corso avanzato di Intelligenza Artificiale (AI-103)',
     descrizione: 'Slide, prompt di esempio e materiali dei laboratori.',
     link: 'https://www.dropbox.com/scl/fo/INCOLLA-QUI-IL-LINK-AI',
     password: true,
@@ -66,7 +72,7 @@ const corsi = [
     <div class="corso">
       <h2>{c.titolo}</h2>
       <p>{c.descrizione}</p>
-      <a class="btn" href={c.link} target="_blank" rel="noopener noreferrer">Apri la cartella su Dropbox</a>
+      <a class="btn" href={c.link} target="_blank" rel="noopener noreferrer">Scarica</a>
       {c.password && <span class="pw">Password comunicata in aula</span>}
     </div>
   ))}
