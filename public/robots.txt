@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /celle
 Disallow: /materiali-corsi
+Disallow: /celle/virtual-tour-360/
 
 Sitemap: https://www.pietronoli.it/sitemap.xml
