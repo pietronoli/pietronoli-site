@@ -1,0 +1,35 @@
+---
+import { videos } from '../data/videos';
+---
+{videos.length > 0 && (
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Interviste</p>
+      <h2 style="margin-bottom:2rem;">Mi puoi sentire parlare di BI e AI</h2>
+      <div class="grid grid--2">
+        {videos.map((v) => (
+          <div>
+            <div class="video-frame" data-yt={v.id}>
+              <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt={v.title} loading="lazy" />
+              <button class="video-play" aria-label={`Riproduci: ${v.title}`}>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            </div>
+            <h3 style="margin-top:0.9rem;">{v.title}</h3>
+            <p style="color:var(--text-secondary); font-size:0.93rem;">{v.caption}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+<script>
+  // Il video di YouTube viene caricato solo quando si clicca: la pagina resta veloce
+  // e nessun dato viene inviato a YouTube prima del click.
+  document.querySelectorAll<HTMLElement>('[data-yt]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.yt;
+      el.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    }, { once: true });
+  });
+</script>
