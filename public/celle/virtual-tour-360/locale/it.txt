@@ -1,0 +1,68 @@
+#: locale=it
+
+## Tour
+
+### Description
+
+### Title
+tour.name = Celle Ligure
+
+## Skin
+
+### Button
+Button_313FF631_3C98_F4A9_41B8_1175346E897B.label = PLANIMETRIA on/off
+Button_32E64B38_3C98_1CA7_419F_44C5E365C600.label = PLANIMETRIA on/off
+
+### Tooltip
+IconButton_2BA08D57_27D5_1D6A_4154_DFBB286859B2.toolTip = Fullscreen
+
+## Media
+
+### Title
+map_2A0F2C67_27DC_E32B_41C1_DA1CDB756560.label = Piantina Celle 41_bis
+panorama_11406A63_1F04_C950_41A3_1BB93E121EB6.label = cameretta360
+panorama_1144BADA_1F07_4971_416E_F981C67C9766.label = sala360
+panorama_114FDCFC_1F07_4930_41BB_999CA96E68DE.label = matrimoniale360
+panorama_1207D3B3_19A8_76BB_41A6_5035A74BB676.label = bagno360
+panorama_166D98A7_1F03_C9D0_41B2_849FA3240E0B.label = ingresso360
+panorama_2CB43D39_27D7_1D27_41B3_4EDACA22C894.label = cucina360
+
+## Hotspot
+
+### Tooltip
+HotspotMapOverlayArea_0496374A_0B6C_67C6_419E_58DC815600D4.toolTip = Ingresso
+HotspotMapOverlayArea_1A335002_0B6C_D946_4199_9B03DBF035E0.toolTip = Balcone
+HotspotMapOverlayArea_1ABF0D74_0B6B_EBC2_4184_524EBDE630AA.toolTip = Cucina \
+
+HotspotMapOverlayArea_1AD7A69B_0B6C_3946_4184_B77167189134.toolTip = Sala \
+
+HotspotMapOverlayArea_1AF8EBB1_0B74_6F42_41A3_DE335385EA22.toolTip = Camera matrimoniale
+HotspotMapOverlayArea_1AF92734_0B74_E742_41A6_A7498BE0B287.toolTip = Bagno
+HotspotMapOverlayArea_1BFD1F49_0B6C_27C2_41A2_B37FF6444BEC.toolTip = Camera doppia
+HotspotPanoramaOverlayArea_0E769822_1E14_00C3_41B2_8A59FAC48DE6.toolTip =  \
+
+HotspotPanoramaOverlayArea_0E7F1F6A_1E14_3F40_41B8_5E74700DFC05.toolTip =  \
+
+HotspotPanoramaOverlayArea_0EBF0B23_1E14_00C1_4198_CC94F29231AF.toolTip =  \
+
+HotspotPanoramaOverlayArea_0F17732A_1E14_00C1_419B_E12D7E9D84DA.toolTip =  \
+
+HotspotPanoramaOverlayArea_1027D23C_1F04_B930_41BC_5BE9F32C63C2.toolTip =  \
+
+HotspotPanoramaOverlayArea_108C0F77_1F1D_4730_41B3_07185B3FB772.toolTip =  \
+
+HotspotPanoramaOverlayArea_1168CC4F_1F05_496F_4182_0FDA0A298974.toolTip =  \
+
+HotspotPanoramaOverlayArea_11748C4F_1F03_C96F_4190_F8F81BAA1868.toolTip =  \
+
+HotspotPanoramaOverlayArea_1189C5CF_1F1D_7B50_41A7_A3F37181BD06.toolTip =  \
+
+HotspotPanoramaOverlayArea_11D4EC73_1E2C_0140_41B7_A2648F6C0F08.toolTip =  \
+
+HotspotPanoramaOverlayArea_11EA7310_1F1C_B8F0_41BB_5FFD18997EDD.toolTip =  \
+
+HotspotPanoramaOverlayArea_12C18E11_1F1F_C8F3_41B5_018413827896.toolTip =  \
+
+HotspotPanoramaOverlayArea_12CB85A5_1F04_BBD0_41B1_143007F04853.toolTip =  \
+
+HotspotPanoramaOverlayArea_13139474_1DFC_0140_418F_0D3CDA2B17A4.toolTip =  \
