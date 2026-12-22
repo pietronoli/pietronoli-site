@@ -47,6 +47,20 @@ const known = new Set(rooms.map((r) => r.img));
 const has = (f: string) => files.includes(f);
 const extra = files.filter((f) => f !== heroFile && f !== panoFile && !known.has(f));
 
+// CARRELLATA: tutte le foto in public/img/celle/carrellata/ (in ordine alfabetico).
+const carDir = path.join(dir, 'carrellata');
+const carrellata = fs.existsSync(carDir)
+  ? fs.readdirSync(carDir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort()
+  : [];
+
+// TARIFFE E DISPONIBILITÀ: una riga per periodo. Se l'elenco è vuoto, la tabella non compare.
+// stato: 'libero' | 'occupato'. Esempio di riga:
+//   { periodo: 'Giugno', prezzo: '€ 000', stato: 'libero' }
+const tariffe: { periodo: string; prezzo: string; stato: 'libero' | 'occupato'; nota?: string }[] = [];
+const aggiornamento = ''; // es. 'Aggiornato al 22 dicembre 2026'
+
+const mapQuery = encodeURIComponent('Via Trentun 41, 17015 Celle Ligure SV');
+
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'Apartment',
@@ -158,6 +172,26 @@ const ld = {
     .gal figure { margin: 0; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid #efe6d3; }
     .gal figure a { display: block; overflow: hidden; }
     .gal figcaption { padding: 0.6rem 0.8rem 0.7rem; font-size: 0.9rem; color: var(--muted); }
+    .plan { display: block; margin-top: 1rem; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 0.8rem; max-width: 880px; }
+    .plan img { width: 100%; height: auto; display: block; }
+    .car { position: relative; }
+    .car-track { display: flex; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; padding-bottom: 0.6rem; outline-offset: 4px; }
+    .car-item { flex: 0 0 min(82%, 560px); margin: 0; scroll-snap-align: center; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); overflow: hidden; }
+    .car-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+    .car-item figcaption { padding: 0.6rem 0.9rem 0.8rem; font-size: 0.92rem; color: var(--muted); }
+    .car-btn { position: absolute; top: 40%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: var(--sea-deep); font-size: 1.8rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+    .car-btn.prev { left: 0.5rem; } .car-btn.next { right: 0.5rem; }
+    .car-btn:hover { background: #fff; }
+    .map { margin-top: 1.2rem; border-radius: var(--radius); overflow: hidden; border: 1px solid #efe6d3; }
+    .map iframe { width: 100%; height: 380px; border: 0; display: block; }
+    .table-wrap { overflow-x: auto; margin-top: 0.8rem; }
+    .rates { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
+    .rates th, .rates td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
+    .rates th { background: var(--sea-deep); color: #fff; font-weight: 600; }
+    .rates .nota { color: var(--muted); font-size: 0.9rem; }
+    .stato { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700; }
+    .stato.libero { background: #dff3e3; color: #1b6b32; }
+    .stato.occupato { background: #fbe0dc; color: #a33224; }
     .pano { margin-top: 0.4rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .pano img { height: clamp(220px, 34vw, 400px); width: auto; min-width: 100%; max-width: none; object-fit: cover; }
     .hint { color: var(--muted); margin-top: 0.5rem; }
@@ -304,6 +338,38 @@ const ld = {
     )}
 
     <section>
+      <div class="wrap">
+        <h2>La piantina</h2>
+        <p class="intro">Tre camere ben separate: sala con cucinino, camera matrimoniale e camera doppia, con due balconi. Clicca sull'immagine per ingrandirla.</p>
+        <a class="plan" href="/img/piantina-celle.png" target="_blank" rel="noopener">
+          <img src="/img/piantina-celle.png" alt="Piantina dell'appartamento: ingresso, sala, cucinino, camera matrimoniale, camera doppia, bagno e due balconi" loading="lazy" />
+        </a>
+      </div>
+    </section>
+
+    {carrellata.length > 0 && (
+      <section>
+        <div class="wrap">
+          <h2>Una carrellata di foto</h2>
+          <div class="car" id="car">
+            <div class="car-track" id="car-track" tabindex="0" aria-label="Carrellata di foto, scorri di lato">
+              {carrellata.map((f) => (
+                <figure class="car-item">
+                  <a href={`/img/celle/carrellata/${f}`} target="_blank" rel="noopener">
+                    <img src={`/img/celle/carrellata/${f}`} alt={caption(f)} loading="lazy" />
+                  </a>
+                  <figcaption>{caption(f)}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <button class="car-btn prev" id="car-prev" type="button" aria-label="Foto precedente">‹</button>
+            <button class="car-btn next" id="car-next" type="button" aria-label="Foto successiva">›</button>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section>
       <div class="wrap two">
         <div class="card">
           <h3>Dotazioni incluse</h3>
@@ -315,7 +381,7 @@ const ld = {
           <p class="small">Ogni affittuario è chiamato a dotarsi di lenzuola, federe e asciugamani.</p>
         </div>
         <div class="card">
-          <h3>Disponibilità e tariffe</h3>
+          <h3>Condizioni di affitto</h3>
           <p>
             Affitto per uso vacanza, a singoli mesi (massimo 3-4 mesi). I prezzi indicati sono comprensivi di
             tutte le utenze e delle spese condominiali. Per prenotare è sufficiente il versamento di un terzo della
@@ -327,6 +393,32 @@ const ld = {
       </div>
     </section>
 
+    {tariffe.length > 0 && (
+      <section id="tariffe">
+        <div class="wrap">
+          <h2>Tariffe e disponibilità</h2>
+          {aggiornamento && <p class="small">{aggiornamento}</p>}
+          <div class="table-wrap">
+            <table class="rates">
+              <thead>
+                <tr><th>Periodo</th><th>Tariffa mensile</th><th>Disponibilità</th></tr>
+              </thead>
+              <tbody>
+                {tariffe.map((r) => (
+                  <tr>
+                    <td>{r.periodo}{r.nota && <span class="nota"> — {r.nota}</span>}</td>
+                    <td>{r.prezzo}</td>
+                    <td><span class={`stato ${r.stato}`}>{r.stato === 'libero' ? 'Libero' : 'Occupato'}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="small">I prezzi comprendono utenze e spese condominiali. Per conferma delle date, scrivimi o chiamami.</p>
+        </div>
+      </section>
+    )}
+
     <section>
       <div class="wrap">
         <h2>Dove si trova</h2>
@@ -335,6 +427,16 @@ const ld = {
           vecchia, 10 minuti dalla stazione ferroviaria. Celle Ligure è a un'ora e mezza da Milano, tra Genova
           (40 km) e Savona (8 km), con Bandiera Blu dal 2011.
         </p>
+        <div class="map">
+          <iframe
+            title="Mappa: posizione dell'appartamento a Celle Ligure"
+            src={`https://maps.google.com/maps?q=${mapQuery}&hl=it&z=15&output=embed`}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <p class="small"><a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener">Apri la mappa e le indicazioni stradali in Google Maps</a></p>
       </div>
     </section>
 
@@ -361,5 +463,14 @@ const ld = {
     <a class="a2" href="https://wa.me/393355659346" target="_blank" rel="noopener">WhatsApp</a>
     <a class="a2" href={tourUrl} target="_blank" rel="noopener">Tour 360°</a>
   </nav>
+  <script is:inline>
+    (function () {
+      var t = document.getElementById('car-track');
+      if (!t) return;
+      function step() { var i = t.querySelector('.car-item'); return i ? i.getBoundingClientRect().width + 14 : 300; }
+      document.getElementById('car-prev').addEventListener('click', function () { t.scrollBy({ left: -step() }); });
+      document.getElementById('car-next').addEventListener('click', function () { t.scrollBy({ left: step() }); });
+    })();
+  </script>
 </body>
 </html>
