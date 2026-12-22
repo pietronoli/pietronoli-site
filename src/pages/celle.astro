@@ -1,6 +1,12 @@
 ---
 // Pagina Celle Ligure — stile vacanza. Pagina autonoma: nessun menu, nessun footer del sito.
-// FOTO: metti le immagini in public/img/celle/ (jpg, png o webp).
+// FOTO: in public/img/celle/
+//   - hero.jpg      -> grande foto in alto
+//   - panorama.jpg  -> striscia panoramica ("La vista dal balcone")
+//   - carrellata/   -> le foto della "carrellata" (ordine alfabetico)
+//   - ambienti/     -> UNA CARTELLA PER AMBIENTE (es. 02-sala/). La prima foto è la copertina della scheda,
+//                      tutte insieme formano la galleria che si apre cliccando sulla scheda.
+// (Quanto segue sulle didascalie vale per tutte le cartelle.)
 //   - hero.jpg  -> grande foto in alto (consigliata: vista mare o balcone, orizzontale)
 //   - panorama.jpg -> striscia panoramica larga (sezione "La vista dal balcone")
 //   - tutte le altre foto compaiono da sole nella galleria, in ordine alfabetico.
@@ -21,6 +27,7 @@ const caption = (f: string) => {
   const t = f.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim();
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
+const isImg = (f: string) => /\.(jpe?g|png|webp)$/i.test(f);
 
 const tourUrl = '/celle/virtual-tour-360/index.htm';
 
@@ -33,25 +40,33 @@ const badges = [
 
 // Ogni scheda unisce foto + descrizione. "img" è il nome del file in public/img/celle/.
 // Se il file manca, la scheda compare lo stesso, senza foto.
-const rooms = [
-  { t: 'L\'ingresso', d: 'Ingresso con panca, da cui si accede a tutte le stanze.', img: 'ingresso.jpg' },
-  { t: 'La sala con tavolo e divano letto', d: 'Divano letto matrimoniale, tavolo fino a 6 posti, armadio e televisore.', img: 'sala.jpg' },
-  { t: 'Il cucinino', d: 'Lavandino, frigorifero, fornello a gas e forno a microonde.', img: 'cucinino.jpg' },
-  { t: 'La camera matrimoniale', d: 'Con grande armadio.', img: 'camera-matrimoniale.jpg' },
-  { t: 'La camera doppia', d: 'Due letti singoli, armadio, tavolo e due sedie.', img: 'camera-doppia.jpg' },
-  { t: 'Il bagno', d: 'Box doccia, lavatrice, lavandino, water e bidet.', img: 'bagno.jpg' },
-  { t: 'I balconi', d: 'Due balconi con vista sulla vallata e sul mare.', img: 'balconi.jpg' },
-  { t: 'I posti auto coperti', d: 'Due posti auto coperti: box chiudibile e posto antistante.', img: 'posti-auto.jpg' },
-  { t: 'Il condominio', d: 'Condominio "Sol Levante II", in zona tranquilla.', img: 'edificio.jpg' }
-];
-const known = new Set(rooms.map((r) => r.img));
-const has = (f: string) => files.includes(f);
-const extra = files.filter((f) => f !== heroFile && f !== panoFile && !known.has(f));
+// Titolo e descrizione di ogni ambiente. La chiave è il nome della cartella senza il numero iniziale.
+const ambInfo: Record<string, { t: string; d: string }> = {
+  'ingresso': { t: "L'ingresso", d: 'Ingresso con panca, da cui si accede a tutte le stanze.' },
+  'sala': { t: 'La sala con tavolo e divano letto', d: 'Divano letto matrimoniale, tavolo fino a 6 posti, armadio e televisore.' },
+  'cucinino': { t: 'Il cucinino', d: 'Lavandino, frigorifero, fornello a gas e forno a microonde.' },
+  'camera-matrimoniale': { t: 'La camera matrimoniale', d: 'Con grande armadio.' },
+  'camera-doppia': { t: 'La camera doppia', d: 'Due letti singoli, armadio, tavolo e due sedie.' },
+  'bagno': { t: 'Il bagno', d: 'Box doccia, lavatrice, lavandino, water e bidet.' },
+  'balconi': { t: 'I balconi', d: 'Due balconi con vista sulla vallata e sul mare.' },
+  'posti-auto-coperti': { t: 'I posti auto coperti', d: 'Due posti auto coperti: box chiudibile e posto antistante.' },
+  'condominio': { t: 'Il condominio', d: 'Condominio "Sol Levante II", in zona tranquilla.' }
+};
+const ambDir = path.join(dir, 'ambienti');
+const rooms = (fs.existsSync(ambDir) ? fs.readdirSync(ambDir) : [])
+  .filter((d) => fs.statSync(path.join(ambDir, d)).isDirectory())
+  .sort()
+  .map((d) => {
+    const slug = d.replace(/^\d+-/, '');
+    const photos = fs.readdirSync(path.join(ambDir, d)).filter(isImg).sort();
+    const info = ambInfo[slug] ?? { t: caption(slug), d: '' };
+    return { folder: d, slug, photos, ...info };
+  })
+  .filter((r) => r.photos.length > 0);
 
-// CARRELLATA: tutte le foto in public/img/celle/carrellata/ (in ordine alfabetico).
 const carDir = path.join(dir, 'carrellata');
 const carrellata = fs.existsSync(carDir)
-  ? fs.readdirSync(carDir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort()
+  ? fs.readdirSync(carDir).filter(isImg).sort()
   : [];
 
 // TARIFFE E DISPONIBILITÀ: i dati stanno in src/data/tariffe.ts (è l'unico file da modificare).
@@ -60,7 +75,18 @@ const oggi = new Date().toISOString().slice(0, 10);
 const righe = tariffe.filter((r) => r.fine >= oggi);
 const euro = (n: number) => '€ ' + n.toLocaleString('it-IT');
 
-const mapQuery = encodeURIComponent('Via Trentun 41, 17015 Celle Ligure SV');
+// MAPPA: la posizione migliore su Google Maps è "Via Trentun 30" (l'ingresso della strada privata),
+// mentre l'indirizzo ufficiale della casa resta "Via Trentun 41" (testi della pagina e dati per Google).
+// Per essere ancora più precisi, in Google Maps fai clic destro sul punto esatto, clicca sui numeri
+// (le coordinate) che compaiono in cima al menu per copiarli, e incollali qui al posto dell'indirizzo,
+// per esempio:  const mapPunto = '44.3335,8.5551';
+const mapPunto = 'Via Trentun 30, 17015 Celle Ligure SV';
+const mapQuery = encodeURIComponent(mapPunto);
+
+// MODULO DI CONTATTO: incolla qui lo stesso codice Formspree che hai messo in src/pages/contatti.astro
+// (la parte finale dell'indirizzo: formspree.io/f/QUESTO-CODICE). Finché resta il segnaposto, il modulo non compare.
+const formspreeId = 'INSERISCI-QUI-IL-TUO-ID-FORMSPREE';
+const formAttivo = !formspreeId.startsWith('INSERISCI');
 
 const ld = {
   '@context': 'https://schema.org',
@@ -134,6 +160,19 @@ const ld = {
     .btn-sun { background: var(--sun); color: #3b2300; box-shadow: 0 8px 24px rgba(245,158,11,0.4); }
     .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.5); backdrop-filter: blur(6px); }
     .btn-sea { background: var(--sea); color: #fff; }
+    .btn-wa { background: #25d366; color: #073b1a; }
+    .ico { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    button.btn { border: 0; cursor: pointer; font-family: inherit; }
+    .cform { max-width: 640px; margin: 2.4rem auto 0; text-align: left; background: #fff; border-radius: var(--radius); padding: 1.6rem; display: grid; gap: 1rem; border: 1px solid #cfe5ec; }
+    .cform h3 { font-size: 1.35rem; color: var(--sea-deep); }
+    .cform label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 600; color: var(--sea-deep); }
+    .cform input, .cform textarea { width: 100%; padding: 0.75rem 0.85rem; border: 1px solid #b9d3dc; border-radius: 12px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--ink); background: #fff; }
+    .cform input:focus, .cform textarea:focus { outline: 3px solid rgba(14,116,144,0.28); border-color: var(--sea); }
+    .cform textarea { resize: vertical; }
+    .frow { display: grid; gap: 1rem; }
+    @media (min-width: 620px) { .frow { grid-template-columns: 1fr 1fr; } }
+    .cform .btn { justify-self: start; }
+    .cform .privacy { margin: 0; font-size: 0.82rem; max-width: none; }
 
     /* Badge */
     .badges { margin-top: -2.2rem; position: relative; z-index: 3; }
@@ -148,18 +187,30 @@ const ld = {
     .intro { max-width: 62ch; font-size: 1.08rem; color: var(--muted); }
 
     /* Tour */
+    .tour-preview { position: relative; display: block; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 3; box-shadow: 0 14px 34px rgba(0,0,0,0.35); border: 3px solid rgba(255,255,255,0.85); background: #0b4f66; }
+    .tour-preview img { position: absolute; top: 0; left: 0; height: 100%; width: 135%; max-width: none; object-fit: cover; animation: tpan 14s ease-in-out infinite alternate; }
+    @keyframes tpan { from { transform: translateX(0); } to { transform: translateX(-26%); } }
+    @media (prefers-reduced-motion: reduce) { .tour-preview img { animation: none; width: 100%; } }
+    .tour-preview::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,40,52,0.05) 40%, rgba(8,40,52,0.6) 100%); }
+    .tp-badge { position: absolute; z-index: 2; top: 0.8rem; left: 0.8rem; background: var(--sun); color: #3b2300; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 999px; }
+    .tp-icon { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -55%); width: 92px; height: 92px; border-radius: 50%; background: rgba(8,40,52,0.55); backdrop-filter: blur(4px); border: 2px solid rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease, background 0.2s ease; }
+    .tp-icon svg { width: 66px; height: 66px; }
+    .tour-preview:hover .tp-icon { transform: translate(-50%, -55%) scale(1.08); background: rgba(8,40,52,0.75); }
+    .tp-hint { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0.8rem; text-align: center; color: #fff; font-weight: 700; font-size: 0.95rem; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
     .tour { background: linear-gradient(135deg, var(--sea-deep), var(--sea)); color: #fff; border-radius: 26px; padding: 2.4rem; display: grid; gap: 1.2rem; align-items: center; box-shadow: 0 20px 50px rgba(11,79,102,0.3); }
     @media (min-width: 720px) { .tour { grid-template-columns: 1.4fr 1fr; padding: 3rem; } }
     .tour h2 { color: #fff; margin-bottom: 0.6rem; }
     .tour p { opacity: 0.92; }
-    .tour .orb { justify-self: center; width: 150px; height: 150px; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.55); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 2.4rem; background: rgba(255,255,255,0.08); }
+    .tour .orb-OLD { justify-self: center; width: 150px; height: 150px; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.55); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 2.4rem; background: rgba(255,255,255,0.08); }
 
     /* Stanze */
     .rooms { display: grid; gap: 1rem; grid-template-columns: 1fr; }
     @media (min-width: 640px) { .rooms { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 960px) { .rooms { grid-template-columns: repeat(3, 1fr); } }
     .room { background: #fff; border-radius: var(--radius); border: 1px solid #efe6d3; overflow: hidden; display: flex; flex-direction: column; }
-    .room-img { display: block; overflow: hidden; }
+    .room-img { display: block; overflow: hidden; position: relative; cursor: zoom-in; }
+    .count { position: absolute; right: 0.6rem; bottom: 0.6rem; background: rgba(8,40,52,0.78); color: #fff; font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; }
+    .lb-extra { display: none; }
     .room-img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.5s ease; }
     .room:hover .room-img img { transform: scale(1.05); }
     .room-body { padding: 1.1rem 1.3rem 1.3rem; }
@@ -190,13 +241,24 @@ const ld = {
     .rates th, .rates td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
     .rates th { background: var(--sea-deep); color: #fff; font-weight: 600; }
     .rates .c { text-align: center; } .rates .r { text-align: right; white-space: nowrap; font-weight: 600; }
-    .rates tbody tr:nth-child(even) { background: #faf6ec; }
+    .rates tbody tr:nth-child(even) { background: #eaf4fb; }
     .rates tbody tr[hidden] { display: none; }
     .rates .nota { color: var(--muted); font-size: 0.9rem; }
     .stato { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700; }
     .stato { background: none !important; padding: 0; white-space: nowrap; }
     .stato.libero { color: #1b8a3a; }
     .stato.occupato { color: #d12a1c; }
+    .lb { position: fixed; inset: 0; z-index: 100; background: rgba(6,24,32,0.94); display: flex; align-items: center; justify-content: center; padding: 1rem 3.6rem; }
+    .lb[hidden] { display: none; }
+    .lb-fig { margin: 0; max-width: min(1100px, 100%); text-align: center; color: #fff; }
+    .lb-fig img { max-height: 76vh; max-width: 100%; width: auto; margin: 0 auto; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); background: #123; }
+    .lb-fig figcaption { margin-top: 0.9rem; font-size: 1.05rem; display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap; }
+    .lb-count { opacity: 0.65; }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: var(--sea-deep); font-size: 2rem; line-height: 1; cursor: pointer; }
+    .lb-prev { left: 0.7rem; } .lb-next { right: 0.7rem; }
+    .lb-close { position: absolute; top: 0.8rem; right: 0.9rem; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: var(--sea-deep); font-size: 1.9rem; line-height: 1; cursor: pointer; }
+    @media (max-width: 600px) { .lb { padding: 3.4rem 0.6rem 1rem; } .lb-nav { top: auto; bottom: 0.9rem; transform: none; } }
+    .car-item a { cursor: zoom-in; display: block; }
     .pano { margin-top: 0.4rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .pano img { height: clamp(220px, 34vw, 400px); width: auto; min-width: 100%; max-width: none; object-fit: cover; }
     .hint { color: var(--muted); margin-top: 0.5rem; }
@@ -217,7 +279,7 @@ const ld = {
     /* Contatti */
     .contact { margin: 4rem 0 0; background: var(--sea-light); border-radius: 26px; padding: 2.4rem; text-align: center; }
     .contact h2 { margin-bottom: 0.6rem; }
-    .contact p { color: var(--muted); max-width: 52ch; margin: 0 auto 1.6rem; }
+    .contact > p { color: var(--muted); max-width: 52ch; margin: 0 auto 1.6rem; }
     .contact .cta-row { justify-content: center; margin-top: 0; }
     footer { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 2.4rem 1.4rem 5rem; }
 
@@ -283,10 +345,21 @@ const ld = {
             <h2>Entra in casa prima di arrivare</h2>
             <p>Gira lo sguardo in ogni stanza con il virtual tour a 360°. Da telefono puoi attivare il giroscopio, il sensore che rileva i movimenti, e guardarti intorno muovendo il telefono.</p>
             <div class="cta-row">
-              <a class="btn btn-sun" href={tourUrl} target="_blank" rel="noopener">Apri il virtual tour</a>
+              <a class="btn btn-sun" href={tourUrl} target="_blank" rel="noopener">Apri il virtual tour 360°</a>
             </div>
           </div>
-          <div class="orb" aria-hidden="true">360°</div>
+          <a class="tour-preview" href={tourUrl} target="_blank" rel="noopener" aria-label="Apri il virtual tour 360°: anteprima della sala">
+            <img src="/img/tour-anteprima.jpg" alt="Anteprima del virtual tour: la sala dell'appartamento" loading="lazy" />
+            <span class="tp-badge">Virtual tour</span>
+            <span class="tp-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="32" cy="43" rx="26" ry="9" />
+                <path d="M52 36l5 7-8 3" />
+                <text x="32" y="32" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="16" font-weight="700" fill="#fff" stroke="none">360°</text>
+              </svg>
+            </span>
+            <span class="tp-hint">Clicca e guardati intorno</span>
+          </a>
         </div>
       </div>
     </section>
@@ -297,23 +370,26 @@ const ld = {
           <h2>La vista dal balcone</h2>
         </div>
         <div class="pano" role="img" aria-label="Panorama dal balcone: colline di ulivi, case di Celle Ligure e il mare sulla destra" tabindex="0">
-          <img src={`/img/celle/${panoFile}`} alt="" loading="lazy" />
+          <img src={`/img/celle/${panoFile}`} alt="" />
         </div>
-        <div class="wrap"><p class="small hint">Scorri l'immagine per vedere tutto il panorama.</p></div>
+        <div class="wrap"><p class="small hint">Scorri l'immagine verso sinistra per vedere tutto il panorama.</p></div>
       </section>
     )}
 
     <section>
       <div class="wrap">
         <h2>Gli ambienti</h2>
+        <p class="intro">Clicca sulla foto di un ambiente per vedere tutte le sue immagini.</p>
         <div class="rooms">
           {rooms.map((r) => (
             <article class="room">
-              {has(r.img) && (
-                <a class="room-img" href={`/img/celle/${r.img}`} target="_blank" rel="noopener">
-                  <img src={`/img/celle/${r.img}`} alt={r.t} loading="lazy" />
-                </a>
-              )}
+              <a class="room-img" href={`/img/celle/ambienti/${r.folder}/${r.photos[0]}`} data-lb={r.slug} data-cap={caption(r.photos[0])} aria-label={`Apri le foto: ${r.t}`}>
+                <img src={`/img/celle/ambienti/${r.folder}/${r.photos[0]}`} alt={caption(r.photos[0])} loading="lazy" />
+                {r.photos.length > 1 && <span class="count">{r.photos.length} foto</span>}
+              </a>
+              {r.photos.slice(1).map((f) => (
+                <a class="lb-extra" href={`/img/celle/ambienti/${r.folder}/${f}`} data-lb={r.slug} data-cap={caption(f)} tabindex="-1" aria-hidden="true"></a>
+              ))}
               <div class="room-body">
                 <h3>{r.t}</h3>
                 <p>{r.d}</p>
@@ -323,24 +399,6 @@ const ld = {
         </div>
       </div>
     </section>
-
-    {extra.length > 0 && (
-      <section>
-        <div class="wrap">
-          <h2>Altre foto</h2>
-          <div class="gal">
-            {extra.map((f) => (
-              <figure>
-                <a href={`/img/celle/${f}`} target="_blank" rel="noopener">
-                  <img src={`/img/celle/${f}`} alt={caption(f)} loading="lazy" />
-                </a>
-                <figcaption>{caption(f)}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-    )}
 
     <section>
       <div class="wrap">
@@ -360,7 +418,7 @@ const ld = {
             <div class="car-track" id="car-track" tabindex="0" aria-label="Carrellata di foto, scorri di lato">
               {carrellata.map((f) => (
                 <figure class="car-item">
-                  <a href={`/img/celle/carrellata/${f}`} target="_blank" rel="noopener">
+                  <a href={`/img/celle/carrellata/${f}`} data-lb="carrellata" data-cap={caption(f)} aria-label={`Ingrandisci: ${caption(f)}`}>
                     <img src={`/img/celle/carrellata/${f}`} alt={caption(f)} loading="lazy" />
                   </a>
                   <figcaption>{caption(f)}</figcaption>
@@ -377,6 +435,16 @@ const ld = {
     <section>
       <div class="wrap two">
         <div class="card">
+          <h3>Condizioni di affitto</h3>
+          <ul>
+            <li>Affitto per uso vacanza, a singoli mesi (massimo 3-4 mesi).</li>
+            <li>I prezzi indicati sono comprensivi di tutte le utenze e delle spese condominiali.</li>
+            <li>Per prenotare è sufficiente il versamento di un terzo della tariffa; il saldo entro 15 giorni prima dell'inizio del soggiorno.</li>
+            <li>È richiesto un deposito cauzionale infruttifero di € 250.</li>
+            <li>Per affitti superiori a 30 giorni è previsto uno sconto di € 50 per ogni mese successivo al primo.</li>
+          </ul>
+        </div>
+        <div class="card">
           <h3>Dotazioni incluse</h3>
           <ul>
             <li>Occorrente per la cucina: stoviglie, pentolame, caffettiera e altro</li>
@@ -384,16 +452,6 @@ const ld = {
             <li>Televisore con digitale terrestre, forno a microonde, coperte per i letti</li>
           </ul>
           <p class="small">Ogni affittuario è chiamato a dotarsi di lenzuola, federe e asciugamani.</p>
-        </div>
-        <div class="card">
-          <h3>Condizioni di affitto</h3>
-          <p>
-            Affitto per uso vacanza, a singoli mesi (massimo 3-4 mesi). I prezzi indicati sono comprensivi di
-            tutte le utenze e delle spese condominiali. Per prenotare è sufficiente il versamento di un terzo della
-            tariffa; il saldo entro 15 giorni prima dell'inizio del soggiorno. È richiesto un deposito cauzionale
-            infruttifero di € 250. Per affitti superiori a 30 giorni è previsto uno sconto di € 50 per ogni mese
-            successivo al primo.
-          </p>
         </div>
       </div>
     </section>
@@ -453,24 +511,135 @@ const ld = {
           <h2>Per informazioni e prenotazioni</h2>
           <p>Scrivimi o chiamami: ti rispondo personalmente e ti dico quali periodi sono liberi.</p>
           <div class="cta-row">
-            <a class="btn btn-sea" href="tel:+393355659346">Chiama 335 56 59 346</a>
-            <a class="btn btn-sea" href="https://wa.me/393355659346" target="_blank" rel="noopener">WhatsApp</a>
-            <a class="btn btn-sea" href="mailto:pietro@pietronoli.it?subject=Sono interessato/a all'appartamento di Celle Ligure">Scrivi una email</a>
+            <a class="btn btn-sea" href="tel:+393355659346">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Chiama 335 56 59 346
+            </a>
+            <a class="btn btn-wa" href="https://wa.me/393355659346" target="_blank" rel="noopener">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              WhatsApp
+            </a>
+            <a class="btn btn-sea" href="mailto:pietro@pietronoli.it?subject=Sono interessato/a all'appartamento di Celle Ligure">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              Scrivi una email
+            </a>
           </div>
+
+          {formAttivo && (
+            <form class="cform" action={`https://formspree.io/f/${formspreeId}`} method="POST">
+              <h3>Oppure compila il modulo</h3>
+              <input type="hidden" name="_subject" value="Richiesta informazioni — Appartamento Celle Ligure" />
+              <input type="hidden" name="origine" value="Pagina Celle Ligure" />
+              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" />
+              <div class="frow">
+                <label>Nome
+                  <input name="nome" type="text" required autocomplete="name" />
+                </label>
+                <label>Email
+                  <input name="email" type="email" required autocomplete="email" />
+                </label>
+              </div>
+              <div class="frow">
+                <label>Telefono (facoltativo)
+                  <input name="telefono" type="tel" autocomplete="tel" />
+                </label>
+                <label>Numero di persone
+                  <input name="persone" type="number" min="1" max="6" inputmode="numeric" />
+                </label>
+              </div>
+              <label>Periodo che ti interessa
+                <input name="periodo" type="text" placeholder="Per esempio: dal 1 al 30 giugno 2027" />
+              </label>
+              <label>Messaggio
+                <textarea name="messaggio" rows="4" required></textarea>
+              </label>
+              <button type="submit" class="btn btn-sea">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-11 11"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+                Invia la richiesta
+              </button>
+              <p class="privacy">I dati che inserisci servono solo per risponderti e non vengono ceduti a nessuno.</p>
+            </form>
+          )}
+
           <p style="margin-top:1.4rem; font-size:0.95rem;">ing. Pietro Noli</p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>Appartamento a Celle Ligure (SV) — affitto a periodi mensili</footer>
+  <footer>Appartamento a Celle Ligure (SV) — Affitti a periodi mensili</footer>
 
   <nav class="bar" aria-label="Contatti rapidi">
     <a class="a1" href="tel:+393355659346">Chiama</a>
     <a class="a2" href="https://wa.me/393355659346" target="_blank" rel="noopener">WhatsApp</a>
     <a class="a2" href={tourUrl} target="_blank" rel="noopener">Tour 360°</a>
   </nav>
+  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Galleria fotografica">
+    <button class="lb-close" id="lb-close" type="button" aria-label="Chiudi">×</button>
+    <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Foto precedente">‹</button>
+    <figure class="lb-fig">
+      <img id="lb-img" alt="" />
+      <figcaption><span id="lb-cap"></span><span class="lb-count" id="lb-count"></span></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Foto successiva">›</button>
+  </div>
+
   <script is:inline>
+    // Galleria a schermo intero (carrellata e ambienti)
+    (function () {
+      var lb = document.getElementById('lb'), img = document.getElementById('lb-img');
+      var cap = document.getElementById('lb-cap'), cnt = document.getElementById('lb-count');
+      var group = [], idx = 0, opener = null, x0 = null;
+      function show(i) {
+        idx = (i + group.length) % group.length;
+        var a = group[idx];
+        img.src = a.getAttribute('href');
+        img.alt = a.getAttribute('data-cap') || '';
+        cap.textContent = a.getAttribute('data-cap') || '';
+        cnt.textContent = group.length > 1 ? (idx + 1) + ' / ' + group.length : '';
+        var n = group[(idx + 1) % group.length], pv = group[(idx - 1 + group.length) % group.length];
+        new Image().src = n.getAttribute('href'); new Image().src = pv.getAttribute('href');
+      }
+      function open(a) {
+        group = Array.prototype.slice.call(document.querySelectorAll('a[data-lb="' + a.getAttribute('data-lb') + '"]'));
+        opener = a; lb.hidden = false; document.body.style.overflow = 'hidden';
+        var multi = group.length > 1;
+        document.getElementById('lb-prev').style.display = multi ? '' : 'none';
+        document.getElementById('lb-next').style.display = multi ? '' : 'none';
+        show(group.indexOf(a)); document.getElementById('lb-close').focus();
+      }
+      function close() { lb.hidden = true; document.body.style.overflow = ''; img.src = ''; if (opener) opener.focus(); }
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-lb]');
+        if (a) { e.preventDefault(); open(a); }
+      });
+      document.getElementById('lb-close').addEventListener('click', close);
+      document.getElementById('lb-prev').addEventListener('click', function () { show(idx - 1); });
+      document.getElementById('lb-next').addEventListener('click', function () { show(idx + 1); });
+      lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+      document.addEventListener('keydown', function (e) {
+        if (lb.hidden) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(idx - 1);
+        else if (e.key === 'ArrowRight') show(idx + 1);
+      });
+      lb.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50 && group.length > 1) show(idx + (dx < 0 ? 1 : -1));
+      });
+    })();
+
+    // Il panorama parte dal lato destro (dove si vede il mare)
+    (function () {
+      var p = document.querySelector('.pano'); if (!p) return;
+      var im = p.querySelector('img');
+      function right() { p.scrollLeft = p.scrollWidth; }
+      right();
+      if (im) { if (im.complete) right(); else im.addEventListener('load', right); }
+    })();
+
     (function () {
       var oggi = new Date().toISOString().slice(0, 10);
       document.querySelectorAll('tr[data-fine]').forEach(function (tr) { if (tr.getAttribute('data-fine') < oggi) tr.hidden = true; });
