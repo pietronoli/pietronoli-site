@@ -204,6 +204,8 @@ if (veraRec.length) {
     .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.4rem; }
 
     /* Hero */
+    .lang-top { position: absolute; z-index: 5; top: 1rem; right: 1rem; background: rgba(11,79,102,0.78); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.95rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.45); backdrop-filter: blur(4px); }
+    .lang-top:hover { background: var(--sea); }
     .hero { position: relative; min-height: 78vh; display: flex; align-items: flex-end; color: #fff; overflow: hidden;
       background: linear-gradient(180deg, #7dd3e8 0%, #38b6d4 38%, #0e7490 70%, #0b4f66 100%); }
     .hero img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -305,8 +307,6 @@ if (veraRec.length) {
     .hot-tip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--sea-deep); color: #fff; font-size: 0.85rem; font-weight: 600; padding: 0.35rem 0.7rem; border-radius: 999px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
     .hot-tip small { font-weight: 400; font-size: 0.72rem; opacity: 0.85; }
     .hot:hover .hot-tip, .hot:focus-visible .hot-tip { opacity: 1; }
-    .plan-iso { margin: 1.6rem 0 0; padding-top: 1.2rem; border-top: 1px solid #efe6d3; }
-    .plan-iso figcaption { font-family: var(--serif, Georgia, serif); font-size: 1.15rem; color: var(--sea-deep); font-weight: 600; margin-bottom: 0.6rem; }
     .map-ph { height: 100%; min-height: 220px; display: grid; place-content: center; justify-items: center; gap: 0.8rem; padding: 1.4rem; text-align: center; background: var(--sea-light); }
     .map-ph p { max-width: 460px; }
     .consent { display: flex !important; align-items: flex-start; gap: 0.6rem; font-weight: 400 !important; font-size: 0.88rem !important; color: var(--muted) !important; line-height: 1.45; }
@@ -334,8 +334,8 @@ if (veraRec.length) {
     .table-wrap { overflow-x: auto; margin-top: 0.8rem; }
     .rates { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
     .rates { font-size: 1.15rem; }
-    .rates th, .rates td { padding: 1rem 1.1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
-    .rates th { background: var(--sea-deep); color: #fff; font-weight: 600; font-size: 1.1rem; }
+    .rates th, .rates td { padding: 0.5rem 1.1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
+    .rates th { background: var(--sea-deep); color: #fff; font-weight: 600; font-size: 1.05rem; padding: 0.65rem 1.1rem; }
     .rates .c { text-align: center; } .rates .r { text-align: right; white-space: nowrap; font-weight: 700; font-size: 1.2rem; }
     .rates tbody tr:nth-child(even) { background: #eaf4fb; }
     .rates tbody tr[hidden] { display: none; }
@@ -392,6 +392,7 @@ if (veraRec.length) {
 </head>
 <body>
   <header class="hero">
+    <a class="lang-top" href={t.langSwitchHref} hreflang={alt.htmlLang} lang={alt.htmlLang} aria-label={t.langSwitch}>{en ? '🇮🇹 Italiano' : '🇬🇧 English'}</a>
     {heroFile
       ? <img class="bg" src={`/img/celle/${heroFile}`} alt={t.heroAlt} fetchpriority="high" />
       : (
@@ -512,12 +513,7 @@ if (veraRec.length) {
             ))}
           </div>
           <p class="plan-note">{t.planNote} <a href="/img/piantina-celle.png" target="_blank" rel="noopener">{t.planFull}</a></p>
-        
-          <figure class="plan-iso">
-            <figcaption>{t.isoH}</figcaption>
-            <img src="/img/piantina-isometrica.svg" alt={t.isoAlt} loading="lazy" />
-            <p class="plan-note">{t.isoNote}</p>
-          </figure>
+
         </div>
       </div>
     </section>
@@ -612,11 +608,8 @@ if (veraRec.length) {
       <div class="wrap">
         <h2>{t.whereH}</h2>
         <p class="intro">{t.where}</p>
-        <div class="map" id="map" data-src={`https://maps.google.com/maps?q=${mapQuery}&hl=${t.mapLang}&z=15&output=embed`} data-title={t.mapTitle}>
-          <div class="map-ph">
-            <button type="button" class="btn btn-sea" id="map-load">{t.mapLoad}</button>
-            <p class="small">{t.mapPrivacy}</p>
-          </div>
+        <div class="map">
+          <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=8.5447%2C44.3424%2C8.5527%2C44.3474&layer=mapnik&marker=44.34487%2C8.54855" title={t.mapTitle} loading="lazy"></iframe>
         </div>
         <p class="small"><a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener">{t.mapOpen}</a></p>
       </div>
@@ -656,14 +649,9 @@ if (veraRec.length) {
                   <input name="email" type="email" required autocomplete="email" />
                 </label>
               </div>
-              <div class="frow">
-                <label>{t.fPhone}
-                  <input name="telefono" type="tel" autocomplete="tel" />
-                </label>
-                <label>{t.fPeople}
-                  <input name="persone" type="number" min="1" max="6" inputmode="numeric" />
-                </label>
-              </div>
+              <label>{t.fPhone}
+                <input name="telefono" type="tel" autocomplete="tel" />
+              </label>
 <div class="field">
                 <span class="lbl" id="lbl-mesi">{t.fMonths}</span>
                 <details class="multi" id="multi">
