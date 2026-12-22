@@ -891,12 +891,13 @@ if (veraRec.length) {
         if (!n) { st.hidden = true; sv.value = ''; return; }
         var loc = st.getAttribute('data-loc');
         function eur(x) { return '\u20ac ' + String(x).replace(/\B(?=(\d{3})+(?!\d))/g, loc === 'en-GB' ? ',' : '.'); }
-        st.querySelector('.stima-main').innerHTML = st.getAttribute('data-t') + ': <strong>' + eur(tot) + '</strong>';
+        var sconto = n > 1 ? 50 * (n - 1) : 0, netto = tot - sconto;
+        st.querySelector('.stima-main').innerHTML = st.getAttribute('data-t') + ': <strong>' + eur(netto) + '</strong>';
         var d = st.querySelector('.stima-disc');
-        if (n > 1) { d.textContent = st.getAttribute('data-d') + ' ' + eur(tot - 50 * (n - 1)); d.hidden = false; } else { d.hidden = true; }
+        if (n > 1) { d.textContent = st.getAttribute('data-d').replace('{sum}', eur(tot)); d.hidden = false; } else { d.hidden = true; }
         var a = st.querySelector('.stima-other');
         if (altro) { a.textContent = st.getAttribute('data-o'); a.hidden = false; } else { a.hidden = true; }
-        sv.value = eur(tot) + (n > 1 ? ' (' + eur(tot - 50 * (n - 1)) + ' con sconto mesi consecutivi)' : '');
+        sv.value = eur(netto) + (n > 1 ? ' (somma ' + eur(tot) + ' meno sconto ' + eur(sconto) + ')' : '');
         st.hidden = false;
       }
       box.addEventListener('change', aggiorna);
