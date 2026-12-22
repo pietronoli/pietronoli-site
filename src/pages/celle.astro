@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { tariffe, aggiornamento } from '../data/tariffe';
+import { formspreeId } from '../data/sito';
 
 const dir = path.join(process.cwd(), 'public', 'img', 'celle');
 const files = fs.existsSync(dir)
@@ -25,7 +26,8 @@ const panoFile = files.find((f) => /^panorama\./i.test(f));
 // La didascalia nasce dal nome del file: "03-la-sala-con-divano-letto.jpg" -> "La sala con divano letto"
 const caption = (f: string) => {
   const t = f.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim();
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  const u = t.replace(/\bcelle\b/g, 'Celle');
+  return u.charAt(0).toUpperCase() + u.slice(1);
 };
 const isImg = (f: string) => /\.(jpe?g|png|webp)$/i.test(f);
 
@@ -38,12 +40,10 @@ const badges = [
   { n: '2', t: 'posti auto coperti' }
 ];
 
-// Ogni scheda unisce foto + descrizione. "img" è il nome del file in public/img/celle/.
-// Se il file manca, la scheda compare lo stesso, senza foto.
 // Titolo e descrizione di ogni ambiente. La chiave è il nome della cartella senza il numero iniziale.
 const ambInfo: Record<string, { t: string; d: string }> = {
   'ingresso': { t: "L'ingresso", d: 'Ingresso con panca, da cui si accede a tutte le stanze.' },
-  'sala': { t: 'La sala con tavolo e divano letto', d: 'Divano letto matrimoniale, tavolo fino a 6 posti, armadio e televisore.' },
+  'sala': { t: 'La sala con divano letto', d: 'Divano letto matrimoniale, tavolo fino a 6 posti, armadio e televisore.' },
   'cucinino': { t: 'Il cucinino', d: 'Lavandino, frigorifero, fornello a gas e forno a microonde.' },
   'camera-matrimoniale': { t: 'La camera matrimoniale', d: 'Con grande armadio.' },
   'camera-doppia': { t: 'La camera doppia', d: 'Due letti singoli, armadio, tavolo e due sedie.' },
@@ -64,10 +64,13 @@ const rooms = (fs.existsSync(ambDir) ? fs.readdirSync(ambDir) : [])
   })
   .filter((r) => r.photos.length > 0);
 
-const carDir = path.join(dir, 'carrellata');
-const carrellata = fs.existsSync(carDir)
-  ? fs.readdirSync(carDir).filter(isImg).sort()
-  : [];
+// CARRELLATA: si costruisce da sola con TUTTE le foto degli ambienti (nessuna foto da caricare due volte).
+// Parte dai balconi (le viste più belle), poi segue l'ordine delle schede.
+const carrellata = [...rooms]
+  .sort((x, y) => Number(y.slug === 'balconi') - Number(x.slug === 'balconi'))
+  .flatMap((r) =>
+    r.photos.map((f) => ({ src: `/img/celle/ambienti/${r.folder}/${f}`, cap: caption(f) }))
+  );
 
 // TARIFFE E DISPONIBILITÀ: i dati stanno in src/data/tariffe.ts (è l'unico file da modificare).
 // Le righe con data "fine" già passata non vengono mostrate.
@@ -83,9 +86,7 @@ const euro = (n: number) => '€ ' + n.toLocaleString('it-IT');
 const mapPunto = 'Via Trentun 30, 17015 Celle Ligure SV';
 const mapQuery = encodeURIComponent(mapPunto);
 
-// MODULO DI CONTATTO: incolla qui lo stesso codice Formspree che hai messo in src/pages/contatti.astro
-// (la parte finale dell'indirizzo: formspree.io/f/QUESTO-CODICE). Finché resta il segnaposto, il modulo non compare.
-const formspreeId = 'INSERISCI-QUI-IL-TUO-ID-FORMSPREE';
+// MODULO DI CONTATTO: il codice Formspree si imposta in src/data/sito.ts (vale anche per la pagina Contatti).
 const formAttivo = !formspreeId.startsWith('INSERISCI');
 
 const ld = {
@@ -238,14 +239,15 @@ const ld = {
     .map iframe { width: 100%; height: 380px; border: 0; display: block; }
     .table-wrap { overflow-x: auto; margin-top: 0.8rem; }
     .rates { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
-    .rates th, .rates td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
-    .rates th { background: var(--sea-deep); color: #fff; font-weight: 600; }
-    .rates .c { text-align: center; } .rates .r { text-align: right; white-space: nowrap; font-weight: 600; }
+    .rates { font-size: 1.15rem; }
+    .rates th, .rates td { padding: 1rem 1.1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
+    .rates th { background: var(--sea-deep); color: #fff; font-weight: 600; font-size: 1.1rem; }
+    .rates .c { text-align: center; } .rates .r { text-align: right; white-space: nowrap; font-weight: 700; font-size: 1.2rem; }
     .rates tbody tr:nth-child(even) { background: #eaf4fb; }
     .rates tbody tr[hidden] { display: none; }
-    .rates .nota { color: var(--muted); font-size: 0.9rem; }
+    .rates .nota { color: var(--muted); font-size: 0.98rem; }
     .stato { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700; }
-    .stato { background: none !important; padding: 0; white-space: nowrap; }
+    .stato { background: none !important; padding: 0; white-space: nowrap; font-size: 1.2rem; font-weight: 700; }
     .stato.libero { color: #1b8a3a; }
     .stato.occupato { color: #d12a1c; }
     .lb { position: fixed; inset: 0; z-index: 100; background: rgba(6,24,32,0.94); display: flex; align-items: center; justify-content: center; padding: 1rem 3.6rem; }
@@ -418,10 +420,10 @@ const ld = {
             <div class="car-track" id="car-track" tabindex="0" aria-label="Carrellata di foto, scorri di lato">
               {carrellata.map((f) => (
                 <figure class="car-item">
-                  <a href={`/img/celle/carrellata/${f}`} data-lb="carrellata" data-cap={caption(f)} aria-label={`Ingrandisci: ${caption(f)}`}>
-                    <img src={`/img/celle/carrellata/${f}`} alt={caption(f)} loading="lazy" />
+                  <a href={f.src} data-lb="carrellata" data-cap={f.cap} aria-label={`Ingrandisci: ${f.cap}`}>
+                    <img src={f.src} alt={f.cap} loading="lazy" />
                   </a>
-                  <figcaption>{caption(f)}</figcaption>
+                  <figcaption>{f.cap}</figcaption>
                 </figure>
               ))}
             </div>
