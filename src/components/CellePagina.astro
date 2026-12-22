@@ -299,7 +299,7 @@ if (veraRec.length) {
     .gal figure { margin: 0; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid #efe6d3; }
     .gal figure a { display: block; overflow: hidden; }
     .gal figcaption { padding: 0.6rem 0.8rem 0.7rem; font-size: 0.9rem; color: var(--muted); }
-    .plan { display: block; margin-top: 1rem; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 0.8rem; max-width: 880px; }
+    .plan { display: block; margin-top: 1rem; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 0.8rem; }
     .plan img { width: 100%; height: auto; display: block; }
     .plan-box { position: relative; }
     .hot { position: absolute; border: 2px solid transparent; border-radius: 10px; background: transparent; cursor: pointer; padding: 0; transition: background 0.15s, border-color 0.15s; }
@@ -718,13 +718,13 @@ if (veraRec.length) {
       }
       function open(a) {
         group = Array.prototype.slice.call(document.querySelectorAll('a[data-lb="' + a.getAttribute('data-lb') + '"]'));
-        opener = a; lb.hidden = false; document.body.style.overflow = 'hidden';
+        opener = window.lbReturn || a; window.lbReturn = null; lb.hidden = false; document.body.style.overflow = 'hidden';
         var multi = group.length > 1;
         document.getElementById('lb-prev').style.display = multi ? '' : 'none';
         document.getElementById('lb-next').style.display = multi ? '' : 'none';
-        show(group.indexOf(a)); document.getElementById('lb-close').focus();
+        show(group.indexOf(a)); document.getElementById('lb-close').focus({ preventScroll: true });
       }
-      function close() { lb.hidden = true; document.body.style.overflow = ''; img.src = ''; if (opener) opener.focus(); }
+      function close() { lb.hidden = true; document.body.style.overflow = ''; img.src = ''; if (opener) opener.focus({ preventScroll: true }); }
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[data-lb]');
         if (a) { e.preventDefault(); open(a); }
@@ -753,6 +753,7 @@ if (veraRec.length) {
         var slug = btn.getAttribute('data-open'), file = btn.getAttribute('data-file');
         var links = document.querySelectorAll('a[data-lb="' + slug + '"]'), target = links[0];
         if (file) links.forEach(function (l) { if (l.getAttribute('href').indexOf(file) > -1) target = l; });
+        window.lbReturn = btn; // alla chiusura il focus torna alla piantina, non alla card della stanza
         if (target) target.click();
       });
     });
