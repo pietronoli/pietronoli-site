@@ -91,8 +91,8 @@ export const L = {
     busy: '✕ Non disponibile',
     ratesNote: 'Tariffe mensili, comprensive di utenze e spese condominiali. Per confermare le date, scrivimi o chiamami.',
     whereH: 'Dove si trova',
-    where:
-      "A meno di 5 minuti a piedi dal mare, 4 minuti dal centro di Celle Piani, 8 minuti dal centro di Celle vecchia, 10 minuti dalla stazione ferroviaria. Celle Ligure è a un'ora e mezza da Milano, tra Genova (40 km) e Savona (8 km), premiata con la Bandiera Blu dal 2011 al 2021.",
+    whereA: "L'appartamento si trova a meno di 5 minuti a piedi dal mare, a 4 minuti dal centro di Celle Piani, a 8 minuti dal centro di Celle vecchia, 10 minuti dalla stazione ferroviaria.",
+    whereB: "Celle Ligure è a un'ora e mezza da Milano, tra Genova (40 km) e Savona (8 km), premiata con la Bandiera Blu dal 2011 al 2021.",
     mapTitle: "Mappa: posizione dell'appartamento a Celle Ligure",
     mapLoad: 'Mostra la mappa',
     mapPrivacy: 'La mappa è di Google: viene caricata solo se clicchi, così Google non riceve dati dalla tua visita finché non lo decidi tu.',
@@ -239,8 +239,8 @@ export const L = {
     busy: '✕ Not available',
     ratesNote: 'Monthly rates, including utilities and condominium fees. To confirm the dates, write to me or call me.',
     whereH: 'Where it is',
-    where:
-      'Less than 5 minutes on foot from the sea, 4 minutes from the centre of Celle Piani, 8 minutes from the centre of the old town of Celle, 10 minutes from the railway station. Celle Ligure is an hour and a half from Milan, between Genoa (40 km) and Savona (8 km), and was awarded the Blue Flag from 2011 to 2021.',
+    whereA: 'The apartment is less than 5 minutes on foot from the sea, 4 minutes from the centre of Celle Piani, 8 minutes from the centre of the old town of Celle and 10 minutes from the railway station.',
+    whereB: 'Celle Ligure is an hour and a half from Milan, between Genoa (40 km) and Savona (8 km), and was awarded the Blue Flag from 2011 to 2021.',
     mapTitle: 'Map: location of the apartment in Celle Ligure',
     mapLoad: 'Show the map',
     mapPrivacy: 'The map is provided by Google. It loads only if you click, so Google receives no data from your visit until you decide to.',

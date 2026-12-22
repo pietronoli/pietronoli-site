@@ -518,45 +518,8 @@ if (veraRec.length) {
       </div>
     </section>
 
-    {carrellata.length > 0 && (
-      <section>
-        <div class="wrap">
-          <h2>{t.carH}</h2>
-          <div class="car" id="car">
-            <div class="car-track" id="car-track" tabindex="0" aria-label={t.carAria}>
-              {carrellata.map((f) => (
-                <figure class="car-item">
-                  <a href={f.src} data-lb="carrellata" data-cap={f.cap} aria-label={`${t.zoomPhoto}: ${f.cap}`}>
-                    <img src={f.src} alt={f.cap} loading="lazy" />
-                  </a>
-                  <figcaption>{f.cap}</figcaption>
-                </figure>
-              ))}
-            </div>
-            <button class="car-btn prev" id="car-prev" type="button" aria-label={t.prevPhoto}>‹</button>
-            <button class="car-btn next" id="car-next" type="button" aria-label={t.nextPhoto}>›</button>
-          </div>
-        </div>
-      </section>
-    )}
 
-    <section>
-      <div class="wrap two">
-        <div class="card">
-          <h3>{t.condH}</h3>
-          <ul>
-            {t.cond.map((x) => <li>{x}</li>)}
-          </ul>
-        </div>
-        <div class="card">
-          <h3>{t.dotH}</h3>
-          <ul>
-            {t.dot.map((x) => <li>{x}</li>)}
-          </ul>
-          <p class="small">{t.dotNote}</p>
-        </div>
-      </div>
-    </section>
+
 
     {righe.length > 0 && (
       <section id="tariffe">
@@ -586,6 +549,24 @@ if (veraRec.length) {
       </section>
     )}
 
+    <section>
+      <div class="wrap two">
+        <div class="card">
+          <h3>{t.condH}</h3>
+          <ul>
+            {t.cond.map((x) => <li>{x}</li>)}
+          </ul>
+        </div>
+        <div class="card">
+          <h3>{t.dotH}</h3>
+          <ul>
+            {t.dot.map((x) => <li>{x}</li>)}
+          </ul>
+          <p class="small">{t.dotNote}</p>
+        </div>
+      </div>
+    </section>
+
     {veraRec.length > 0 && (
       <section id="recensioni">
         <div class="wrap">
@@ -604,10 +585,33 @@ if (veraRec.length) {
       </section>
     )}
 
+    {carrellata.length > 0 && (
+      <section>
+        <div class="wrap">
+          <h2>{t.carH}</h2>
+          <div class="car" id="car">
+            <div class="car-track" id="car-track" tabindex="0" aria-label={t.carAria}>
+              {carrellata.map((f) => (
+                <figure class="car-item">
+                  <a href={f.src} data-lb="carrellata" data-cap={f.cap} aria-label={`${t.zoomPhoto}: ${f.cap}`}>
+                    <img src={f.src} alt={f.cap} loading="lazy" />
+                  </a>
+                  <figcaption>{f.cap}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <button class="car-btn prev" id="car-prev" type="button" aria-label={t.prevPhoto}>‹</button>
+            <button class="car-btn next" id="car-next" type="button" aria-label={t.nextPhoto}>›</button>
+          </div>
+        </div>
+      </section>
+    )}
+
     <section>
       <div class="wrap">
         <h2>{t.whereH}</h2>
-        <p class="intro">{t.where}</p>
+        <p class="intro">{t.whereA}</p>
+        <p class="intro" style="margin-top:0.8rem;">{t.whereB}</p>
         <div class="map">
           <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=8.5447%2C44.3424%2C8.5527%2C44.3474&layer=mapnik&marker=44.34487%2C8.54855" title={t.mapTitle} loading="lazy"></iframe>
         </div>
