@@ -658,6 +658,22 @@ if (veraRec.length) {
       </div>
     </section>
 
+    {faq.length > 0 && (
+      <section id="faq">
+        <div class="wrap">
+          <h2>{t.faqH}</h2>
+          <div class="faq">
+            {faq.map((f) => (
+              <details>
+                <summary>{f[lang].d}</summary>
+                <p>{f[lang].r}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
     {dintorni.length > 0 && (
       <section id="dintorni">
         <div class="wrap">
@@ -670,22 +686,6 @@ if (veraRec.length) {
                 {d.distanza && <p class="dist">{d.distanza[lang]}</p>}
                 <p>{d.testo[lang]}</p>
               </article>
-            ))}
-          </div>
-        </div>
-      </section>
-    )}
-
-    {faq.length > 0 && (
-      <section id="faq">
-        <div class="wrap">
-          <h2>{t.faqH}</h2>
-          <div class="faq">
-            {faq.map((f) => (
-              <details>
-                <summary>{f[lang].d}</summary>
-                <p>{f[lang].r}</p>
-              </details>
             ))}
           </div>
         </div>
