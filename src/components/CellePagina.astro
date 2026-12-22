@@ -100,7 +100,7 @@ const euro = (n: number) => '€ ' + n.toLocaleString(en ? 'en-GB' : 'it-IT');
 // Per essere ancora più precisi, in Google Maps fai clic destro sul punto esatto, clicca sui numeri
 // (le coordinate) che compaiono in cima al menu per copiarli, e incollali qui al posto dell'indirizzo,
 // per esempio:  const mapPunto = '44.3335,8.5551';
-const mapPunto = 'Via Trentun 30, 17015 Celle Ligure SV';
+const mapPunto = 'Via Trentun 41, 17015 Celle Ligure SV';
 const mapQuery = encodeURIComponent(mapPunto);
 
 // MODULO DI CONTATTO: il codice Formspree si imposta in src/data/sito.ts (vale anche per la pagina Contatti).
@@ -204,8 +204,16 @@ if (veraRec.length) {
     .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.4rem; }
 
     /* Hero */
-    .lang-top { position: absolute; z-index: 5; top: 1rem; right: 1rem; background: rgba(11,79,102,0.78); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.95rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.45); backdrop-filter: blur(4px); }
-    .lang-top:hover { background: var(--sea); }
+    .topnav { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px); border-bottom: 1px solid #e3eef2; }
+    .topnav-in { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 1rem; }
+    .topnav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.15rem; overflow-x: auto; flex: 1; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .topnav ul::-webkit-scrollbar { display: none; }
+    .topnav li a { display: block; white-space: nowrap; text-decoration: none; color: var(--sea-deep); font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.8rem; border-radius: 999px; }
+    .topnav li a:hover { background: var(--sea-light); }
+    .topnav li a.on { background: var(--sea); color: #fff; }
+    .topnav-lang { flex: none; white-space: nowrap; text-decoration: none; font-weight: 600; font-size: 0.9rem; color: var(--sea-deep); border: 1px solid #b9d3dc; border-radius: 999px; padding: 0.4rem 0.8rem; }
+    .topnav-lang:hover { background: var(--sea-light); }
+    section[id], header[id] { scroll-margin-top: 4rem; }
     .hero { position: relative; min-height: 78vh; display: flex; align-items: flex-end; color: #fff; overflow: hidden;
       background: linear-gradient(180deg, #7dd3e8 0%, #38b6d4 38%, #0e7490 70%, #0b4f66 100%); }
     .hero img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -391,8 +399,16 @@ if (veraRec.length) {
   </style>
 </head>
 <body>
-  <header class="hero">
-    <a class="lang-top" href={t.langSwitchHref} hreflang={alt.htmlLang} lang={alt.htmlLang} aria-label={t.langSwitch}>{en ? '🇮🇹 Italiano' : '🇬🇧 English'}</a>
+  <nav class="topnav" aria-label={t.menuLabel}>
+    <div class="topnav-in">
+      <ul id="topnav-list">
+        {t.menu.map(([id, label]) => <li><a href={`#${id}`} data-id={id}>{label}</a></li>)}
+      </ul>
+      <a class="topnav-lang" href={t.langSwitchHref} hreflang={alt.htmlLang} lang={alt.htmlLang} aria-label={t.langSwitch}>{en ? '🇮🇹 Italiano' : '🇬🇧 English'}</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="inizio">
     {heroFile
       ? <img class="bg" src={`/img/celle/${heroFile}`} alt={t.heroAlt} fetchpriority="high" />
       : (
@@ -432,7 +448,7 @@ if (veraRec.length) {
       </div>
     </section>
 
-    <section>
+    <section id="tour">
       <div class="wrap">
         <div class="tour">
           <div>
@@ -470,7 +486,7 @@ if (veraRec.length) {
       </section>
     )}
 
-    <section>
+    <section id="ambienti">
       <div class="wrap">
         <h2>{t.roomsH}</h2>
         <p class="intro">{t.roomsIntro}</p>
@@ -494,7 +510,7 @@ if (veraRec.length) {
       </div>
     </section>
 
-    <section>
+    <section id="piantina">
       <div class="wrap">
         <h2>{t.planH}</h2>
         <p class="intro">{t.planIntro}</p>
@@ -586,7 +602,7 @@ if (veraRec.length) {
     )}
 
     {carrellata.length > 0 && (
-      <section>
+      <section id="foto">
         <div class="wrap">
           <h2>{t.carH}</h2>
           <div class="car" id="car">
@@ -607,7 +623,7 @@ if (veraRec.length) {
       </section>
     )}
 
-    <section>
+    <section id="ubicazione">
       <div class="wrap">
         <h2>{t.whereH}</h2>
         <p class="intro">{t.whereA}</p>
@@ -649,12 +665,12 @@ if (veraRec.length) {
                 <label>{t.fName}
                   <input name="nome" type="text" required autocomplete="name" />
                 </label>
-                <label>{t.fEmail}
-                  <input name="email" type="email" required autocomplete="email" />
+                <label>{t.fPhone}
+                  <input name="telefono" type="tel" autocomplete="tel" />
                 </label>
               </div>
-              <label>{t.fPhone}
-                <input name="telefono" type="tel" autocomplete="tel" />
+              <label>{t.fEmail}
+                <input name="email" type="email" required autocomplete="email" />
               </label>
 <div class="field">
                 <span class="lbl" id="lbl-mesi">{t.fMonths}</span>
@@ -761,6 +777,20 @@ if (veraRec.length) {
         if (target) target.click();
       });
     });
+
+    // Menu in alto: evidenzia la sezione che stai guardando e la porta in vista nella barra
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll('#topnav-list a'));
+      var map = {}; links.forEach(function (a) { var el = document.getElementById(a.getAttribute('data-id')); if (el) map[a.getAttribute('data-id')] = el; });
+      function update() {
+        var cur = links[0], y = window.scrollY + Math.max(160, window.innerHeight * 0.4);
+        links.forEach(function (a) { var el = map[a.getAttribute('data-id')]; if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = a; });
+        links.forEach(function (a) { a.classList.toggle('on', a === cur); });
+        var ul = document.getElementById('topnav-list');
+        if (ul && cur) ul.scrollTo({ left: cur.offsetLeft - ul.clientWidth / 2 + cur.clientWidth / 2, behavior: 'auto' });
+      }
+      window.addEventListener('scroll', update, { passive: true }); update();
+    })();
 
     // Menu a tendina dei mesi (selezione multipla)
     (function () {
