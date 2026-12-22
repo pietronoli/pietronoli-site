@@ -8,6 +8,7 @@
 // Se la cartella è vuota, la pagina mostra uno sfondo "mare" disegnato e nessuna galleria.
 import fs from 'node:fs';
 import path from 'node:path';
+import { tariffe, aggiornamento } from '../data/tariffe';
 
 const dir = path.join(process.cwd(), 'public', 'img', 'celle');
 const files = fs.existsSync(dir)
@@ -53,11 +54,11 @@ const carrellata = fs.existsSync(carDir)
   ? fs.readdirSync(carDir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort()
   : [];
 
-// TARIFFE E DISPONIBILITÀ: una riga per periodo. Se l'elenco è vuoto, la tabella non compare.
-// stato: 'libero' | 'occupato'. Esempio di riga:
-//   { periodo: 'Giugno', prezzo: '€ 000', stato: 'libero' }
-const tariffe: { periodo: string; prezzo: string; stato: 'libero' | 'occupato'; nota?: string }[] = [];
-const aggiornamento = ''; // es. 'Aggiornato al 22 dicembre 2026'
+// TARIFFE E DISPONIBILITÀ: i dati stanno in src/data/tariffe.ts (è l'unico file da modificare).
+// Le righe con data "fine" già passata non vengono mostrate.
+const oggi = new Date().toISOString().slice(0, 10);
+const righe = tariffe.filter((r) => r.fine >= oggi);
+const euro = (n: number) => '€ ' + n.toLocaleString('it-IT');
 
 const mapQuery = encodeURIComponent('Via Trentun 41, 17015 Celle Ligure SV');
 
@@ -188,10 +189,14 @@ const ld = {
     .rates { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
     .rates th, .rates td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
     .rates th { background: var(--sea-deep); color: #fff; font-weight: 600; }
+    .rates .c { text-align: center; } .rates .r { text-align: right; white-space: nowrap; font-weight: 600; }
+    .rates tbody tr:nth-child(even) { background: #faf6ec; }
+    .rates tbody tr[hidden] { display: none; }
     .rates .nota { color: var(--muted); font-size: 0.9rem; }
     .stato { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700; }
-    .stato.libero { background: #dff3e3; color: #1b6b32; }
-    .stato.occupato { background: #fbe0dc; color: #a33224; }
+    .stato { background: none !important; padding: 0; white-space: nowrap; }
+    .stato.libero { color: #1b8a3a; }
+    .stato.occupato { color: #d12a1c; }
     .pano { margin-top: 0.4rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .pano img { height: clamp(220px, 34vw, 400px); width: auto; min-width: 100%; max-width: none; object-fit: cover; }
     .hint { color: var(--muted); margin-top: 0.5rem; }
@@ -393,7 +398,7 @@ const ld = {
       </div>
     </section>
 
-    {tariffe.length > 0 && (
+    {righe.length > 0 && (
       <section id="tariffe">
         <div class="wrap">
           <h2>Tariffe e disponibilità</h2>
@@ -401,20 +406,22 @@ const ld = {
           <div class="table-wrap">
             <table class="rates">
               <thead>
-                <tr><th>Periodo</th><th>Tariffa mensile</th><th>Disponibilità</th></tr>
+                <tr><th>Periodo</th><th class="c">Disponibilità</th><th class="r">Tariffa</th></tr>
               </thead>
               <tbody>
-                {tariffe.map((r) => (
-                  <tr>
-                    <td>{r.periodo}{r.nota && <span class="nota"> — {r.nota}</span>}</td>
-                    <td>{r.prezzo}</td>
-                    <td><span class={`stato ${r.stato}`}>{r.stato === 'libero' ? 'Libero' : 'Occupato'}</span></td>
+                {righe.map((r) => (
+                  <tr data-fine={r.fine}>
+                    <td>{r.periodo}{r.nota && <span class="nota"> ({r.nota})</span>}</td>
+                    <td class="c">
+                      <span class={`stato ${r.stato}`}>{r.stato === 'libero' ? '✓ Disponibile' : '✕ Non disponibile'}</span>
+                    </td>
+                    <td class="r">{euro(r.prezzo)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p class="small">I prezzi comprendono utenze e spese condominiali. Per conferma delle date, scrivimi o chiamami.</p>
+          <p class="small">Tariffe mensili, comprensive di utenze e spese condominiali. Per confermare le date, scrivimi o chiamami.</p>
         </div>
       </section>
     )}
@@ -465,6 +472,8 @@ const ld = {
   </nav>
   <script is:inline>
     (function () {
+      var oggi = new Date().toISOString().slice(0, 10);
+      document.querySelectorAll('tr[data-fine]').forEach(function (tr) { if (tr.getAttribute('data-fine') < oggi) tr.hidden = true; });
       var t = document.getElementById('car-track');
       if (!t) return;
       function step() { var i = t.querySelector('.car-item'); return i ? i.getBoundingClientRect().width + 14 : 300; }
