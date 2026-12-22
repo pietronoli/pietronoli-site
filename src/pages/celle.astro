@@ -15,7 +15,6 @@ const files = fs.existsSync(dir)
   : [];
 const heroFile = files.find((f) => /^hero\./i.test(f));
 const panoFile = files.find((f) => /^panorama\./i.test(f));
-const gallery = files.filter((f) => f !== heroFile && f !== panoFile);
 // La didascalia nasce dal nome del file: "03-la-sala-con-divano-letto.jpg" -> "La sala con divano letto"
 const caption = (f: string) => {
   const t = f.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim();
@@ -31,14 +30,22 @@ const badges = [
   { n: '2', t: 'posti auto coperti' }
 ];
 
+// Ogni scheda unisce foto + descrizione. "img" è il nome del file in public/img/celle/.
+// Se il file manca, la scheda compare lo stesso, senza foto.
 const rooms = [
-  { t: 'Camera matrimoniale', d: 'Con grande armadio.' },
-  { t: 'Camera doppia', d: 'Due letti singoli, armadio, tavolo e due sedie.' },
-  { t: 'Sala', d: 'Divano letto matrimoniale, tavolo fino a 6 posti, armadio e televisore.' },
-  { t: 'Cucinino', d: 'Lavandino, frigorifero, fornello a gas e forno a microonde.' },
-  { t: 'Bagno', d: 'Box doccia, lavatrice, lavandino, water e bidet.' },
-  { t: 'Balconi e posti auto', d: 'Due balconi con vista sulla vallata e sul mare. Due posti auto coperti: box chiudibile e posto antistante.' }
+  { t: 'L\'ingresso', d: 'Ingresso con panca, da cui si accede a tutte le stanze.', img: 'ingresso.jpg' },
+  { t: 'La sala con tavolo e divano letto', d: 'Divano letto matrimoniale, tavolo fino a 6 posti, armadio e televisore.', img: 'sala.jpg' },
+  { t: 'Il cucinino', d: 'Lavandino, frigorifero, fornello a gas e forno a microonde.', img: 'cucinino.jpg' },
+  { t: 'La camera matrimoniale', d: 'Con grande armadio.', img: 'camera-matrimoniale.jpg' },
+  { t: 'La camera doppia', d: 'Due letti singoli, armadio, tavolo e due sedie.', img: 'camera-doppia.jpg' },
+  { t: 'Il bagno', d: 'Box doccia, lavatrice, lavandino, water e bidet.', img: 'bagno.jpg' },
+  { t: 'I balconi', d: 'Due balconi con vista sulla vallata e sul mare.', img: 'balconi.jpg' },
+  { t: 'I posti auto coperti', d: 'Due posti auto coperti: box chiudibile e posto antistante.', img: 'posti-auto.jpg' },
+  { t: 'Il condominio', d: 'Condominio "Sol Levante II", in zona tranquilla.', img: 'edificio.jpg' }
 ];
+const known = new Set(rooms.map((r) => r.img));
+const has = (f: string) => files.includes(f);
+const extra = files.filter((f) => f !== heroFile && f !== panoFile && !known.has(f));
 
 const ld = {
   '@context': 'https://schema.org',
@@ -136,10 +143,14 @@ const ld = {
     .rooms { display: grid; gap: 1rem; grid-template-columns: 1fr; }
     @media (min-width: 640px) { .rooms { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 960px) { .rooms { grid-template-columns: repeat(3, 1fr); } }
-    .room { background: #fff; border-radius: var(--radius); padding: 1.3rem 1.3rem 1.2rem; border: 1px solid #efe6d3; }
+    .room { background: #fff; border-radius: var(--radius); border: 1px solid #efe6d3; overflow: hidden; display: flex; flex-direction: column; }
+    .room-img { display: block; overflow: hidden; }
+    .room-img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.5s ease; }
+    .room:hover .room-img img { transform: scale(1.05); }
+    .room-body { padding: 1.1rem 1.3rem 1.3rem; }
     .room h3 { font-size: 1.2rem; color: var(--sea-deep); margin-bottom: 0.35rem; }
     .room p { color: var(--muted); font-size: 0.97rem; }
-    .room::before { content: ''; display: block; width: 34px; height: 4px; border-radius: 4px; background: var(--sun); margin-bottom: 0.9rem; }
+    .room-body::before { content: ''; display: block; width: 34px; height: 4px; border-radius: 4px; background: var(--sun); margin-bottom: 0.8rem; }
 
     /* Galleria */
     .gal { display: grid; gap: 0.7rem; grid-template-columns: repeat(2, 1fr); }
@@ -198,7 +209,7 @@ const ld = {
     <div class="wrap">
       <span class="kicker">Celle Ligure · Riviera di Ponente</span>
       <h1>Il mare a 300 metri, la vista dal tuo balcone</h1>
-      <p class="lead">Trilocale di 72 mq completamente riarredato, in zona tranquilla di Piani di Celle. Affitto a periodi mensili.</p>
+      <p class="lead">Trilocale di 72 mq arredato e completo di tutto il necessario, in zona tranquilla di Piani di Celle. Affitto a periodi mensili.</p>
       <div class="cta-row">
         <a class="btn btn-sun" href={tourUrl} target="_blank" rel="noopener">Visita il virtual tour 360°</a>
         <a class="btn btn-ghost" href="#contatti">Chiedi informazioni</a>
@@ -220,7 +231,7 @@ const ld = {
         <h2>Una vacanza a due passi dalla spiaggia</h2>
         <p class="intro">
           Grazioso trilocale di 72 mq, a 300 metri dal mare, in zona tranquilla. 6 posti letto, riscaldamento
-          autonomo, due posti auto coperti e vista mare. Riarredato completamente a nuovo in stile moderno.
+          autonomo, due posti auto coperti e vista mare. Arredato e completo di tutto il necessario.
         </p>
         <p class="intro" style="margin-top:0.8rem; font-size:0.95rem;">Condominio "Sol Levante II" — Via Trentun, n° 41, Piani di Celle — 17015 Celle Ligure (SV)</p>
       </div>
@@ -253,12 +264,33 @@ const ld = {
       </section>
     )}
 
-    {gallery.length > 0 && (
+    <section>
+      <div class="wrap">
+        <h2>Gli ambienti</h2>
+        <div class="rooms">
+          {rooms.map((r) => (
+            <article class="room">
+              {has(r.img) && (
+                <a class="room-img" href={`/img/celle/${r.img}`} target="_blank" rel="noopener">
+                  <img src={`/img/celle/${r.img}`} alt={r.t} loading="lazy" />
+                </a>
+              )}
+              <div class="room-body">
+                <h3>{r.t}</h3>
+                <p>{r.d}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {extra.length > 0 && (
       <section>
         <div class="wrap">
-          <h2>Gli ambienti</h2>
+          <h2>Altre foto</h2>
           <div class="gal">
-            {gallery.map((f) => (
+            {extra.map((f) => (
               <figure>
                 <a href={`/img/celle/${f}`} target="_blank" rel="noopener">
                   <img src={`/img/celle/${f}`} alt={caption(f)} loading="lazy" />
@@ -270,15 +302,6 @@ const ld = {
         </div>
       </section>
     )}
-
-    <section>
-      <div class="wrap">
-        <h2>Come è fatto</h2>
-        <div class="rooms">
-          {rooms.map((r) => <div class="room"><h3>{r.t}</h3><p>{r.d}</p></div>)}
-        </div>
-      </div>
-    </section>
 
     <section>
       <div class="wrap two">
