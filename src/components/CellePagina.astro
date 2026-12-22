@@ -1,0 +1,822 @@
+---
+// Pagina Celle Ligure — stile vacanza. Pagina autonoma: nessun menu, nessun footer del sito.
+// FOTO: in public/img/celle/
+//   - hero.jpg      -> grande foto in alto
+//   - panorama.jpg  -> striscia panoramica ("La vista dal balcone")
+//   - carrellata/   -> le foto della "carrellata" (ordine alfabetico)
+//   - ambienti/     -> UNA CARTELLA PER AMBIENTE (es. 02-sala/). La prima foto è la copertina della scheda,
+//                      tutte insieme formano la galleria che si apre cliccando sulla scheda.
+// (Quanto segue sulle didascalie vale per tutte le cartelle.)
+//   - hero.jpg  -> grande foto in alto (consigliata: vista mare o balcone, orizzontale)
+//   - panorama.jpg -> striscia panoramica larga (sezione "La vista dal balcone")
+//   - tutte le altre foto compaiono da sole nella galleria, in ordine alfabetico.
+//     La didascalia viene dal nome del file: 03-la-sala-con-divano-letto.jpg -> "La sala con divano letto"
+// Se la cartella è vuota, la pagina mostra uno sfondo "mare" disegnato e nessuna galleria.
+import fs from 'node:fs';
+import path from 'node:path';
+import { tariffe, aggiornamento } from '../data/tariffe';
+import { formspreeId } from '../data/sito';
+import { L, capEn, mese, nota, type Lang } from '../data/celle-testi';
+import { recensioni } from '../data/recensioni';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const t = L[lang];
+const en = lang === 'en';
+const alt = en ? L.it : L.en; // l'altra lingua (per il collegamento hreflang)
+
+const dir = path.join(process.cwd(), 'public', 'img', 'celle');
+const files = fs.existsSync(dir)
+  ? fs.readdirSync(dir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort()
+  : [];
+const heroFile = files.find((f) => /^hero\./i.test(f));
+const panoFile = files.find((f) => /^panorama\./i.test(f));
+// La didascalia nasce dal nome del file: "03-la-sala-con-divano-letto.jpg" -> "La sala con divano letto"
+const caption = (f: string) => {
+  const t = f.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim();
+  const u = t.replace(/\bcelle\b/g, 'Celle').replace(/\b(dall|dell|nell|sull|all|quell|l|d) (?=[aeiouh])/gi, "$1'");
+  return u.charAt(0).toUpperCase() + u.slice(1);
+};
+const stem = (f: string) => f.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '');
+// didascalia nella lingua della pagina
+const cap = (f: string) => (en ? (capEn[stem(f)] ?? caption(f)) : caption(f));
+const isImg = (f: string) => /\.(jpe?g|png|webp)$/i.test(f);
+
+const tourUrl = '/celle/virtual-tour-360/index.htm';
+
+const badges = t.badges.map(([n, x]) => ({ n, t: x }));
+
+// PIANTINA INTERATTIVA: zone cliccabili, in percentuale sulla piantina (1255 x 805 px).
+// "slug" = cartella delle foto da aprire; "file" = (facoltativo) parte del nome della prima foto da mostrare.
+const pz = (x1: number, y1: number, x2: number, y2: number) => ({
+  x: +((x1 / 1255) * 100).toFixed(2), y: +((y1 / 805) * 100).toFixed(2),
+  w: +(((x2 - x1) / 1255) * 100).toFixed(2), h: +(((y2 - y1) / 805) * 100).toFixed(2)
+});
+const zone = [
+  { n: t.zone['camera-matrimoniale'], slug: 'camera-matrimoniale', chip: true, ...pz(160, 105, 500, 478) },
+  { n: t.zone['sala'], slug: 'sala', chip: true, ...pz(648, 45, 1085, 425) },
+  { n: t.zone['cucinino'], slug: 'cucinino', chip: true, ...pz(508, 40, 645, 312) },
+  { n: t.zone['camera-doppia'], slug: 'camera-doppia', chip: true, ...pz(648, 442, 1075, 772) },
+  { n: t.zone['ingresso'], slug: 'ingresso', chip: true, ...pz(502, 318, 645, 715) },
+  { n: t.zone['bagno'], slug: 'bagno', chip: true, ...pz(100, 490, 400, 650) },
+  { n: t.zone['sgabuzzino'], slug: 'ingresso', file: 'sgabuzzino', chip: true, ...pz(405, 592, 500, 702) },
+  { n: t.zone['balconi'], slug: 'balconi', chip: true, ...pz(10, 90, 140, 432) },
+  { n: t.zone['balcone-lungo'], slug: 'balconi', chip: false, ...pz(1100, 30, 1255, 780) }
+];
+const ambDir = path.join(dir, 'ambienti');
+const rooms = (fs.existsSync(ambDir) ? fs.readdirSync(ambDir) : [])
+  .filter((d) => fs.statSync(path.join(ambDir, d)).isDirectory())
+  .sort()
+  .map((d) => {
+    const slug = d.replace(/^\d+-/, '');
+    const photos = fs.readdirSync(path.join(ambDir, d)).filter(isImg).sort();
+    const am = t.amb[slug];
+    const info = am ? { t: am[0], d: am[1] } : { t: caption(slug), d: '' };
+    return { folder: d, slug, photos, ...info };
+  })
+  .filter((r) => r.photos.length > 0);
+
+// CARRELLATA: si costruisce da sola con TUTTE le foto degli ambienti (nessuna foto da caricare due volte).
+// Parte dai balconi (le viste più belle), poi segue l'ordine delle schede.
+const carrellata = [...rooms]
+  .sort((x, y) => Number(y.slug === 'balconi') - Number(x.slug === 'balconi'))
+  .flatMap((r) =>
+    r.photos.map((f) => ({ src: `/img/celle/ambienti/${r.folder}/${f}`, cap: cap(f) }))
+  );
+
+// TARIFFE E DISPONIBILITÀ: i dati stanno in src/data/tariffe.ts (è l'unico file da modificare).
+// Le righe con data "fine" già passata non vengono mostrate.
+const oggi = new Date().toISOString().slice(0, 10);
+const righe = tariffe.filter((r) => r.fine >= oggi);
+// MENU DEI MESI nel modulo: mostra solo i periodi LIBERI e non ancora passati della tabella tariffe
+// (stessa fonte: src/data/tariffe.ts). Quelli scaduti spariscono da soli anche senza ripubblicare.
+const mesiLiberi = righe
+  .filter((r) => r.stato === 'libero')
+  .map((r) => ({ label: nota(r.nota, lang) ? `${mese(r.periodo, lang)} (${nota(r.nota, lang)})` : mese(r.periodo, lang), fine: r.fine }));
+const updateEn = aggiornamento.replace(/^Aggiornato al (\d{1,2}) (\w+) (\d{4})$/, (_m, d, mm, y) => `Updated ${d} ${L.en.mesi[L.it.mesi.findIndex((x) => x.toLowerCase() === mm.toLowerCase())] ?? mm} ${y}`);
+const euro = (n: number) => '€ ' + n.toLocaleString(en ? 'en-GB' : 'it-IT');
+
+// MAPPA: la posizione migliore su Google Maps è "Via Trentun 30" (l'ingresso della strada privata),
+// mentre l'indirizzo ufficiale della casa resta "Via Trentun 41" (testi della pagina e dati per Google).
+// Per essere ancora più precisi, in Google Maps fai clic destro sul punto esatto, clicca sui numeri
+// (le coordinate) che compaiono in cima al menu per copiarli, e incollali qui al posto dell'indirizzo,
+// per esempio:  const mapPunto = '44.3335,8.5551';
+const mapPunto = 'Via Trentun 30, 17015 Celle Ligure SV';
+const mapQuery = encodeURIComponent(mapPunto);
+
+// MODULO DI CONTATTO: il codice Formspree si imposta in src/data/sito.ts (vale anche per la pagina Contatti).
+const formAttivo = !formspreeId.startsWith('INSERISCI');
+
+const sito = 'https://www.pietronoli.it';
+const veraRec = recensioni.filter((r) => r.vera);
+const imgLd = ['hero.jpg', ...rooms.map((r) => `ambienti/${r.folder}/${r.photos[0]}`)].slice(0, 8).map((f) => `${sito}/img/celle/${f}`);
+const ld: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': ['Apartment', 'LodgingBusiness'],
+  '@id': `${sito}/celle#appartamento`,
+  name: t.ldName,
+  description: t.ldDesc,
+  url: sito + t.path,
+  inLanguage: lang,
+  image: imgLd,
+  telephone: '+39 335 56 59 346',
+  email: 'pietro@pietronoli.it',
+  numberOfRooms: 3,
+  occupancy: { '@type': 'QuantitativeValue', maxValue: 6 },
+  floorSize: { '@type': 'QuantitativeValue', value: 72, unitCode: 'MTK' },
+  petsAllowed: undefined,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Via Trentun 41, Piani di Celle',
+    addressLocality: 'Celle Ligure',
+    postalCode: '17015',
+    addressRegion: 'SV',
+    addressCountry: 'IT'
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: 44.3449, longitude: 8.5487 },
+  amenityFeature: [
+    ['Vista sul mare / Sea view', true], ['Balcone / Balcony', true], ['Parcheggio coperto / Covered parking', true],
+    ['Riscaldamento autonomo / Independent heating', true], ['Lavatrice / Washing machine', true],
+    ['Forno a microonde / Microwave oven', true], ['Televisore / Television', true], ['Cucina attrezzata / Equipped kitchen', true]
+  ].map(([n, v]) => ({ '@type': 'LocationFeatureSpecification', name: n, value: v })),
+  containsPlace: undefined,
+  availableLanguage: ['it', 'en'],
+  priceRange: righe.length ? `${euro(Math.min(...righe.map((r) => r.prezzo)))} – ${euro(Math.max(...righe.map((r) => r.prezzo)))} / ${en ? 'month' : 'mese'}` : undefined,
+  makesOffer: righe.filter((r) => r.stato === 'libero').slice(0, 12).map((r) => ({
+    '@type': 'Offer',
+    name: `${mese(r.periodo, lang)}${nota(r.nota, lang) ? ' (' + nota(r.nota, lang) + ')' : ''}`,
+    price: r.prezzo,
+    priceCurrency: 'EUR',
+    availability: 'https://schema.org/InStock',
+    validThrough: r.fine
+  }))
+};
+if (veraRec.length) {
+  ld.review = veraRec.map((r) => ({
+    '@type': 'Review',
+    author: { '@type': 'Person', name: r.autore },
+    reviewBody: en ? r.en : r.it,
+    ...(r.stelle ? { reviewRating: { '@type': 'Rating', ratingValue: r.stelle, bestRating: 5 } } : {})
+  }));
+  const con = veraRec.filter((r) => r.stelle);
+  if (con.length) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: +(con.reduce((a, r) => a + (r.stelle ?? 0), 0) / con.length).toFixed(1), reviewCount: con.length, bestRating: 5 };
+}
+---
+<!doctype html>
+<html lang={t.htmlLang}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{t.title}</title>
+  <meta name="description" content={t.metaDesc} />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href={sito + t.path} />
+  <link rel="alternate" hreflang="it" href={`${sito}/celle`} />
+  <link rel="alternate" hreflang="en" href={`${sito}/en/celle`} />
+  <link rel="alternate" hreflang="x-default" href={`${sito}/celle`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={t.ogTitle} />
+  <meta property="og:locale" content={en ? 'en_GB' : 'it_IT'} />
+  <meta property="og:description" content={t.ogDesc} />
+  <meta property="og:url" content={sito + t.path} />
+  {heroFile && <meta property="og:image" content={`https://www.pietronoli.it/img/celle/${heroFile}`} />}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <style>
+    :root {
+      --sea: #0e7490;
+      --sea-deep: #0b4f66;
+      --sea-light: #e6f4f7;
+      --sand: #fbf6ec;
+      --sun: #f59e0b;
+      --ink: #12303b;
+      --muted: #52707b;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: 'DM Sans', -apple-system, 'Segoe UI', sans-serif; color: var(--ink); background: var(--sand); line-height: 1.65; font-size: 17px; }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; line-height: 1.12; margin: 0; letter-spacing: -0.01em; }
+    p { margin: 0; }
+    a { color: var(--sea); }
+    img { max-width: 100%; display: block; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.4rem; }
+
+    /* Hero */
+    .hero { position: relative; min-height: 78vh; display: flex; align-items: flex-end; color: #fff; overflow: hidden;
+      background: linear-gradient(180deg, #7dd3e8 0%, #38b6d4 38%, #0e7490 70%, #0b4f66 100%); }
+    .hero img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,40,52,0.15) 0%, rgba(8,40,52,0.65) 100%); }
+    .hero svg.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero .wrap { width: 100%; position: relative; z-index: 2; padding-bottom: 3.2rem; padding-top: 6rem; }
+    .kicker { display: inline-block; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; background: rgba(255,255,255,0.18); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 0.35rem 0.9rem; margin-bottom: 1.1rem; }
+    .hero h1 { font-size: clamp(2.3rem, 6vw, 4.2rem); max-width: 16ch; text-shadow: 0 2px 24px rgba(0,0,0,0.35); }
+    .hero p.lead { margin-top: 1rem; max-width: 52ch; font-size: 1.15rem; opacity: 0.96; text-shadow: 0 1px 12px rgba(0,0,0,0.4); }
+    .cta-row { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.8rem; }
+    .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.9rem 1.6rem; border-radius: 999px; font-weight: 700; font-size: 1rem; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-sun { background: var(--sun); color: #3b2300; box-shadow: 0 8px 24px rgba(245,158,11,0.4); }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.5); backdrop-filter: blur(6px); }
+    .btn-sea { background: var(--sea); color: #fff; }
+    .btn-wa { background: #25d366; color: #073b1a; }
+    .ico { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    button.btn { border: 0; cursor: pointer; font-family: inherit; }
+    .cform { max-width: 640px; margin: 2.4rem auto 0; text-align: left; background: #fff; border-radius: var(--radius); padding: 1.6rem; display: grid; gap: 1rem; border: 1px solid #cfe5ec; }
+    .cform h3 { font-size: 1.35rem; color: var(--sea-deep); }
+    .cform label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 600; color: var(--sea-deep); }
+    .cform input, .cform textarea { width: 100%; padding: 0.75rem 0.85rem; border: 1px solid #b9d3dc; border-radius: 12px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--ink); background: #fff; }
+    .cform input:focus, .cform textarea:focus { outline: 3px solid rgba(14,116,144,0.28); border-color: var(--sea); }
+    .cform textarea { resize: vertical; }
+    .frow { display: grid; gap: 1rem; }
+    @media (min-width: 620px) { .frow { grid-template-columns: 1fr 1fr; } }
+    .cform .btn { justify-self: start; }
+    .cform .field { display: grid; gap: 0.3rem; }
+    .cform .lbl { font-size: 0.9rem; font-weight: 600; color: var(--sea-deep); }
+    .multi { position: relative; }
+    .multi summary { list-style: none; cursor: pointer; padding: 0.75rem 2.4rem 0.75rem 0.85rem; border: 1px solid #b9d3dc; border-radius: 12px; background: #fff; font-size: 1rem; color: var(--ink); position: relative; }
+    .multi summary::-webkit-details-marker { display: none; }
+    .multi summary::after { content: ''; position: absolute; right: 1rem; top: 50%; width: 0.55rem; height: 0.55rem; border-right: 2px solid var(--sea-deep); border-bottom: 2px solid var(--sea-deep); transform: translateY(-70%) rotate(45deg); transition: transform 0.15s; }
+    .multi[open] summary { border-color: var(--sea); outline: 3px solid rgba(14,116,144,0.22); }
+    .multi[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+    .multi.has summary { font-weight: 600; }
+    .multi-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid #b9d3dc; border-radius: 12px; box-shadow: 0 14px 34px rgba(11,79,102,0.22); padding: 0.4rem; }
+    .cform .opt { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.7rem; border-radius: 8px; font-weight: 400; color: var(--ink); font-size: 1rem; cursor: pointer; }
+    .cform .opt:hover { background: var(--sea-light); }
+    .cform .opt input { width: 1.15rem; height: 1.15rem; padding: 0; flex: none; accent-color: var(--sea); }
+    .cform .opt[hidden] { display: none; }
+    .cform .privacy { margin: 0; font-size: 0.82rem; max-width: none; }
+
+    /* Badge */
+    .badges { margin-top: -2.2rem; position: relative; z-index: 3; }
+    .badges ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+    @media (min-width: 720px) { .badges ul { grid-template-columns: repeat(4, 1fr); } }
+    .badges li { background: #fff; border-radius: var(--radius); padding: 1.1rem 1rem; text-align: center; box-shadow: 0 10px 34px rgba(11,79,102,0.14); }
+    .badges b { display: block; font-family: 'Fraunces', serif; font-size: 1.8rem; color: var(--sea); line-height: 1.1; }
+    .badges span { font-size: 0.92rem; color: var(--muted); }
+
+    section { padding: 4rem 0 0; }
+    h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); margin-bottom: 1.2rem; }
+    .intro { max-width: 62ch; font-size: 1.08rem; color: var(--muted); }
+
+    /* Tour */
+    .tour-preview { position: relative; display: block; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 3; box-shadow: 0 14px 34px rgba(0,0,0,0.35); border: 3px solid rgba(255,255,255,0.85); background: #0b4f66; }
+    .tour-preview img { position: absolute; top: 0; left: 0; height: 100%; width: 135%; max-width: none; object-fit: cover; animation: tpan 14s ease-in-out infinite alternate; }
+    @keyframes tpan { from { transform: translateX(0); } to { transform: translateX(-26%); } }
+    @media (prefers-reduced-motion: reduce) { .tour-preview img { animation: none; width: 100%; } }
+    .tour-preview::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,40,52,0.05) 40%, rgba(8,40,52,0.6) 100%); }
+    .tp-badge { position: absolute; z-index: 2; top: 0.8rem; left: 0.8rem; background: var(--sun); color: #3b2300; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 999px; }
+    .tp-icon { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -55%); width: 92px; height: 92px; border-radius: 50%; background: rgba(8,40,52,0.55); backdrop-filter: blur(4px); border: 2px solid rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease, background 0.2s ease; }
+    .tp-icon svg { width: 66px; height: 66px; }
+    .tour-preview:hover .tp-icon { transform: translate(-50%, -55%) scale(1.08); background: rgba(8,40,52,0.75); }
+    .tp-hint { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0.8rem; text-align: center; color: #fff; font-weight: 700; font-size: 0.95rem; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
+    .tour { background: linear-gradient(135deg, var(--sea-deep), var(--sea)); color: #fff; border-radius: 26px; padding: 2.4rem; display: grid; gap: 1.2rem; align-items: center; box-shadow: 0 20px 50px rgba(11,79,102,0.3); }
+    @media (min-width: 720px) { .tour { grid-template-columns: 1.4fr 1fr; padding: 3rem; } }
+    .tour h2 { color: #fff; margin-bottom: 0.6rem; }
+    .tour p { opacity: 0.92; }
+    .tour .orb-OLD { justify-self: center; width: 150px; height: 150px; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.55); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 2.4rem; background: rgba(255,255,255,0.08); }
+
+    /* Stanze */
+    .rooms { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .rooms { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .rooms { grid-template-columns: repeat(3, 1fr); } }
+    .room { background: #fff; border-radius: var(--radius); border: 1px solid #efe6d3; overflow: hidden; display: flex; flex-direction: column; }
+    .room-img { display: block; overflow: hidden; position: relative; cursor: zoom-in; }
+    .count { position: absolute; right: 0.6rem; bottom: 0.6rem; background: rgba(8,40,52,0.78); color: #fff; font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; }
+    .lb-extra { display: none; }
+    .room-img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.5s ease; }
+    .room:hover .room-img img { transform: scale(1.05); }
+    .room-body { padding: 1.1rem 1.3rem 1.3rem; }
+    .room h3 { font-size: 1.2rem; color: var(--sea-deep); margin-bottom: 0.35rem; }
+    .room p { color: var(--muted); font-size: 0.97rem; }
+    .room-body::before { content: ''; display: block; width: 34px; height: 4px; border-radius: 4px; background: var(--sun); margin-bottom: 0.8rem; }
+
+    /* Galleria */
+    .gal { display: grid; gap: 0.7rem; grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 720px) { .gal { grid-template-columns: repeat(3, 1fr); } }
+    .gal figure { margin: 0; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid #efe6d3; }
+    .gal figure a { display: block; overflow: hidden; }
+    .gal figcaption { padding: 0.6rem 0.8rem 0.7rem; font-size: 0.9rem; color: var(--muted); }
+    .plan { display: block; margin-top: 1rem; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 0.8rem; max-width: 880px; }
+    .plan img { width: 100%; height: auto; display: block; }
+    .plan-box { position: relative; }
+    .hot { position: absolute; border: 2px solid transparent; border-radius: 10px; background: transparent; cursor: pointer; padding: 0; transition: background 0.15s, border-color 0.15s; }
+    .hot:hover, .hot:focus-visible { background: rgba(14,116,144,0.22); border-color: var(--sea); outline: none; }
+    .hot-tip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--sea-deep); color: #fff; font-size: 0.85rem; font-weight: 600; padding: 0.35rem 0.7rem; border-radius: 999px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+    .hot-tip small { font-weight: 400; font-size: 0.72rem; opacity: 0.85; }
+    .hot:hover .hot-tip, .hot:focus-visible .hot-tip { opacity: 1; }
+    .plan-iso { margin: 1.6rem 0 0; padding-top: 1.2rem; border-top: 1px solid #efe6d3; }
+    .plan-iso figcaption { font-family: var(--serif, Georgia, serif); font-size: 1.15rem; color: var(--sea-deep); font-weight: 600; margin-bottom: 0.6rem; }
+    .map-ph { height: 100%; min-height: 220px; display: grid; place-content: center; justify-items: center; gap: 0.8rem; padding: 1.4rem; text-align: center; background: var(--sea-light); }
+    .map-ph p { max-width: 460px; }
+    .consent { display: flex !important; align-items: flex-start; gap: 0.6rem; font-weight: 400 !important; font-size: 0.88rem !important; color: var(--muted) !important; line-height: 1.45; }
+    .consent input { width: 1.1rem; height: 1.1rem; margin-top: 0.15rem; flex: none; accent-color: var(--sea); }
+    .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .review { margin: 0; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 1.3rem 1.4rem; }
+    .review .stars { color: var(--sun); font-size: 1.1rem; letter-spacing: 0.1em; }
+    .review blockquote { margin: 0.5rem 0 0.9rem; font-size: 1rem; color: var(--ink); }
+    .review figcaption { font-size: 0.9rem; color: var(--muted); }
+    .review .when { color: var(--muted); }
+    .plan-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+    .chip { border: 1px solid #b9d3dc; background: var(--sea-light); color: var(--sea-deep); font: inherit; font-size: 0.92rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer; }
+    .chip:hover { background: var(--sea); color: #fff; border-color: var(--sea); }
+    .plan-note { margin: 0.8rem 0 0; font-size: 0.9rem; color: var(--ink-soft, #5a6b73); }
+    .car { position: relative; }
+    .car-track { display: flex; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; padding-bottom: 0.6rem; outline-offset: 4px; }
+    .car-item { flex: 0 0 min(82%, 560px); margin: 0; scroll-snap-align: center; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); overflow: hidden; }
+    .car-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+    .car-item figcaption { padding: 0.6rem 0.9rem 0.8rem; font-size: 0.92rem; color: var(--muted); }
+    .car-btn { position: absolute; top: 40%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: var(--sea-deep); font-size: 1.8rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+    .car-btn.prev { left: 0.5rem; } .car-btn.next { right: 0.5rem; }
+    .car-btn:hover { background: #fff; }
+    .map { margin-top: 1.2rem; border-radius: var(--radius); overflow: hidden; border: 1px solid #efe6d3; }
+    .map iframe { width: 100%; height: 380px; border: 0; display: block; }
+    .table-wrap { overflow-x: auto; margin-top: 0.8rem; }
+    .rates { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
+    .rates { font-size: 1.15rem; }
+    .rates th, .rates td { padding: 1rem 1.1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
+    .rates th { background: var(--sea-deep); color: #fff; font-weight: 600; font-size: 1.1rem; }
+    .rates .c { text-align: center; } .rates .r { text-align: right; white-space: nowrap; font-weight: 700; font-size: 1.2rem; }
+    .rates tbody tr:nth-child(even) { background: #eaf4fb; }
+    .rates tbody tr[hidden] { display: none; }
+    .rates .nota { color: var(--muted); font-size: 0.98rem; }
+    .stato { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700; }
+    .stato { background: none !important; padding: 0; white-space: nowrap; font-size: 1.2rem; font-weight: 700; }
+    .stato.libero { color: #1b8a3a; }
+    .stato.occupato { color: #d12a1c; }
+    .lb { position: fixed; inset: 0; z-index: 100; background: rgba(6,24,32,0.94); display: flex; align-items: center; justify-content: center; padding: 1rem 3.6rem; }
+    .lb[hidden] { display: none; }
+    .lb-fig { margin: 0; max-width: min(1100px, 100%); text-align: center; color: #fff; }
+    .lb-fig img { max-height: 76vh; max-width: 100%; width: auto; margin: 0 auto; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); background: #123; }
+    .lb-fig figcaption { margin-top: 0.9rem; font-size: 1.05rem; display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap; }
+    .lb-count { opacity: 0.65; }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: var(--sea-deep); font-size: 2rem; line-height: 1; cursor: pointer; }
+    .lb-prev { left: 0.7rem; } .lb-next { right: 0.7rem; }
+    .lb-close { position: absolute; top: 0.8rem; right: 0.9rem; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: var(--sea-deep); font-size: 1.9rem; line-height: 1; cursor: pointer; }
+    @media (max-width: 600px) { .lb { padding: 3.4rem 0.6rem 1rem; } .lb-nav { top: auto; bottom: 0.9rem; transform: none; } }
+    .car-item a { cursor: zoom-in; display: block; }
+    .pano { margin-top: 0.4rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .pano img { height: clamp(220px, 34vw, 400px); width: auto; min-width: 100%; max-width: none; object-fit: cover; }
+    .hint { color: var(--muted); margin-top: 0.5rem; }
+    @media (min-width: 1100px) { .hint { display: none; } }
+    .gal img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.5s ease; }
+    .gal figure:hover img { transform: scale(1.05); }
+
+    /* Condizioni */
+    .two { display: grid; gap: 1.2rem; }
+    @media (min-width: 820px) { .two { grid-template-columns: 1fr 1fr; } }
+    .card { background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 1.6rem; }
+    .card h3 { font-size: 1.3rem; color: var(--sea-deep); margin-bottom: 0.7rem; }
+    .card ul { margin: 0; padding-left: 1.2rem; color: var(--muted); }
+    .card li { margin-bottom: 0.35rem; }
+    .card p { color: var(--muted); }
+    .small { font-size: 0.9rem; margin-top: 0.8rem; }
+
+    /* Contatti */
+    .contact { margin: 4rem 0 0; background: var(--sea-light); border-radius: 26px; padding: 2.4rem; text-align: center; }
+    .contact h2 { margin-bottom: 0.6rem; }
+    .contact > p { color: var(--muted); max-width: 52ch; margin: 0 auto 1.6rem; }
+    .contact .cta-row { justify-content: center; margin-top: 0; }
+    footer { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 2.4rem 1.4rem 5rem; }
+
+    /* Barra fissa mobile */
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 0.5rem; padding: 0.6rem; background: rgba(251,246,236,0.94); backdrop-filter: blur(10px); border-top: 1px solid #efe6d3; }
+    .bar a { flex: 1; text-align: center; padding: 0.75rem 0.3rem; border-radius: 999px; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
+    .bar .a1 { background: var(--sea); color: #fff; }
+    .bar .a2 { background: #fff; color: var(--sea-deep); border: 1px solid #d9cdb2; }
+    @media (min-width: 820px) { .bar { display: none; } footer { padding-bottom: 2.4rem; } }
+
+    :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    {heroFile
+      ? <img class="bg" src={`/img/celle/${heroFile}`} alt={t.heroAlt} fetchpriority="high" />
+      : (
+        <svg class="art" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="930" cy="190" r="70" fill="#fde68a" opacity="0.95" />
+          <circle cx="930" cy="190" r="120" fill="#fde68a" opacity="0.2" />
+          <path d="M0 470 C 150 440, 300 500, 450 470 S 750 440, 900 475 S 1100 500, 1200 470 V700 H0Z" fill="#0e7490" opacity="0.55" />
+          <path d="M0 520 C 180 490, 320 550, 500 520 S 800 490, 1000 525 S 1150 545, 1200 520 V700 H0Z" fill="#0b6683" opacity="0.7" />
+          <path d="M0 580 C 200 555, 350 610, 560 580 S 860 555, 1060 585 S 1150 600, 1200 580 V700 H0Z" fill="#0b4f66" opacity="0.9" />
+        </svg>
+      )}
+    <div class="wrap">
+      <span class="kicker">{t.kicker}</span>
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <div class="cta-row">
+        <a class="btn btn-sun" href={tourUrl} target="_blank" rel="noopener">{t.ctaTour}</a>
+        <a class="btn btn-ghost" href="#contatti">{t.ctaInfo}</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="badges">
+    <div class="wrap">
+      <ul>
+        {badges.map((b) => <li><b>{b.n}</b><span>{b.t}</span></li>)}
+      </ul>
+    </div>
+  </div>
+
+  <main>
+    <section>
+      <div class="wrap">
+        <h2>{t.introH}</h2>
+        <p class="intro">{t.intro}</p>
+        <p class="intro" style="margin-top:0.8rem; font-size:0.95rem;">{t.address}</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="tour">
+          <div>
+            <h2>{t.tourH}</h2>
+            <p>{t.tourP}</p>
+            <div class="cta-row">
+              <a class="btn btn-sun" href={tourUrl} target="_blank" rel="noopener">{t.tourBtn}</a>
+            </div>
+          </div>
+          <a class="tour-preview" href={tourUrl} target="_blank" rel="noopener" aria-label={t.tourAria}>
+            <img src="/img/tour-anteprima.jpg" alt={t.tourImgAlt} loading="lazy" />
+            <span class="tp-badge">{t.tourBadge}</span>
+            <span class="tp-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="32" cy="43" rx="26" ry="9" />
+                <path d="M52 36l5 7-8 3" />
+                <text x="32" y="32" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="16" font-weight="700" fill="#fff" stroke="none">360°</text>
+              </svg>
+            </span>
+            <span class="tp-hint">{t.tourHint}</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    {panoFile && (
+      <section>
+        <div class="wrap">
+          <h2>{t.panoH}</h2>
+        </div>
+        <div class="pano" role="img" aria-label={t.panoAria} tabindex="0">
+          <img src={`/img/celle/${panoFile}`} alt="" />
+        </div>
+        <div class="wrap"><p class="small hint">{t.panoHint}</p></div>
+      </section>
+    )}
+
+    <section>
+      <div class="wrap">
+        <h2>{t.roomsH}</h2>
+        <p class="intro">{t.roomsIntro}</p>
+        <div class="rooms">
+          {rooms.map((r) => (
+            <article class="room">
+              <a class="room-img" href={`/img/celle/ambienti/${r.folder}/${r.photos[0]}`} data-lb={r.slug} data-cap={cap(r.photos[0])} aria-label={`${t.openPhotos}: ${r.t}`}>
+                <img src={`/img/celle/ambienti/${r.folder}/${r.photos[0]}`} alt={cap(r.photos[0])} loading="lazy" />
+                {r.photos.length > 1 && <span class="count">{r.photos.length} {t.photos}</span>}
+              </a>
+              {r.photos.slice(1).map((f) => (
+                <a class="lb-extra" href={`/img/celle/ambienti/${r.folder}/${f}`} data-lb={r.slug} data-cap={cap(f)} tabindex="-1" aria-hidden="true"></a>
+              ))}
+              <div class="room-body">
+                <h3>{r.t}</h3>
+                <p>{r.d}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>{t.planH}</h2>
+        <p class="intro">{t.planIntro}</p>
+        <div class="plan">
+          <div class="plan-box">
+            <img src="/img/piantina-celle.png" alt={t.planAlt} loading="lazy" />
+            {zone.map((z) => (
+              <button type="button" class="hot" data-open={z.slug} data-file={z.file ?? ''} style={`left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%`} aria-label={`${z.n}: ${t.planSeeAria}`}>
+                <span class="hot-tip">{z.n}<small>{t.planSee}</small></span>
+              </button>
+            ))}
+          </div>
+          <div class="plan-chips" role="group" aria-label={t.planChoose}>
+            {zone.filter((z) => z.chip).map((z) => (
+              <button type="button" class="chip" data-open={z.slug} data-file={z.file ?? ''}>{z.n}</button>
+            ))}
+          </div>
+          <p class="plan-note">{t.planNote} <a href="/img/piantina-celle.png" target="_blank" rel="noopener">{t.planFull}</a></p>
+        
+          <figure class="plan-iso">
+            <figcaption>{t.isoH}</figcaption>
+            <img src="/img/piantina-isometrica.svg" alt={t.isoAlt} loading="lazy" />
+            <p class="plan-note">{t.isoNote}</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    {carrellata.length > 0 && (
+      <section>
+        <div class="wrap">
+          <h2>{t.carH}</h2>
+          <div class="car" id="car">
+            <div class="car-track" id="car-track" tabindex="0" aria-label={t.carAria}>
+              {carrellata.map((f) => (
+                <figure class="car-item">
+                  <a href={f.src} data-lb="carrellata" data-cap={f.cap} aria-label={`${t.zoomPhoto}: ${f.cap}`}>
+                    <img src={f.src} alt={f.cap} loading="lazy" />
+                  </a>
+                  <figcaption>{f.cap}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <button class="car-btn prev" id="car-prev" type="button" aria-label={t.prevPhoto}>‹</button>
+            <button class="car-btn next" id="car-next" type="button" aria-label={t.nextPhoto}>›</button>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section>
+      <div class="wrap two">
+        <div class="card">
+          <h3>{t.condH}</h3>
+          <ul>
+            {t.cond.map((x) => <li>{x}</li>)}
+          </ul>
+        </div>
+        <div class="card">
+          <h3>{t.dotH}</h3>
+          <ul>
+            {t.dot.map((x) => <li>{x}</li>)}
+          </ul>
+          <p class="small">{t.dotNote}</p>
+        </div>
+      </div>
+    </section>
+
+    {righe.length > 0 && (
+      <section id="tariffe">
+        <div class="wrap">
+          <h2>{t.ratesH}</h2>
+          {aggiornamento && <p class="small">{en ? updateEn : aggiornamento}</p>}
+          <div class="table-wrap">
+            <table class="rates">
+              <thead>
+                <tr><th>{t.thPeriod}</th><th class="c">{t.thAvail}</th><th class="r">{t.thRate}</th></tr>
+              </thead>
+              <tbody>
+                {righe.map((r) => (
+                  <tr data-fine={r.fine}>
+                    <td>{mese(r.periodo, lang)}{nota(r.nota, lang) && <span class="nota"> ({nota(r.nota, lang)})</span>}</td>
+                    <td class="c">
+                      <span class={`stato ${r.stato}`}>{r.stato === 'libero' ? t.free : t.busy}</span>
+                    </td>
+                    <td class="r">{euro(r.prezzo)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="small">{t.ratesNote}</p>
+        </div>
+      </section>
+    )}
+
+    {veraRec.length > 0 && (
+      <section id="recensioni">
+        <div class="wrap">
+          <h2>{t.revH}</h2>
+          <p class="intro">{t.revIntro}</p>
+          <div class="reviews">
+            {veraRec.map((r) => (
+              <figure class="review">
+                {r.stelle && <div class="stars" role="img" aria-label={`${r.stelle}/5`}>{'★'.repeat(r.stelle)}{'☆'.repeat(5 - r.stelle)}</div>}
+                <blockquote>{en ? r.en : r.it}</blockquote>
+                <figcaption><b>{r.autore}</b>{r.paese && <span> · {r.paese}</span>}{r.soggiorno && <span class="when"> — {t.revStay} {r.soggiorno}</span>}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section>
+      <div class="wrap">
+        <h2>{t.whereH}</h2>
+        <p class="intro">{t.where}</p>
+        <div class="map" id="map" data-src={`https://maps.google.com/maps?q=${mapQuery}&hl=${t.mapLang}&z=15&output=embed`} data-title={t.mapTitle}>
+          <div class="map-ph">
+            <button type="button" class="btn btn-sea" id="map-load">{t.mapLoad}</button>
+            <p class="small">{t.mapPrivacy}</p>
+          </div>
+        </div>
+        <p class="small"><a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener">{t.mapOpen}</a></p>
+      </div>
+    </section>
+
+    <section id="contatti">
+      <div class="wrap">
+        <div class="contact">
+          <h2>{t.contH}</h2>
+          <p>{t.contP}</p>
+          <div class="cta-row">
+            <a class="btn btn-sea" href="tel:+393355659346">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              {t.call}
+            </a>
+            <a class="btn btn-wa" href="https://wa.me/393355659346" target="_blank" rel="noopener">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              WhatsApp
+            </a>
+            <a class="btn btn-sea" href={`mailto:pietro@pietronoli.it?subject=${t.mailSubject}`}>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              {t.mailBtn}
+            </a>
+          </div>
+
+          {formAttivo && (
+            <form class="cform" action={`https://formspree.io/f/${formspreeId}`} method="POST">
+              <h3>{t.formH}</h3>
+              <input type="hidden" name="_subject" value={t.formSubject} />
+              <input type="hidden" name="origine" value={t.formOrigin} />
+              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" />
+              <div class="frow">
+                <label>{t.fName}
+                  <input name="nome" type="text" required autocomplete="name" />
+                </label>
+                <label>{t.fEmail}
+                  <input name="email" type="email" required autocomplete="email" />
+                </label>
+              </div>
+              <div class="frow">
+                <label>{t.fPhone}
+                  <input name="telefono" type="tel" autocomplete="tel" />
+                </label>
+                <label>{t.fPeople}
+                  <input name="persone" type="number" min="1" max="6" inputmode="numeric" />
+                </label>
+              </div>
+<div class="field">
+                <span class="lbl" id="lbl-mesi">{t.fMonths}</span>
+                <details class="multi" id="multi">
+                  <summary aria-labelledby="lbl-mesi"><span id="multi-text" data-empty={t.fMonthsPick}>{t.fMonthsPick}</span></summary>
+                  <div class="multi-list" role="group" aria-labelledby="lbl-mesi">
+                    {mesiLiberi.map((m) => (
+                      <label class="opt" data-fine={m.fine}><input type="checkbox" value={m.label} /><span>{m.label}</span></label>
+                    ))}
+                    <label class="opt"><input type="checkbox" value={t.fOther} /><span>{t.fOther}</span></label>
+                  </div>
+                </details>
+                <input type="hidden" name="periodo" id="periodo-val" />
+              </div>
+              <label>{t.fMsg}
+                <textarea name="messaggio" rows="4" required></textarea>
+              </label>
+              <label class="consent"><input type="checkbox" name="consenso_privacy" value="sì" required /><span>{t.fConsent}<a href={t.privacyHref} target="_blank" rel="noopener">{t.fConsentLink}</a>{t.fConsentEnd}</span></label>
+              <button type="submit" class="btn btn-sea">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-11 11"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+                {t.fSend}
+              </button>
+
+            </form>
+          )}
+
+          <p style="margin-top:1.4rem; font-size:0.95rem;">{t.signed}</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>{t.footer} · <a href={t.privacyHref}>{t.footerPrivacy}</a> · <a href={t.langSwitchHref} hreflang={alt.htmlLang}>{t.langSwitch}</a></footer>
+
+  <nav class="bar" aria-label={t.quick}>
+    <a class="a1" href="tel:+393355659346">{t.barCall}</a>
+    <a class="a2" href="https://wa.me/393355659346" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="a2" href={tourUrl} target="_blank" rel="noopener">{t.barTour}</a>
+  </nav>
+  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label={t.lbAria}>
+    <button class="lb-close" id="lb-close" type="button" aria-label={t.lbClose}>×</button>
+    <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label={t.prevPhoto}>‹</button>
+    <figure class="lb-fig">
+      <img id="lb-img" alt="" />
+      <figcaption><span id="lb-cap"></span><span class="lb-count" id="lb-count"></span></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" id="lb-next" type="button" aria-label={t.nextPhoto}>›</button>
+  </div>
+
+  <script is:inline>
+    // Galleria a schermo intero (carrellata e ambienti)
+    (function () {
+      var lb = document.getElementById('lb'), img = document.getElementById('lb-img');
+      var cap = document.getElementById('lb-cap'), cnt = document.getElementById('lb-count');
+      var group = [], idx = 0, opener = null, x0 = null;
+      function show(i) {
+        idx = (i + group.length) % group.length;
+        var a = group[idx];
+        img.src = a.getAttribute('href');
+        img.alt = a.getAttribute('data-cap') || '';
+        cap.textContent = a.getAttribute('data-cap') || '';
+        cnt.textContent = group.length > 1 ? (idx + 1) + ' / ' + group.length : '';
+        var n = group[(idx + 1) % group.length], pv = group[(idx - 1 + group.length) % group.length];
+        new Image().src = n.getAttribute('href'); new Image().src = pv.getAttribute('href');
+      }
+      function open(a) {
+        group = Array.prototype.slice.call(document.querySelectorAll('a[data-lb="' + a.getAttribute('data-lb') + '"]'));
+        opener = a; lb.hidden = false; document.body.style.overflow = 'hidden';
+        var multi = group.length > 1;
+        document.getElementById('lb-prev').style.display = multi ? '' : 'none';
+        document.getElementById('lb-next').style.display = multi ? '' : 'none';
+        show(group.indexOf(a)); document.getElementById('lb-close').focus();
+      }
+      function close() { lb.hidden = true; document.body.style.overflow = ''; img.src = ''; if (opener) opener.focus(); }
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-lb]');
+        if (a) { e.preventDefault(); open(a); }
+      });
+      document.getElementById('lb-close').addEventListener('click', close);
+      document.getElementById('lb-prev').addEventListener('click', function () { show(idx - 1); });
+      document.getElementById('lb-next').addEventListener('click', function () { show(idx + 1); });
+      lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+      document.addEventListener('keydown', function (e) {
+        if (lb.hidden) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(idx - 1);
+        else if (e.key === 'ArrowRight') show(idx + 1);
+      });
+      lb.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50 && group.length > 1) show(idx + (dx < 0 ? 1 : -1));
+      });
+    })();
+
+    // Piantina interattiva: apre le foto della stanza scelta
+    document.querySelectorAll('[data-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var slug = btn.getAttribute('data-open'), file = btn.getAttribute('data-file');
+        var links = document.querySelectorAll('a[data-lb="' + slug + '"]'), target = links[0];
+        if (file) links.forEach(function (l) { if (l.getAttribute('href').indexOf(file) > -1) target = l; });
+        if (target) target.click();
+      });
+    });
+
+    // Menu a tendina dei mesi (selezione multipla)
+    (function () {
+      var box = document.getElementById('multi'); if (!box) return;
+      var oggi = new Date().toISOString().slice(0, 10);
+      var opts = box.querySelectorAll('.opt');
+      opts.forEach(function (o) { var f = o.getAttribute('data-fine'); if (f && f < oggi) { o.hidden = true; o.querySelector('input').disabled = true; } });
+      var txt = document.getElementById('multi-text'), hid = document.getElementById('periodo-val');
+      function aggiorna() {
+        var v = [];
+        box.querySelectorAll('input:checked').forEach(function (i) { v.push(i.value); });
+        hid.value = v.join(', ');
+        txt.textContent = v.length ? v.join(', ') : txt.getAttribute('data-empty');
+        box.classList.toggle('has', v.length > 0);
+      }
+      box.addEventListener('change', aggiorna);
+      document.addEventListener('click', function (e) { if (box.open && !box.contains(e.target)) box.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.open) box.open = false; });
+    })();
+
+    // Mappa di Google: si carica solo dopo il clic (nessun dato a Google prima)
+    (function () {
+      var m = document.getElementById('map'), b = document.getElementById('map-load'); if (!m || !b) return;
+      b.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = m.getAttribute('data-src'); f.title = m.getAttribute('data-title');
+        f.referrerPolicy = 'no-referrer-when-downgrade'; f.allowFullscreen = true;
+        m.innerHTML = ''; m.appendChild(f);
+      });
+    })();
+
+    // Il panorama parte dal lato destro (dove si vede il mare)
+    (function () {
+      var p = document.querySelector('.pano'); if (!p) return;
+      var im = p.querySelector('img');
+      function right() { p.scrollLeft = p.scrollWidth; }
+      right();
+      if (im) { if (im.complete) right(); else im.addEventListener('load', right); }
+    })();
+
+    (function () {
+      var oggi = new Date().toISOString().slice(0, 10);
+      document.querySelectorAll('tr[data-fine]').forEach(function (tr) { if (tr.getAttribute('data-fine') < oggi) tr.hidden = true; });
+      var t = document.getElementById('car-track');
+      if (!t) return;
+      function step() { var i = t.querySelector('.car-item'); return i ? i.getBoundingClientRect().width + 14 : 300; }
+      document.getElementById('car-prev').addEventListener('click', function () { t.scrollBy({ left: -step() }); });
+      document.getElementById('car-next').addEventListener('click', function () { t.scrollBy({ left: step() }); });
+    })();
+  </script>
+</body>
+</html>

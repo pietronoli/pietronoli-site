@@ -4,9 +4,10 @@ import '../styles/tokens.css';
 interface Props {
   title: string;
   description: string;
+  lang?: 'it' | 'en';
 }
 
-const { title, description } = Astro.props;
+const { title, description, lang = 'it' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 const nav = [
@@ -34,7 +35,7 @@ const personLd = {
 ---
 
 <!doctype html>
-<html lang="it">
+<html lang={lang}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -94,7 +95,8 @@ const personLd = {
           <p style="font-size:0.92rem;">
             <a href="/servizi" style="text-decoration:none;">Servizi</a><br />
             <a href="/blog" style="text-decoration:none;">Blog</a><br />
-            <a href="/contatti" style="text-decoration:none;">Contatti</a>
+            <a href="/contatti" style="text-decoration:none;">Contatti</a><br />
+            <a href="/privacy" style="text-decoration:none;">Informativa sulla privacy</a>
           </p>
         </div>
       </div>

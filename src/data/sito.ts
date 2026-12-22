@@ -7,3 +7,14 @@
 // Lo usano sia il modulo di "Contatti" sia il modulo della pagina Celle Ligure.
 // ============================================================================
 export const formspreeId = 'mnpqeveg';
+
+// ============================================================================
+// DATI DEL TITOLARE per l'informativa sulla privacy (pagine /privacy e /en/privacy).
+// Compila qui i dati mancanti: se un campo è vuoto, la riga corrispondente non compare nell'informativa.
+// ============================================================================
+export const titolare = {
+  nome: 'Pietro Noli',
+  partitaIva: '', // es. '12345678901'
+  sede: '', // es. 'Via Esempio 1, 20100 Milano (MI)'
+  email: 'pietro@pietronoli.it'
+};

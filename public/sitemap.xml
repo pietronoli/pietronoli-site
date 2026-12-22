@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>https://www.pietronoli.it/</loc></url>
   <url><loc>https://www.pietronoli.it/chi-sono</loc></url>
   <url><loc>https://www.pietronoli.it/servizi</loc></url>
@@ -8,5 +8,8 @@
   <url><loc>https://www.pietronoli.it/contatti</loc></url>
   <url><loc>https://www.pietronoli.it/blog</loc></url>
   <url><loc>https://www.pietronoli.it/blog/dal-bi-alla-ai-aziendale</loc></url>
-  <url><loc>https://www.pietronoli.it/celle</loc></url>
+  <url><loc>https://www.pietronoli.it/celle</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/celle"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/celle"/></url>
+  <url><loc>https://www.pietronoli.it/en/celle</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/celle"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/celle"/></url>
+  <url><loc>https://www.pietronoli.it/privacy</loc></url>
+  <url><loc>https://www.pietronoli.it/en/privacy</loc></url>
 </urlset>

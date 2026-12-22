@@ -61,6 +61,10 @@ import { formspreeId } from '../data/sito';
             <label for="messaggio" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">Messaggio</label>
             <textarea id="messaggio" name="messaggio" rows="4" required style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem; resize:vertical;"></textarea>
           </div>
+          <label style="display:flex; gap:0.6rem; align-items:flex-start; font-size:0.85rem; color:var(--text-secondary); line-height:1.45;">
+            <input type="checkbox" name="consenso_privacy" value="sì" required style="margin-top:0.2rem; flex:none;" />
+            <span>Ho letto l’<a href="/privacy" target="_blank" rel="noopener">informativa sulla privacy</a> e acconsento al trattamento dei miei dati per ricevere una risposta.</span>
+          </label>
           <button type="submit" class="btn btn--solid" style="justify-self:start;">Invia messaggio</button>
         </form>
       </div>
