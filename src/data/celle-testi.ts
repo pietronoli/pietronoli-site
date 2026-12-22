@@ -72,15 +72,17 @@ export const L = {
       'Affitto per uso vacanza, a singoli mesi (massimo 3-4 mesi).',
       'I prezzi indicati sono comprensivi di tutte le utenze e delle spese condominiali.',
       "Per prenotare è sufficiente il versamento di un terzo della tariffa; il saldo entro 15 giorni prima dell'inizio del soggiorno.",
-      'È richiesto un deposito cauzionale infruttifero di € 250.',
-      'Per affitti superiori a 30 giorni è previsto uno sconto di € 50 per ogni mese successivo al primo.'
+      'È richiesto un deposito cauzionale infruttifero di € 250, a copertura di eventuali danni: viene restituito dopo il controllo dell\'appartamento.',
+      'Per affitti superiori a 30 giorni è previsto uno sconto di € 50 per ogni mese successivo al primo, e l\'affittuario paga metà dell\'imposta di registro.',
+      'Puoi visitare l\'appartamento prima di decidere: basta avvisare qualche giorno prima.'
     ],
     dotH: 'Dotazioni incluse',
     dot: [
       'Occorrente per la cucina: stoviglie, pentolame, caffettiera e altro',
       'Occorrente per il bucato: lavatrice, ferro da stiro, stendibiancheria',
       'Televisore con digitale terrestre, forno a microonde, coperte per i letti',
-      "Sgabuzzino accanto all'ingresso, utile come ripostiglio"
+      "Sgabuzzino accanto all'ingresso, utile come ripostiglio",
+      'Due ulteriori posti auto condominiali, utilizzabili se liberi'
     ],
     dotNote: 'Ogni affittuario è chiamato a dotarsi di lenzuola, federe e asciugamani.',
     ratesH: 'Tariffe e disponibilità',
@@ -93,6 +95,8 @@ export const L = {
     whereH: 'Dove si trova',
     whereA: "L'appartamento si trova a meno di 5 minuti a piedi dal mare, a 4 minuti dal centro di Celle Piani, a 8 minuti dal centro di Celle vecchia, 10 minuti dalla stazione ferroviaria.",
     whereB: "Celle Ligure è a un'ora e mezza da Milano, tra Genova (40 km) e Savona (8 km), premiata con la Bandiera Blu dal 2011 al 2021.",
+    whereC: 'Come arrivare a piedi: di fronte ai bagni Augustus, alla destra dell\'hotel Marina, parte una salita che dopo due curve arriva all\'appartamento.',
+    gps: 'Coordinate GPS: 44°20\'41.5" N, 8°32\'54.8" E',
     mapTitle: "Mappa: posizione dell'appartamento a Celle Ligure",
     mapLoad: 'Mostra la mappa',
     mapPrivacy: 'La mappa è di Google: viene caricata solo se clicchi, così Google non riceve dati dalla tua visita finché non lo decidi tu.',
@@ -109,6 +113,7 @@ export const L = {
     fName: 'Nome',
     fEmail: 'Email',
     fPhone: 'Telefono (facoltativo)',
+    fPhoneHint: 'Per esempio +39 335 1234567 (solo cifre, spazi e +)',
     fPeople: 'Numero di persone',
     fMonths: 'Mesi che ti interessano',
     fMonthsPick: 'Scegli uno o più mesi',
@@ -133,6 +138,9 @@ export const L = {
     privacyHref: '/privacy',
     menuLabel: 'Menu della pagina',
     menu: [['inizio', 'Inizio'], ['tour', 'Virtual tour'], ['ambienti', 'Gli ambienti'], ['piantina', 'La piantina'], ['tariffe', 'Tariffe e disponibilità'], ['foto', 'Foto'], ['ubicazione', 'Ubicazione'], ['contatti', 'Contatti']] as [string, string][],
+    dinH: 'Cosa fare nei dintorni',
+    dinIntro: 'I miei consigli per le tue giornate a Celle Ligure e dintorni.',
+    faqH: 'Domande frequenti (FAQ)',
     langSwitch: 'English version',
     langSwitchHref: '/en/celle',
     mesi: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
@@ -155,7 +163,7 @@ export const L = {
       'camera-doppia': ['La camera doppia', 'Due letti singoli, armadio, tavolo e due sedie.'],
       bagno: ['Il bagno', 'Box doccia, lavatrice, lavandino, water e bidet.'],
       balconi: ['I balconi', 'Due balconi con vista sulla vallata e sul mare.'],
-      'posti-auto-coperti': ['I posti auto coperti', 'Due posti auto coperti: box chiudibile e posto antistante.'],
+      'posti-auto-coperti': ['I posti auto coperti', 'Due posti auto coperti: box chiudibile e posto antistante. Altri due posti del condominio sono utilizzabili se liberi.'],
       condominio: ['Il condominio', 'Condominio "Sol Levante II", in zona tranquilla.']
     } as Record<string, [string, string]>
   },
@@ -222,15 +230,17 @@ export const L = {
       'Holiday rental, by the month (maximum 3-4 months).',
       'The prices shown include all utilities and condominium fees.',
       'To book, a deposit of one third of the rate is enough; the balance is due 15 days before the start of the stay.',
-      'A non-interest-bearing security deposit of € 250 is required.',
-      'For rentals longer than 30 days there is a discount of € 50 for each month after the first.'
+      'A non-interest-bearing security deposit of € 250 is required. It covers possible damage and is returned after the apartment has been inspected.',
+      'For rentals longer than 30 days there is a discount of € 50 for each month after the first, and the tenant pays half of the registration tax (the tax that applies to rental contracts in Italy).',
+      'You are welcome to visit the apartment before deciding: just give a few days\' notice.'
     ],
     dotH: 'What is included',
     dot: [
       'Kitchen equipment: dishes, pots and pans, coffee maker and more',
       'Laundry equipment: washing machine, iron, clothes drying rack',
       'TV with digital terrestrial channels, microwave oven, blankets for the beds',
-      'Storage closet next to the entrance, handy as a store room'
+      'Storage closet next to the entrance, handy as a store room',
+      'Two more shared parking spaces in the condominium, usable when free'
     ],
     dotNote: 'Guests are asked to bring their own sheets, pillowcases and towels.',
     ratesH: 'Rates and availability',
@@ -243,6 +253,8 @@ export const L = {
     whereH: 'Where it is',
     whereA: 'The apartment is less than 5 minutes on foot from the sea, 4 minutes from the centre of Celle Piani, 8 minutes from the centre of the old town of Celle and 10 minutes from the railway station.',
     whereB: 'Celle Ligure is an hour and a half from Milan, between Genoa (40 km) and Savona (8 km), and was awarded the Blue Flag from 2011 to 2021.',
+    whereC: 'How to get there on foot: opposite the Augustus beach club, to the right of the Marina hotel, a road starts uphill and, after two bends, reaches the apartment.',
+    gps: 'GPS coordinates: 44°20\'41.5" N, 8°32\'54.8" E',
     mapTitle: 'Map: location of the apartment in Celle Ligure',
     mapLoad: 'Show the map',
     mapPrivacy: 'The map is provided by Google. It loads only if you click, so Google receives no data from your visit until you decide to.',
@@ -259,6 +271,7 @@ export const L = {
     fName: 'Name',
     fEmail: 'Email',
     fPhone: 'Phone (optional)',
+    fPhoneHint: 'For example +39 335 1234567 (digits, spaces and + only)',
     fPeople: 'Number of people',
     fMonths: 'Months you are interested in',
     fMonthsPick: 'Choose one or more months',
@@ -283,6 +296,9 @@ export const L = {
     privacyHref: '/en/privacy',
     menuLabel: 'Page menu',
     menu: [['inizio', 'Home'], ['tour', 'Virtual tour'], ['ambienti', 'The rooms'], ['piantina', 'Floor plan'], ['tariffe', 'Rates and availability'], ['foto', 'Photos'], ['ubicazione', 'Location'], ['contatti', 'Contact']] as [string, string][],
+    dinH: 'Things to do nearby',
+    dinIntro: 'My suggestions for your days in Celle Ligure and the surrounding area.',
+    faqH: 'Frequently asked questions (FAQ)',
     langSwitch: 'Versione italiana',
     langSwitchHref: '/celle',
     mesi: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -305,7 +321,7 @@ export const L = {
       'camera-doppia': ['The twin bedroom', 'Two single beds, wardrobe, table and two chairs.'],
       bagno: ['The bathroom', 'Shower, washing machine, sink, toilet and bidet.'],
       balconi: ['The balconies', 'Two balconies with a view over the valley and the sea.'],
-      'posti-auto-coperti': ['Covered parking', 'Two covered parking spaces: a lockable garage and a space in front of it.'],
+      'posti-auto-coperti': ['Covered parking', 'Two covered parking spaces: a lockable garage and a space in front of it. Two more condominium spaces can be used when free.'],
       condominio: ['The building', 'Condominium "Sol Levante II", in a quiet area.']
     } as Record<string, [string, string]>
   }
