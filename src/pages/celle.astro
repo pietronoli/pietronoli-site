@@ -26,7 +26,7 @@ const panoFile = files.find((f) => /^panorama\./i.test(f));
 // La didascalia nasce dal nome del file: "03-la-sala-con-divano-letto.jpg" -> "La sala con divano letto"
 const caption = (f: string) => {
   const t = f.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim();
-  const u = t.replace(/\bcelle\b/g, 'Celle');
+  const u = t.replace(/\bcelle\b/g, 'Celle').replace(/\b(dall|dell|nell|sull|all|quell|l|d) (?=[aeiouh])/gi, "$1'");
   return u.charAt(0).toUpperCase() + u.slice(1);
 };
 const isImg = (f: string) => /\.(jpe?g|png|webp)$/i.test(f);
@@ -76,6 +76,11 @@ const carrellata = [...rooms]
 // Le righe con data "fine" già passata non vengono mostrate.
 const oggi = new Date().toISOString().slice(0, 10);
 const righe = tariffe.filter((r) => r.fine >= oggi);
+// MENU DEI MESI nel modulo: mostra solo i periodi LIBERI e non ancora passati della tabella tariffe
+// (stessa fonte: src/data/tariffe.ts). Quelli scaduti spariscono da soli anche senza ripubblicare.
+const mesiLiberi = righe
+  .filter((r) => r.stato === 'libero')
+  .map((r) => ({ label: r.nota ? `${r.periodo} (${r.nota})` : r.periodo, fine: r.fine }));
 const euro = (n: number) => '€ ' + n.toLocaleString('it-IT');
 
 // MAPPA: la posizione migliore su Google Maps è "Via Trentun 30" (l'ingresso della strada privata),
@@ -173,6 +178,20 @@ const ld = {
     .frow { display: grid; gap: 1rem; }
     @media (min-width: 620px) { .frow { grid-template-columns: 1fr 1fr; } }
     .cform .btn { justify-self: start; }
+    .cform .field { display: grid; gap: 0.3rem; }
+    .cform .lbl { font-size: 0.9rem; font-weight: 600; color: var(--sea-deep); }
+    .multi { position: relative; }
+    .multi summary { list-style: none; cursor: pointer; padding: 0.75rem 2.4rem 0.75rem 0.85rem; border: 1px solid #b9d3dc; border-radius: 12px; background: #fff; font-size: 1rem; color: var(--ink); position: relative; }
+    .multi summary::-webkit-details-marker { display: none; }
+    .multi summary::after { content: ''; position: absolute; right: 1rem; top: 50%; width: 0.55rem; height: 0.55rem; border-right: 2px solid var(--sea-deep); border-bottom: 2px solid var(--sea-deep); transform: translateY(-70%) rotate(45deg); transition: transform 0.15s; }
+    .multi[open] summary { border-color: var(--sea); outline: 3px solid rgba(14,116,144,0.22); }
+    .multi[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+    .multi.has summary { font-weight: 600; }
+    .multi-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid #b9d3dc; border-radius: 12px; box-shadow: 0 14px 34px rgba(11,79,102,0.22); padding: 0.4rem; }
+    .cform .opt { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.7rem; border-radius: 8px; font-weight: 400; color: var(--ink); font-size: 1rem; cursor: pointer; }
+    .cform .opt:hover { background: var(--sea-light); }
+    .cform .opt input { width: 1.15rem; height: 1.15rem; padding: 0; flex: none; accent-color: var(--sea); }
+    .cform .opt[hidden] { display: none; }
     .cform .privacy { margin: 0; font-size: 0.82rem; max-width: none; }
 
     /* Badge */
@@ -549,9 +568,19 @@ const ld = {
                   <input name="persone" type="number" min="1" max="6" inputmode="numeric" />
                 </label>
               </div>
-              <label>Periodo che ti interessa
-                <input name="periodo" type="text" placeholder="Per esempio: dal 1 al 30 giugno 2027" />
-              </label>
+<div class="field">
+                <span class="lbl" id="lbl-mesi">Mesi che ti interessano</span>
+                <details class="multi" id="multi">
+                  <summary aria-labelledby="lbl-mesi"><span id="multi-text">Scegli uno o più mesi</span></summary>
+                  <div class="multi-list" role="group" aria-labelledby="lbl-mesi">
+                    {mesiLiberi.map((m) => (
+                      <label class="opt" data-fine={m.fine}><input type="checkbox" value={m.label} /><span>{m.label}</span></label>
+                    ))}
+                    <label class="opt"><input type="checkbox" value="Altro periodo (lo scrivo nel messaggio)" /><span>Altro periodo (lo scrivo nel messaggio)</span></label>
+                  </div>
+                </details>
+                <input type="hidden" name="periodo" id="periodo-val" />
+              </div>
               <label>Messaggio
                 <textarea name="messaggio" rows="4" required></textarea>
               </label>
@@ -631,6 +660,25 @@ const ld = {
         var dx = e.changedTouches[0].clientX - x0; x0 = null;
         if (Math.abs(dx) > 50 && group.length > 1) show(idx + (dx < 0 ? 1 : -1));
       });
+    })();
+
+    // Menu a tendina dei mesi (selezione multipla)
+    (function () {
+      var box = document.getElementById('multi'); if (!box) return;
+      var oggi = new Date().toISOString().slice(0, 10);
+      var opts = box.querySelectorAll('.opt');
+      opts.forEach(function (o) { var f = o.getAttribute('data-fine'); if (f && f < oggi) { o.hidden = true; o.querySelector('input').disabled = true; } });
+      var txt = document.getElementById('multi-text'), hid = document.getElementById('periodo-val');
+      function aggiorna() {
+        var v = [];
+        box.querySelectorAll('input:checked').forEach(function (i) { v.push(i.value); });
+        hid.value = v.join(', ');
+        txt.textContent = v.length ? v.join(', ') : 'Scegli uno o più mesi';
+        box.classList.toggle('has', v.length > 0);
+      }
+      box.addEventListener('change', aggiorna);
+      document.addEventListener('click', function (e) { if (box.open && !box.contains(e.target)) box.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.open) box.open = false; });
     })();
 
     // Il panorama parte dal lato destro (dove si vede il mare)
