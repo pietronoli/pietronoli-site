@@ -32,6 +32,19 @@ const files = fs.existsSync(dir)
   : [];
 const heroFile = files.find((f) => /^hero\./i.test(f));
 const panoFile = files.find((f) => /^panorama\./i.test(f));
+// IMMAGINI LEGGERE (WebP): se accanto alle foto esiste la versione .webp (cartelle "w" = 1280 px e "m" = 800 px),
+// la pagina usa quella; altrimenti ripiega da sola sul .jpg. Così non si rompe mai nulla se un file manca.
+const esiste = (rel: string) => fs.existsSync(path.join(dir, rel));
+const ph = (folder: string, file: string, k: 'w' | 'm') => {
+  const rel = `${k}/${folder}/${file.replace(/\.(jpe?g|png)$/i, '.webp')}`;
+  return esiste(rel) ? `/img/celle/${rel}` : `/img/celle/ambienti/${folder}/${file}`;
+};
+const lite = (file?: string) => {
+  if (!file) return file;
+  const w = file.replace(/\.(jpe?g|png)$/i, '.webp');
+  return esiste(w) ? w : file;
+};
+const tourImg = fs.existsSync(path.join(process.cwd(), 'public', 'img', 'tour-anteprima.webp')) ? '/img/tour-anteprima.webp' : '/img/tour-anteprima.jpg';
 // La didascalia nasce dal nome del file: "03-la-sala-con-divano-letto.jpg" -> "La sala con divano letto"
 const caption = (f: string) => {
   const t = f.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim();
@@ -82,7 +95,7 @@ const rooms = (fs.existsSync(ambDir) ? fs.readdirSync(ambDir) : [])
 const carrellata = [...rooms]
   .sort((x, y) => Number(y.slug === 'balconi') - Number(x.slug === 'balconi'))
   .flatMap((r) =>
-    r.photos.map((f) => ({ src: `/img/celle/ambienti/${r.folder}/${f}`, cap: cap(f) }))
+    r.photos.map((f) => ({ src: ph(r.folder, f, 'w'), thumb: ph(r.folder, f, 'm'), cap: cap(f) }))
   );
 
 // TARIFFE E DISPONIBILITÀ: i dati stanno in src/data/tariffe.ts (è l'unico file da modificare).
@@ -368,6 +381,15 @@ if (veraRec.length) {
     .map { margin-top: 1.2rem; border-radius: var(--radius); overflow: hidden; border: 1px solid #efe6d3; }
     .map iframe { width: 100%; height: 380px; border: 0; display: block; }
     .table-wrap { overflow-x: auto; margin-top: 0.8rem; }
+    .cal { list-style: none; margin: 1rem 0 1.4rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
+    .cal-t { display: grid; gap: 0.1rem; align-content: start; padding: 0.7rem 0.8rem; border-radius: 12px; border: 1px solid; min-height: 5.6rem; }
+    .cal-t[hidden] { display: none; }
+    .cal-m { font-weight: 700; font-size: 1rem; }
+    .cal-n { font-size: 0.78rem; opacity: 0.85; }
+    .cal-s { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-top: 0.15rem; }
+    .cal-p { font-weight: 700; font-size: 1.15rem; }
+    .cal-t.libero { background: #e7f6ec; border-color: #9bd3ae; color: #124a26; }
+    .cal-t.occupato { background: repeating-linear-gradient(135deg, #f4e9e7, #f4e9e7 8px, #efe0dd 8px, #efe0dd 16px); border-color: #dcc3be; color: #6d2a22; }
     .rates { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
     .rates { font-size: 1.15rem; }
     .rates th, .rates td { padding: 0.5rem 1.1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
@@ -412,6 +434,8 @@ if (veraRec.length) {
     .contact { margin: 4rem 0 0; background: var(--sea-light); border-radius: 26px; padding: 2.4rem; text-align: center; }
     .contact h2 { margin-bottom: 0.6rem; }
     .contact > p { color: var(--muted); max-width: 52ch; margin: 0 auto 1.6rem; }
+    .pdf-link { margin: 1.1rem 0 0; font-size: 0.98rem; }
+    .pdf-link a { color: var(--sea-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .contact .cta-row { justify-content: center; margin-top: 0; }
     footer { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 2.4rem 1.4rem 5rem; }
 
@@ -419,6 +443,7 @@ if (veraRec.length) {
     .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 0.5rem; padding: 0.6rem; background: rgba(251,246,236,0.94); backdrop-filter: blur(10px); border-top: 1px solid #efe6d3; }
     .bar a { flex: 1; text-align: center; padding: 0.75rem 0.3rem; border-radius: 999px; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
     .bar .a1 { background: var(--sea); color: #fff; }
+    .bar .a3 { background: #25d366; color: #073b1a; }
     .bar .a2 { background: #fff; color: var(--sea-deep); border: 1px solid #d9cdb2; }
     @media (min-width: 820px) { .bar { display: none; } footer { padding-bottom: 2.4rem; } }
 
@@ -434,13 +459,13 @@ if (veraRec.length) {
       <ul id="topnav-list">
         {t.menu.map(([id, label]) => <li><a href={`#${id}`} data-id={id}>{label}</a></li>)}
       </ul>
-      <a class="topnav-lang" href={t.langSwitchHref} hreflang={alt.htmlLang} lang={alt.htmlLang} aria-label={t.langSwitch}>{en ? '🇮🇹 Italiano' : '🇬🇧 English'}</a>
+      <a class="topnav-lang" href={t.langSwitchHref} hreflang={alt.htmlLang} lang={alt.htmlLang}>{en ? '🇮🇹 Italiano' : '🇬🇧 English'}</a>
     </div>
   </nav>
 
   <header class="hero" id="inizio">
     {heroFile
-      ? <img class="bg" src={`/img/celle/${heroFile}`} alt={t.heroAlt} fetchpriority="high" />
+      ? <img class="bg" src={`/img/celle/${lite(heroFile)}`} alt={t.heroAlt} fetchpriority="high" />
       : (
         <svg class="art" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <circle cx="930" cy="190" r="70" fill="#fde68a" opacity="0.95" />
@@ -461,15 +486,15 @@ if (veraRec.length) {
     </div>
   </header>
 
-  <div class="badges">
-    <div class="wrap">
-      <ul>
-        {badges.map((b) => <li><b>{b.n}</b><span>{b.t}</span></li>)}
-      </ul>
-    </div>
-  </div>
 
   <main>
+    <div class="badges">
+      <div class="wrap">
+        <ul>
+          {badges.map((b) => <li><b>{b.n}</b><span>{b.t}</span></li>)}
+        </ul>
+      </div>
+    </div>
     <section>
       <div class="wrap">
         <h2>{t.introH}</h2>
@@ -488,8 +513,8 @@ if (veraRec.length) {
               <a class="btn btn-sun" href={tourUrl} target="_blank" rel="noopener">{t.tourBtn}</a>
             </div>
           </div>
-          <a class="tour-preview" href={tourUrl} target="_blank" rel="noopener" aria-label={t.tourAria}>
-            <img src="/img/tour-anteprima.jpg" alt={t.tourImgAlt} loading="lazy" />
+          <a class="tour-preview" href={tourUrl} target="_blank" rel="noopener">
+            <img src={tourImg} alt={t.tourImgAlt} loading="lazy" />
             <span class="tp-badge">{t.tourBadge}</span>
             <span class="tp-icon" aria-hidden="true">
               <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -510,7 +535,7 @@ if (veraRec.length) {
           <h2>{t.panoH}</h2>
         </div>
         <div class="pano" role="img" aria-label={t.panoAria} tabindex="0">
-          <img src={`/img/celle/${panoFile}`} alt="" />
+          <img src={`/img/celle/${lite(panoFile)}`} alt="" decoding="async" />
         </div>
         <div class="wrap"><p class="small hint">{t.panoHint}</p></div>
       </section>
@@ -523,12 +548,12 @@ if (veraRec.length) {
         <div class="rooms">
           {rooms.map((r) => (
             <article class="room">
-              <a class="room-img" href={`/img/celle/ambienti/${r.folder}/${r.photos[0]}`} data-lb={r.slug} data-cap={cap(r.photos[0])} aria-label={`${t.openPhotos}: ${r.t}`}>
-                <img src={`/img/celle/ambienti/${r.folder}/${r.photos[0]}`} alt={cap(r.photos[0])} loading="lazy" />
+              <a class="room-img" href={ph(r.folder, r.photos[0], 'w')} data-lb={r.slug} data-cap={cap(r.photos[0])} aria-label={`${r.photos.length > 1 ? `${r.photos.length} ${t.photos}, ` : ''}${t.openPhotos}: ${r.t}`}>
+                <img src={ph(r.folder, r.photos[0], 'm')} alt={cap(r.photos[0])} loading="lazy" decoding="async" />
                 {r.photos.length > 1 && <span class="count">{r.photos.length} {t.photos}</span>}
               </a>
               {r.photos.slice(1).map((f) => (
-                <a class="lb-extra" href={`/img/celle/ambienti/${r.folder}/${f}`} data-lb={r.slug} data-cap={cap(f)} tabindex="-1" aria-hidden="true"></a>
+                <a class="lb-extra" href={ph(r.folder, f, 'w')} data-lb={r.slug} data-cap={cap(f)} tabindex="-1" aria-hidden="true"></a>
               ))}
               <div class="room-body">
                 <h3>{r.t}</h3>
@@ -572,7 +597,17 @@ if (veraRec.length) {
         <div class="wrap">
           <h2>{t.ratesH}</h2>
           {aggiornamento && <p class="small">{en ? updateEn : aggiornamento}</p>}
-          <div class="table-wrap">
+          <ul class="cal" aria-label={t.calAria}>
+            {righe.map((r) => (
+              <li class={`cal-t ${r.stato}`} data-fine={r.fine}>
+                <span class="cal-m">{mese(r.periodo, lang)}</span>
+                {nota(r.nota, lang) && <span class="cal-n">{nota(r.nota, lang)}</span>}
+                <span class="cal-s">{r.stato === 'libero' ? t.free : t.busy}</span>
+                <span class="cal-p">{r.stato === 'libero' ? euro(r.prezzo) : '\u00a0'}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="table-wrap" tabindex="0" role="region" aria-label={t.ratesH}>
             <table class="rates">
               <thead>
                 <tr><th>{t.thPeriod}</th><th class="c">{t.thAvail}</th><th class="r">{t.thRate}</th></tr>
@@ -640,7 +675,7 @@ if (veraRec.length) {
               {carrellata.map((f) => (
                 <figure class="car-item">
                   <a href={f.src} data-lb="carrellata" data-cap={f.cap} aria-label={`${t.zoomPhoto}: ${f.cap}`}>
-                    <img src={f.src} alt={f.cap} loading="lazy" />
+                    <img src={f.thumb} alt={f.cap} loading="lazy" decoding="async" />
                   </a>
                   <figcaption>{f.cap}</figcaption>
                 </figure>
@@ -720,6 +755,8 @@ if (veraRec.length) {
             </a>
           </div>
 
+          <p class="pdf-link"><a href={t.pdfHref} target="_blank" rel="noopener">{t.pdfBtn}</a></p>
+
           {formAttivo && (
             <form class="cform" action={`https://formspree.io/f/${formspreeId}`} method="POST">
               <h3>{t.formH}</h3>
@@ -741,7 +778,7 @@ if (veraRec.length) {
 <div class="field">
                 <span class="lbl" id="lbl-mesi">{t.fMonths}</span>
                 <details class="multi" id="multi">
-                  <summary aria-labelledby="lbl-mesi"><span id="multi-text" data-empty={t.fMonthsPick}>{t.fMonthsPick}</span></summary>
+                  <summary aria-labelledby="lbl-mesi multi-text"><span id="multi-text" data-empty={t.fMonthsPick}>{t.fMonthsPick}</span></summary>
                   <div class="multi-list" role="group" aria-labelledby="lbl-mesi">
                     {mesiLiberi.map((m) => (
                       <label class="opt" data-fine={m.fine} data-prezzo={m.prezzo}><input type="checkbox" value={m.label} /><span>{m.label}</span></label>
@@ -780,7 +817,7 @@ if (veraRec.length) {
 
   <nav class="bar" aria-label={t.quick}>
     <a class="a1" href="tel:+393355659346">{t.barCall}</a>
-    <a class="a2" href="https://wa.me/393355659346" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="a3" href={`https://wa.me/393355659346?text=${encodeURIComponent(t.waText)}`} target="_blank" rel="noopener">WhatsApp</a>
     <a class="a2" href={tourUrl} target="_blank" rel="noopener">{t.barTour}</a>
   </nav>
   <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label={t.lbAria}>
@@ -828,7 +865,10 @@ if (veraRec.length) {
       lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
       document.addEventListener('keydown', function (e) {
         if (lb.hidden) return;
-        if (e.key === 'Escape') close();
+        if (e.key === 'Tab') {
+          var f = Array.prototype.filter.call(lb.querySelectorAll('button'), function (b) { return b.style.display !== 'none'; });
+          if (f.length) { var i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); } }
+        } else if (e.key === 'Escape') close();
         else if (e.key === 'ArrowLeft') show(idx - 1);
         else if (e.key === 'ArrowRight') show(idx + 1);
       });
@@ -927,7 +967,7 @@ if (veraRec.length) {
 
     (function () {
       var oggi = new Date().toISOString().slice(0, 10);
-      document.querySelectorAll('tr[data-fine]').forEach(function (tr) { if (tr.getAttribute('data-fine') < oggi) tr.hidden = true; });
+      document.querySelectorAll('tr[data-fine], .cal-t[data-fine]').forEach(function (tr) { if (tr.getAttribute('data-fine') < oggi) tr.hidden = true; });
       var t = document.getElementById('car-track');
       if (!t) return;
       function step() { var i = t.querySelector('.car-item'); return i ? i.getBoundingClientRect().width + 14 : 300; }
