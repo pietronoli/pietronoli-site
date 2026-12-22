@@ -27,8 +27,8 @@ export const dintorni: Dintorno[] = [
   {
     titolo: { it: 'La passeggiata sul lungomare', en: 'The seafront promenade' },
     testo: {
-      it: 'Un\'altra passeggiata molto carina, sul lungomare di Celle Ligure.',
-      en: 'Another very pleasant walk, along the seafront of Celle Ligure.'
+      it: 'Un\'altra passeggiata molto carina, sul lungomare di Celle Ligure, lunga oltre 1,4 km.',
+      en: 'Another very pleasant walk, along the seafront of Celle Ligure, more than 1.4 km long.'
     }
   },
   {
