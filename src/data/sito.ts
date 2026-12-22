@@ -6,4 +6,4 @@
 //               https://formspree.io/f/QUESTO-CODICE   -> incolla solo la parte finale.
 // Lo usano sia il modulo di "Contatti" sia il modulo della pagina Celle Ligure.
 // ============================================================================
-export const formspreeId = 'INSERISCI-QUI-IL-TUO-ID-FORMSPREE';
+export const formspreeId = 'mnpqeveg';
