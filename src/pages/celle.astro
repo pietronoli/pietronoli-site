@@ -2,7 +2,9 @@
 // Pagina Celle Ligure — stile vacanza. Pagina autonoma: nessun menu, nessun footer del sito.
 // FOTO: metti le immagini in public/img/celle/ (jpg, png o webp).
 //   - hero.jpg  -> grande foto in alto (consigliata: vista mare o balcone, orizzontale)
-//   - tutte le altre foto della cartella compaiono da sole nella galleria, in ordine alfabetico
+//   - panorama.jpg -> striscia panoramica larga (sezione "La vista dal balcone")
+//   - tutte le altre foto compaiono da sole nella galleria, in ordine alfabetico.
+//     La didascalia viene dal nome del file: 03-la-sala-con-divano-letto.jpg -> "La sala con divano letto"
 // Se la cartella è vuota, la pagina mostra uno sfondo "mare" disegnato e nessuna galleria.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +14,13 @@ const files = fs.existsSync(dir)
   ? fs.readdirSync(dir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort()
   : [];
 const heroFile = files.find((f) => /^hero\./i.test(f));
-const gallery = files.filter((f) => f !== heroFile);
+const panoFile = files.find((f) => /^panorama\./i.test(f));
+const gallery = files.filter((f) => f !== heroFile && f !== panoFile);
+// La didascalia nasce dal nome del file: "03-la-sala-con-divano-letto.jpg" -> "La sala con divano letto"
+const caption = (f: string) => {
+  const t = f.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 
 const tourUrl = '/celle/virtual-tour-360/index.htm';
 
@@ -136,7 +144,13 @@ const ld = {
     /* Galleria */
     .gal { display: grid; gap: 0.7rem; grid-template-columns: repeat(2, 1fr); }
     @media (min-width: 720px) { .gal { grid-template-columns: repeat(3, 1fr); } }
-    .gal figure { margin: 0; border-radius: var(--radius); overflow: hidden; }
+    .gal figure { margin: 0; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid #efe6d3; }
+    .gal figure a { display: block; overflow: hidden; }
+    .gal figcaption { padding: 0.6rem 0.8rem 0.7rem; font-size: 0.9rem; color: var(--muted); }
+    .pano { margin-top: 0.4rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .pano img { height: clamp(220px, 34vw, 400px); width: auto; min-width: 100%; max-width: none; object-fit: cover; }
+    .hint { color: var(--muted); margin-top: 0.5rem; }
+    @media (min-width: 1100px) { .hint { display: none; } }
     .gal img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.5s ease; }
     .gal figure:hover img { transform: scale(1.05); }
 
@@ -227,12 +241,31 @@ const ld = {
       </div>
     </section>
 
+    {panoFile && (
+      <section>
+        <div class="wrap">
+          <h2>La vista dal balcone</h2>
+        </div>
+        <div class="pano" role="img" aria-label="Panorama dal balcone: colline di ulivi, case di Celle Ligure e il mare sulla destra" tabindex="0">
+          <img src={`/img/celle/${panoFile}`} alt="" loading="lazy" />
+        </div>
+        <div class="wrap"><p class="small hint">Scorri l'immagine per vedere tutto il panorama.</p></div>
+      </section>
+    )}
+
     {gallery.length > 0 && (
       <section>
         <div class="wrap">
           <h2>Gli ambienti</h2>
           <div class="gal">
-            {gallery.map((f) => <figure><img src={`/img/celle/${f}`} alt="Interno o dintorni dell'appartamento di Celle Ligure" loading="lazy" /></figure>)}
+            {gallery.map((f) => (
+              <figure>
+                <a href={`/img/celle/${f}`} target="_blank" rel="noopener">
+                  <img src={`/img/celle/${f}`} alt={caption(f)} loading="lazy" />
+                </a>
+                <figcaption>{caption(f)}</figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
