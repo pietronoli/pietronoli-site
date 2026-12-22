@@ -79,11 +79,11 @@ export const faq: Faq[] = [
   {
     it: {
       d: "Come si arriva all'appartamento? C'è un supermercato vicino?",
-      r: "Si arriva comodamente in auto o in treno (la stazione ferroviaria dista circa 10 minuti a piedi). Il supermercato più vicino è a 300 metri dall'appartamento."
+      r: "Si arriva comodamente in auto o in treno (la stazione ferroviaria dista circa 10 minuti a piedi). Il supermercato più vicino, il Carrefour Express di via Venezia 1, è a 500 metri dall'appartamento."
     },
     en: {
       d: 'How do I get to the apartment? Is there a supermarket nearby?',
-      r: 'You can easily arrive by car or by train (the railway station is about 10 minutes on foot). The nearest supermarket is 300 metres from the apartment.'
+      r: 'You can easily arrive by car or by train (the railway station is about 10 minutes on foot). The nearest supermarket, the Carrefour Express at Via Venezia 1, is 500 metres from the apartment.'
     }
   }
 ];
