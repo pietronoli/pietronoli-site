@@ -13,8 +13,8 @@ export const formspreeId = 'mnpqeveg';
 // Compila qui i dati mancanti: se un campo è vuoto, la riga corrispondente non compare nell'informativa.
 // ============================================================================
 export const titolare = {
-  nome: 'Pietro Noli',
-  partitaIva: '', // es. '12345678901'
-  sede: '', // es. 'Via Esempio 1, 20100 Milano (MI)'
+  nome: 'ing. Pietro Noli',
+  partitaIva: 'IT05098960965', // es. '12345678901'
+  sede: 'Viale dei Mille, 26 - 20129 Milano (MI)', // es. 'Via Esempio 1, 20100 Milano (MI)'
   email: 'pietro@pietronoli.it'
 };
