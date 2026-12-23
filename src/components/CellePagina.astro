@@ -813,7 +813,7 @@ if (veraRec.length) {
           <p class="pdf-link"><a href={t.pdfHref} target="_blank" rel="noopener"><svg class="pdf-ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#c62828" stroke-width="1.5"/><path d="M14 2v5h5" fill="none" stroke="#c62828" stroke-width="1.5"/><rect x="3" y="12" width="14" height="7" rx="1.5" fill="#c62828"/><text x="10" y="17.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.4" font-weight="700" fill="#fff">PDF</text></svg><span>{t.pdfBtn}</span></a></p>
 
           {formAttivo && (
-            <form class="cform" action={`https://formspree.io/f/${formspreeId}`} method="POST">
+            <form class="cform" action={`https://formspree.io/f/${formspreeId}`} method="POST" data-v-req={en ? t.vReq : undefined} data-v-check={en ? t.vCheck : undefined} data-v-email={en ? t.vEmail : undefined} data-v-pattern={en ? t.vPattern : undefined}>
               <h3>{t.formH}</h3>
               <input type="hidden" name="_subject" value={t.formSubject} />
               <input type="hidden" name="origine" value={t.formOrigin} />
@@ -823,7 +823,7 @@ if (veraRec.length) {
                   <input name="nome" type="text" required autocomplete="name" />
                 </label>
                 <label>{t.fPhone}
-                  <input name="telefono" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+ ()./\-]{6,24}" placeholder="+39 335 1234567" title={t.fPhoneHint} />
+                  <input name="telefono" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+ ]{6,24}" placeholder="+39 335 1234567" title={t.fPhoneHint} />
                   <small class="hint-f">{t.fPhoneHint}</small>
                 </label>
               </div>
@@ -916,6 +916,20 @@ if (veraRec.length) {
     // Senza JavaScript il modulo funziona comunque con l'invio normale.
     (function () {
       var f = document.querySelector('form.cform'), ok = document.getElementById('fok'), er = document.getElementById('ferr');
+      if (f && f.dataset.vReq) {
+        // I messaggi di controllo nativi sono nella lingua del browser: nella pagina inglese li sostituiamo.
+        var D = f.dataset;
+        f.addEventListener('invalid', function (e) {
+          var el = e.target, v = el.validity; el.setCustomValidity('');
+          var m = '';
+          if (v.valueMissing) m = el.type === 'checkbox' ? D.vCheck : D.vReq;
+          else if (v.typeMismatch || v.badInput) m = D.vEmail;
+          else if (v.patternMismatch) m = D.vPattern;
+          if (m) el.setCustomValidity(m);
+        }, true);
+        var clear = function (e) { if (e.target.setCustomValidity) e.target.setCustomValidity(''); };
+        f.addEventListener('input', clear); f.addEventListener('change', clear);
+      }
       if (!f || !ok || !window.fetch || !window.FormData) return;
       var btn = f.querySelector('button[type=submit]'), label = btn.innerHTML;
       var sending = btn.getAttribute('data-sending');
