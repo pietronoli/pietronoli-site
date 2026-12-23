@@ -2,23 +2,31 @@
 import Base from '../layouts/Base.astro';
 
 const certs = [
-  { code: 'IBM Cognos ×7', issuer: 'IBM', area: 'Business intelligence', status: 'Conseguita' },
-  { code: 'Tableau ×2', issuer: 'Tableau / Salesforce', area: 'Data visualization', status: 'Conseguita' },
-  { code: 'PL-300', issuer: 'Microsoft', area: 'Power BI Data Analyst', status: 'Conseguita' },
-  { code: 'AI-900', issuer: 'Microsoft', area: 'AI fundamentals', status: 'Conseguita' },
-  { code: 'MCT', issuer: 'Microsoft', area: 'Microsoft Certified Trainer', status: 'Attiva' },
-  { code: 'AI-103', issuer: 'Microsoft', area: 'AI Application Engineering', status: 'Conseguita' }
+  { date: '19 settembre 2026', name: 'Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103)', issuer: 'Microsoft', area: 'Applicazioni e agenti di intelligenza artificiale su Azure' },
+  { date: '16 gennaio 2026', name: 'Microsoft Certified: Azure AI Fundamentals (AI-900)', issuer: 'Microsoft', area: 'Fondamenti di intelligenza artificiale e servizi Azure AI' },
+  { date: '12 gennaio 2024', name: 'Microsoft Certified Trainer', issuer: 'Microsoft', area: 'Istruttore Microsoft certificato' },
+  { date: '22 settembre 2023', name: 'Microsoft Certified: Power BI Data Analyst Associate (PL-300)', issuer: 'Microsoft', area: 'Analisi dei dati e creazione di report con Power BI' },
+  { date: '22 luglio 2022', name: 'Tableau Certified Data Analyst (TDA-C01)', issuer: 'Tableau Software LLC', area: 'Analisi dei dati e visualizzazioni con Tableau' },
+  { date: '8 luglio 2022', name: 'Tableau Desktop Specialist (TDS-C01)', issuer: 'Tableau Software LLC', area: 'Tableau Desktop: connessione ai dati e analisi' },
+  { date: '9 settembre 2021', name: 'Scrum Fundamentals', issuer: 'SCRUM study (VM Edu Inc.)', area: 'Metodo agile per lo sviluppo del software' },
+  { date: '19 novembre 2010', name: 'IBM Cognos BI Administrator', issuer: 'IBM S.p.A.', area: 'Amministrazione e sicurezza di un server Cognos 8 BI' },
+  { date: '16 novembre 2009', name: 'IBM Cognos TM1 Developer', issuer: 'IBM S.p.A.', area: 'Cubi e dimensioni con Cognos TM1' },
+  { date: '16 novembre 2009', name: 'IBM Cognos 8 BI OLAP Developer', issuer: 'IBM S.p.A.', area: 'Modelli e cubi OLAP con Cognos Transformer' },
+  { date: '16 novembre 2009', name: 'IBM Cognos 8 BI Multidimensional Author', issuer: 'IBM S.p.A.', area: 'Report su dati dimensionali' },
+  { date: '27 dicembre 2007', name: 'Cognos 8 BI Modeler', issuer: 'Cognos S.p.A.', area: 'Modelli di metadati e cubi OLAP' },
+  { date: '27 dicembre 2007', name: 'Cognos 8 BI Author', issuer: 'Cognos S.p.A.', area: 'Report e dashboard con Cognos 8 BI' },
+  { date: '15 aprile 2003', name: 'Cognos Qualified Business Intelligence Administrator, version 7', issuer: 'Cognos S.p.A.', area: 'PowerPlay, Impromptu, Transformer e Access Manager' }
 ];
 ---
 
 <Base
   title="Certificazioni — Pietro Noli"
-  description="12 certificazioni: 7 IBM Cognos, 2 Tableau, PL-300, AI-900, Microsoft Certified Trainer, AI-103."
+  description="14 certificazioni dal 2003: 7 IBM Cognos, 2 Tableau, Scrum, Microsoft PL-300, Microsoft Certified Trainer, AI-900 e AI-103."
 >
   <section class="section">
     <div class="wrap" style="max-width:760px;">
       <p class="eyebrow">Certificazioni</p>
-      <h1>12 certificazioni, in 27 anni.</h1>
+      <h1>14 certificazioni, dal 2003 a oggi.</h1>
       <p style="margin-top:1rem; color:var(--text-secondary); font-size:1.1rem;">
         Ogni certificazione che ho conseguito è diventata, in parallelo, materiale di un corso che ho
         poi erogato — è il modo in cui verifico di aver capito davvero uno strumento, non solo di
@@ -32,21 +40,29 @@ const certs = [
   <section class="section">
     <div class="wrap">
       <div class="panel" style="padding:0; overflow:hidden;">
-        <div class="mono" style="display:grid; grid-template-columns:1.4fr 1.2fr 1.4fr 1fr; gap:1rem; padding:0.9rem var(--space-md); font-size:0.78rem; color:var(--text-secondary); border-bottom:0.5px solid var(--line);">
+        <div class="mono cert-row cert-head">
+          <span>Data</span>
           <span>Certificazione</span>
           <span>Ente</span>
-          <span>Area</span>
-          <span>Stato</span>
         </div>
         {certs.map((c, i) => (
-          <div style={`display:grid; grid-template-columns:1.4fr 1.2fr 1.4fr 1fr; gap:1rem; padding:0.9rem var(--space-md); font-size:0.92rem; align-items:center; ${i < certs.length - 1 ? 'border-bottom:0.5px solid var(--line);' : ''}`}>
-            <span style="font-weight:500;">{c.code}</span>
+          <div class="cert-row" style={i < certs.length - 1 ? 'border-bottom:0.5px solid var(--line);' : ''}>
+            <span class="mono cert-date">{c.date}</span>
+            <span><strong style="font-weight:500;">{c.name}</strong><br /><span style="color:var(--text-secondary); font-size:0.86rem;">{c.area}</span></span>
             <span style="color:var(--text-secondary);">{c.issuer}</span>
-            <span style="color:var(--text-secondary);">{c.area}</span>
-            <span class="mono" style={`font-size:0.78rem; color:${c.status === 'In corso' ? 'var(--signal-amber)' : 'var(--signal-blue)'};`}>{c.status}</span>
           </div>
         ))}
       </div>
     </div>
   </section>
 </Base>
+
+<style>
+  .cert-row { display: grid; grid-template-columns: 11rem 1fr 13rem; gap: 1rem; padding: 0.9rem var(--space-md); font-size: 0.92rem; align-items: start; }
+  .cert-head { font-size: 0.78rem; color: var(--text-secondary); border-bottom: 0.5px solid var(--line); }
+  .cert-date { font-size: 0.8rem; color: var(--signal-blue); }
+  @media (max-width: 760px) {
+    .cert-head { display: none; }
+    .cert-row { grid-template-columns: 1fr; gap: 0.25rem; }
+  }
+</style>
