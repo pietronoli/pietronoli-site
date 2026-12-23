@@ -476,6 +476,9 @@ if (veraRec.length) {
     .who-role { color: var(--muted); font-size: 0.93rem; }
     .who-p { margin: 0; font-size: 0.95rem; color: var(--ink); }
     .clist { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.95rem; }
+    .crow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.35rem 1.5rem; margin: 0.9rem 0 0; font-size: 0.95rem; color: var(--ink); }
+    .crow a { color: var(--sea-deep); font-weight: 600; }
+    .crow-r { margin-left: auto; }
     .clist a { color: var(--sea-deep); font-weight: 600; }
     .clinks { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
     .clinks a { display: inline-flex; align-items: center; padding: 0.6rem 1.1rem; border-radius: 999px; background: #fff; border: 1px solid #c4dce6; color: var(--sea-deep); font-weight: 600; text-decoration: none; }
@@ -872,11 +875,10 @@ if (veraRec.length) {
                 <div><div class="who-name">{t.whoName}</div><div class="who-role">{t.whoRole}</div></div>
               </div>
               <p class="who-p">{t.whoP}{t.answerTime ? ` ${t.answerTime}` : ''}</p>
-              <ul class="clist">
-                <li>{t.lkPhone}: <a href="tel:+393355659346">+39 335 56 59 346</a></li>
-                <li>{t.lkWa}: <a href={`https://wa.me/393355659346?text=${encodeURIComponent(t.waText)}`} target="_blank" rel="noopener">+39 335 56 59 346</a></li>
-                <li>{t.lkMail}: <a href="mailto:pietro@pietronoli.it">pietro@pietronoli.it</a></li>
-              </ul>
+              <p class="crow">
+                <span>{t.lkPhone}: <a href="tel:+393355659346">+39 335 56 59 346</a></span>
+                <span class="crow-r">{t.lkMail}: <a href="mailto:pietro@pietronoli.it">pietro@pietronoli.it</a></span>
+              </p>
             </div>
           </div>
           <ul class="clinks">
