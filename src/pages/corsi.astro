@@ -10,12 +10,17 @@ import { aree } from '../data/corsi';
   <section class="section">
     <div class="wrap" style="max-width:760px;">
       <p class="eyebrow">Corsi</p>
-      <h1>Corsi su Microsoft AI, Power BI e IBM Cognos.</h1>
+      <h1>Corsi su Microsoft AI,<br />Power BI e IBM Cognos.</h1>
       <p style="margin-top:1rem; color:var(--text-secondary); font-size:1.1rem;">
-        Sono Microsoft Certified Trainer e ho erogato 425 corsi. Tengo i corsi in italiano e in
+        Sono Microsoft Certified Trainer e ho erogato più di 420 corsi. Tengo i corsi in italiano e in
         inglese, in presenza o da remoto, per aziende, system integrator ed enti di formazione. I corsi
         di intelligenza artificiale e Power BI preparano agli esami di certificazione Microsoft.
       </p>
+      <nav class="corsi-salti" aria-label="Sezioni del catalogo">
+        <a class="btn" href="#microsoft-ai">Microsoft AI</a>
+        <a class="btn" href="#microsoft-bi">Power Platform</a>
+        <a class="btn" href="#ibm-cognos">IBM Cognos Analytics</a>
+      </nav>
       <p style="margin-top:1.4rem;">
         <a class="btn btn--solid" href="/contatti">Richiedi un preventivo</a>
       </p>
@@ -37,7 +42,7 @@ import { aree } from '../data/corsi';
                   <h3>{c.titolo}</h3>
                   <span class="mono corso-durata">{c.durata}</span>
                 </div>
-                <p class="corso-testo">{c.descrizione}</p>
+                {c.descrizione && <p class="corso-testo">{c.descrizione}</p>}
                 {c.target && <p class="corso-testo"><strong>A chi è rivolto.</strong> {c.target}</p>}
                 {c.esame && <p class="corso-esame">Prepara all'esame di certificazione <strong>{c.esame}</strong>.</p>}
                 {c.notaDocente && <p class="corso-testo">{c.notaDocente}</p>}
@@ -52,18 +57,6 @@ import { aree } from '../data/corsi';
               </article>
             ))}
 
-            {area.elenco && (
-              <article class="panel corso">
-                <ul class="corso-elenco">
-                  {area.elenco.map((e) => (
-                    <li>
-                      <span>{e.titolo}</span>
-                      <span class="mono corso-durata">{e.durata}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            )}
           </div>
         </div>
       </section>
@@ -95,8 +88,9 @@ import { aree } from '../data/corsi';
   .corso-prog summary:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 3px; border-radius: 4px; }
   .corso-prog ol { margin: 0.8rem 0 0; padding-left: 1.3rem; color: var(--text-secondary); display: grid; gap: 0.3rem; columns: 2; column-gap: 2rem; }
   .corso-prog li { break-inside: avoid; }
-  .corso-elenco { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-  .corso-elenco li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 0.5px solid var(--line); }
-  .corso-elenco li:last-child { border-bottom: 0; }
+  /* Nelle schede il testo occupa tutta la larghezza (di norma i paragrafi si fermano a 64 caratteri). */
+  .corso p { max-width: none; }
+  .corsi-salti { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.4rem; }
+  section[id] { scroll-margin-top: 5rem; }
   @media (max-width: 700px) { .corso-prog ol { columns: 1; } }
 </style>

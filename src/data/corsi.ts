@@ -5,7 +5,7 @@
 export interface Corso {
   titolo: string;
   durata: string;
-  descrizione: string;
+  descrizione?: string;
   target?: string;
   esame?: string;
   notaDocente?: string;
@@ -17,8 +17,6 @@ export interface AreaCorsi {
   nome: string;
   intro: string;
   corsi: Corso[];
-  // Corsi senza programma dettagliato: solo titolo e durata.
-  elenco?: { titolo: string; durata: string }[];
 }
 
 const targetPowerPlatform =
@@ -51,13 +49,14 @@ export const aree: AreaCorsi[] = [
         ],
       },
       {
-        titolo: 'App e agenti AI con Microsoft Foundry',
+        titolo: 'AI-103 — App e agenti AI con Microsoft Foundry',
         durata: '3 giorni',
         descrizione:
           'Corso per progettare e sviluppare applicazioni e agenti di intelligenza artificiale con Microsoft Foundry, la piattaforma Microsoft per le applicazioni AI.',
         target:
           'Sviluppatori e tecnici IT che vogliono creare applicazioni e agenti di intelligenza artificiale su Microsoft Azure, nonché professionisti che si preparano all\'esame di certificazione AI-103.',
         esame: 'AI-103 (Azure AI Apps and Agents Developer Associate)',
+        notaDocente: 'Ho superato l\'esame AI-103.',
         argomenti: [
           'Concetti generali sui modelli di AI',
           'Creazione del laboratorio AI',
@@ -80,7 +79,7 @@ export const aree: AreaCorsi[] = [
   {
     id: 'microsoft-bi',
     nome: 'Microsoft Power BI e Power Platform',
-    intro: 'Dalla preparazione dei dati alla pubblicazione dei report, fino all\'automazione dei processi e alle app senza codice. Tutti i corsi Power BI preparano all\'esame PL-300.',
+    intro: 'Dalla preparazione dei dati alla pubblicazione dei report, fino all\'automazione dei processi e alle app senza codice. Tutti i corsi Power BI preparano all\'esame PL-300. Ho tenuto più di 60 corsi sulla Power Platform.',
     corsi: [
       {
         titolo: 'Power BI completo (base + avanzato)',
@@ -189,17 +188,120 @@ export const aree: AreaCorsi[] = [
   {
     id: 'ibm-cognos',
     nome: 'IBM Cognos Analytics',
-    intro: 'Ho tenuto più di 360 corsi su IBM Cognos, come docente ufficiale per Cognos Italia e per IBM Italia. Il programma dettagliato di ogni corso è disponibile su richiesta.',
-    corsi: [],
-    elenco: [
-      { titolo: 'Reporting base', durata: '3 giorni' },
-      { titolo: 'Reporting avanzato', durata: '1 giorno' },
-      { titolo: 'Framework Manager', durata: '4 giorni' },
-      { titolo: 'Data Module', durata: '0,5 giorni' },
-      { titolo: 'Dashboard', durata: '0,5 giorni' },
-      { titolo: 'Query Studio', durata: '0,5 giorni' },
-      { titolo: 'Analysis Studio', durata: '0,5 giorni' },
-      { titolo: 'Workspace Advanced', durata: '1 giorno' },
+    intro: 'Ho tenuto più di 360 corsi su IBM Cognos, come docente ufficiale per Cognos Italia e per IBM Italia. Se di un corso non trovi il programma, chiedimelo.',
+    corsi: [
+      {
+        titolo: 'Reporting base',
+        durata: '3 giorni',
+        descrizione:
+          'Corso per utenti finali per la creazione di report sofisticati (multi-pagina, multi-query, multi-lingua e multi-fonte dati) con lo strumento professionale “Reporting” (ex Report Studio).',
+        target:
+          'Utenti finali o creatori di report, con solide competenze in informatica, che desiderano creare report sofisticati e professionali.',
+        argomenti: [
+          'Portale Cognos Analytics – Introduzione',
+          'Portale Cognos Analytics – Utilizzo dei contenuti del portale',
+          'Cognos Report Studio – Introduzione',
+          'Cognos Report Studio – Creazione di un report',
+          'Cognos Report Studio – Creazione di un report a lista',
+          'Cognos Report Studio – Uso di filtri',
+          'Cognos Report Studio – Uso di tabelle incrociate (crosstab)',
+          'Cognos Report Studio – Uso di grafici (visualizations)',
+          'Cognos Report Studio – Uso di prompt',
+          'Cognos Report Studio – Uso di campi calcolati',
+          'Cognos Report Studio – Miglioramenti al layout di un report',
+          'Cognos Report Studio – Formattazione condizionale',
+          'Cognos Report Studio – Tecniche avanzate',
+          'Cognos Report Studio – Riutilizzo di oggetti e template',
+          'Cognos Report Studio – Distribuzione di report tramite bursting',
+        ],
+      },
+      {
+        titolo: 'Reporting avanzato',
+        durata: '1 giorno',
+        argomenti: [],
+      },
+      {
+        titolo: 'Framework Manager',
+        durata: '4 giorni',
+        descrizione:
+          'Corso per modellatori di metadati per la creazione di pacchetti di dati (package, di tipo relazionale o dimensionale) utili agli utenti finali per la creazione di report con gli strumenti IBM Cognos.',
+        target:
+          'Modellatori di metadati (o amministratori di server Cognos), con avanzate competenze in informatica e buone conoscenze dei concetti base di database e data-warehousing.',
+        argomenti: [
+          'Introduzione a Framework Manager',
+          'Creazione progetto e import metadati',
+          'Funzionalità generali',
+          'Preparazione dei metadati',
+          'Impostazione dei join',
+          'Personalizzazione dei metadati',
+          'Tecniche di parametrizzazione',
+          'Creazione di una business view',
+          'Tecniche avanzate di modellazione',
+          'Creazione di una presentation view',
+          'Creazione e pubblicazione di un package',
+          'Modellazione dimensionale',
+          'Security',
+          'Lavorare con i progetti',
+          'Criticità per la reportistica',
+          'Gestione di un ambiente multi-modellatore',
+          'Gestione di fonti dati OLAP esterne',
+          'Ottimizzazione dei progetti',
+          'Manutenzione dei progetti',
+        ],
+      },
+      {
+        titolo: 'Data Module',
+        durata: '0,5 giorni',
+        descrizione:
+          'Corso per modellatori di metadati per la creazione di moduli di dati utili agli utenti finali per la creazione di report con IBM Cognos Analytics Reporting.',
+        target:
+          'Modellatori di metadati con avanzate competenze in informatica e buone conoscenze dei concetti base di database e data-warehousing.',
+        argomenti: [
+          'Introduzione a Cognos Data Module e preparazione dei dati',
+          'Creazione di join e creazione di un data module',
+        ],
+      },
+      {
+        titolo: 'Dashboard',
+        durata: '0,5 giorni',
+        descrizione:
+          'Corso per creatori di dashboard per la creazione di semplici cruscotti aziendali.',
+        target:
+          'Creatori di dashboard con poche competenze in informatica.',
+        argomenti: [
+          'Introduzione a Cognos Dashboard',
+          'Creazione di un dashboard',
+        ],
+      },
+      {
+        titolo: 'Query Studio',
+        durata: '0,5 giorni',
+        descrizione:
+          'Corso per utenti finali sull\'uso dello strumento Query Studio per la creazione di report semplici e interrogazioni ad-hoc.',
+        target:
+          'Utenti finali con poche competenze in informatica.',
+        argomenti: [
+          'Introduzione',
+          'Creazione report',
+          'Funzionalità di presentazione dati',
+          'Funzionalità avanzate',
+        ],
+      },
+      {
+        titolo: 'Analysis Studio',
+        durata: '1 giorno',
+        descrizione:
+          'Corso per utenti finali sull’uso dello strumento IBM Cognos Analysis Studio, per la creazione di semplici report a campi incrociati o con grafici essenziali, per l’analisi e l’esplorazione dei dati multidimensionali.',
+        target:
+          'Utenti finali, con poche o medie conoscenze di informatica, che desiderano utilizzare report del portale Cognos o effettuare nuove analisi e nuove esplorazioni di dati.',
+        argomenti: [
+          'Introduzione',
+          'Strumenti fondamentali di analisi',
+          'Funzionalità di layout',
+          'Filtri e ordinamenti',
+          'Calcoli e funzionalità avanzate',
+        ],
+      },
     ],
   },
 ];
