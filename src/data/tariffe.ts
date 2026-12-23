@@ -23,7 +23,7 @@ export type Tariffa = {
   stato: 'libero' | 'occupato';
 };
 
-export const aggiornamento = 'Aggiornato al 22 dicembre 2026';
+export const aggiornamento = 'Aggiornato al 23 dicembre 2026';
 
 export const tariffe: Tariffa[] = [
   { periodo: 'Ottobre 2026',   fine: '2026-10-31', prezzo: 850,  stato: 'occupato' },
