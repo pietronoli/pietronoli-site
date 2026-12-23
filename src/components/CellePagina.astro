@@ -273,6 +273,14 @@ if (veraRec.length) {
     .frow { display: grid; gap: 1rem; align-items: start; }
     @media (min-width: 620px) { .frow { grid-template-columns: 1fr 1fr; } }
     .cform .btn { justify-self: start; }
+    .cform .btn[disabled] { opacity: 0.7; cursor: progress; }
+    .ferr { margin: 0; padding: 0.8rem 1rem; border-radius: 12px; background: #fdecea; color: #8a1c14; border: 1px solid #f3b9b3; font-size: 0.95rem; }
+    .fok { max-width: 780px; margin: 2.4rem auto 0; text-align: center; background: #fff; border: 1px solid #cfe5ec; border-radius: var(--radius); padding: 2.2rem 1.6rem; }
+    .fok[hidden], .ferr[hidden], .cform[hidden] { display: none; }
+    .fok .fok-ico { width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--sea-deep); color: #fff; display: grid; place-items: center; margin: 0 auto 0.9rem; font-size: 1.7rem; }
+    .fok h3 { font-size: 1.35rem; color: var(--sea-deep); margin: 0 0 0.5rem; }
+    .fok p { margin: 0 auto 1.2rem; max-width: 48ch; color: var(--muted); }
+    .fok:focus { outline: none; }
     .hint-f { font-weight: 400; font-size: 0.8rem; color: var(--muted); }
     .cform .field { display: grid; gap: 0.3rem; }
     .stima { margin-top: 0.5rem; background: var(--sea-light); border-radius: 12px; padding: 0.8rem 1rem; font-size: 0.95rem; color: var(--ink); }
@@ -381,7 +389,7 @@ if (veraRec.length) {
     .review blockquote { margin: 0.5rem 0 0.9rem; font-size: 1rem; color: var(--ink); }
     .review figcaption { font-size: 0.9rem; color: var(--muted); }
     .review .when { color: var(--muted); }
-    .vid-box { margin-top: 2.4rem; max-width: 860px; margin-left: auto; margin-right: auto; }
+    .vid-box { margin-top: 2.4rem; }
     .vid-box h3 { font-size: 1.3rem; color: var(--sea-deep); margin: 0 0 0.3rem; }
     .vid { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); margin-top: 1rem; }
     .plan-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.9rem; }
@@ -432,7 +440,6 @@ if (veraRec.length) {
 
     /* Condizioni */
     .two { display: grid; gap: 1.2rem; }
-    .two { max-width: 860px; }
     .card h4 { font-size: 1.02rem; margin: 1.2rem 0 0.6rem; color: var(--ink); }
     .card ol.steps { list-style: none; counter-reset: st; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
     .card ol.steps li { counter-increment: st; display: grid; grid-template-columns: 2rem 1fr; gap: 0.75rem; align-items: start; margin: 0; line-height: 1.45; }
@@ -455,7 +462,7 @@ if (veraRec.length) {
     .pdf-link a span { text-decoration: underline; text-underline-offset: 3px; }
     .pdf-ico { flex: none; }
     .contact > p.pdf-link { margin: 2.4rem auto 0; }
-    .cinfo { display: grid; grid-template-columns: minmax(0, 560px); justify-content: center; gap: 1rem; margin-top: 2.2rem; text-align: left; }
+    .cinfo { display: grid; grid-template-columns: minmax(0, 780px); justify-content: center; gap: 1rem; margin-top: 2.2rem; text-align: left; }
     @media (max-width: 760px) { .cinfo { grid-template-columns: 1fr; } }
     .cbox { background: #fff; border: 1px solid #d3e6ee; border-radius: 16px; padding: 1.3rem 1.4rem; }
     .cbox h3 { font-size: 1.12rem; margin: 0 0 0.9rem; color: var(--sea-deep); }
@@ -842,12 +849,19 @@ if (veraRec.length) {
                 <textarea name="messaggio" rows="4" required></textarea>
               </label>
               <label class="consent"><input type="checkbox" name="consenso_privacy" value="sì" required /><span>{t.fConsent}<a href={t.privacyHref} target="_blank" rel="noopener">{t.fConsentLink}</a>{t.fConsentEnd}</span></label>
-              <button type="submit" class="btn btn-sea">
+              <button type="submit" class="btn btn-sea" data-sending={t.fSending}>
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-11 11"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
                 {t.fSend}
               </button>
+              <p class="ferr" id="ferr" role="alert" hidden>{t.fErr}</p>
 
             </form>
+            <div class="fok" id="fok" role="status" tabindex="-1" hidden>
+              <div class="fok-ico" aria-hidden="true">✓</div>
+              <h3>{t.fOkH}</h3>
+              <p>{t.fOkP}</p>
+              <a class="btn btn-ghost" href="#inizio">{t.fOkBack}</a>
+            </div>
           )}
 
           <div class="cinfo">
@@ -893,6 +907,29 @@ if (veraRec.length) {
     <button class="lb-nav lb-next" id="lb-next" type="button" aria-label={t.nextPhoto}>›</button>
   </div>
 
+  <script is:inline>
+    // Invio del modulo senza lasciare la pagina: mostra il messaggio di conferma.
+    // Senza JavaScript il modulo funziona comunque con l'invio normale.
+    (function () {
+      var f = document.querySelector('form.cform'), ok = document.getElementById('fok'), er = document.getElementById('ferr');
+      if (!f || !ok || !window.fetch || !window.FormData) return;
+      var btn = f.querySelector('button[type=submit]'), label = btn.innerHTML;
+      var sending = btn.getAttribute('data-sending');
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (btn.disabled) return;
+        er.hidden = true; btn.disabled = true; btn.textContent = sending;
+        btn.setAttribute('aria-busy', 'true');
+        fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
+          .then(function (r) {
+            if (!r.ok) throw new Error('http ' + r.status);
+            f.hidden = true; ok.hidden = false;
+            ok.scrollIntoView({ block: 'center' }); ok.focus({ preventScroll: true });
+          })
+          .catch(function () { er.hidden = false; btn.disabled = false; btn.innerHTML = label; btn.removeAttribute('aria-busy'); })
+      });
+    })();
+  </script>
   <script is:inline>
     // Galleria a schermo intero (carrellata e ambienti)
     (function () {
