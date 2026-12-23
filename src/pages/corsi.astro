@@ -1,6 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import { aree } from '../data/corsi';
+
+// Indirizzo interno di ogni scheda, ricavato dal titolo (es. "Power BI base" -> "corso-power-bi-base").
+// Serve ai link dell'indice in alto.
+const ancora = (titolo: string) =>
+  'corso-' + titolo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 
 <Base
@@ -27,6 +32,26 @@ import { aree } from '../data/corsi';
     </div>
   </section>
 
+  <hr class="hairline" />
+
+  <section class="section" aria-labelledby="indice-titolo">
+    <div class="wrap" style="max-width:900px;">
+      <h2 id="indice-titolo">Indice dei corsi erogabili</h2>
+      <div class="indice">
+        {aree.map((area) => (
+          <div>
+            <p class="eyebrow">{area.nome}</p>
+            <ul>
+              {area.corsi.map((c) => (
+                <li><a href={`#${ancora(c.titolo)}`}>{c.titolo}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
   {aree.map((area) => (
     <>
       <hr class="hairline" />
@@ -37,7 +62,7 @@ import { aree } from '../data/corsi';
 
           <div class="corsi-lista">
             {area.corsi.map((c) => (
-              <article class="panel corso">
+              <article class="panel corso" id={ancora(c.titolo)}>
                 <div class="corso-testa">
                   <h3>{c.titolo}</h3>
                   <span class="mono corso-durata">{c.durata}</span>
@@ -91,6 +116,9 @@ import { aree } from '../data/corsi';
   /* Nelle schede il testo occupa tutta la larghezza (di norma i paragrafi si fermano a 64 caratteri). */
   .corso p { max-width: none; }
   .corsi-salti { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.4rem; }
-  section[id] { scroll-margin-top: 5rem; }
+  section[id], article[id] { scroll-margin-top: 6rem; }
+  .indice { display: grid; gap: 1.6rem; margin-top: 1.6rem; }
+  .indice ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+  .indice a { color: var(--signal-blue); text-underline-offset: 3px; }
   @media (max-width: 700px) { .corso-prog ol { columns: 1; } }
 </style>
