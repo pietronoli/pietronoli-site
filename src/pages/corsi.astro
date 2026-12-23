@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import { aree } from '../data/corsi';
+---
+
+<Base
+  title="Corsi — Pietro Noli"
+  description="Catalogo dei corsi di Pietro Noli: Microsoft AI (AI-900, AI-103), Power BI (preparazione PL-300), Power Automate, Power Apps e IBM Cognos Analytics."
+>
+  <section class="section">
+    <div class="wrap" style="max-width:760px;">
+      <p class="eyebrow">Corsi</p>
+      <h1>Corsi su Microsoft AI, Power BI e IBM Cognos.</h1>
+      <p style="margin-top:1rem; color:var(--text-secondary); font-size:1.1rem;">
+        Sono Microsoft Certified Trainer e ho erogato 425 corsi. Tengo i corsi in italiano e in
+        inglese, in presenza o da remoto, per aziende, system integrator ed enti di formazione. I corsi
+        Microsoft preparano agli esami di certificazione che ho superato io stesso.
+      </p>
+      <p style="margin-top:1.4rem;">
+        <a class="btn btn--solid" href="/contatti">Richiedi un preventivo</a>
+      </p>
+    </div>
+  </section>
+
+  {aree.map((area) => (
+    <>
+      <hr class="hairline" />
+      <section id={area.id} class="section">
+        <div class="wrap" style="max-width:900px;">
+          <h2>{area.nome}</h2>
+          <p style="margin-top:0.8rem; color:var(--text-secondary);">{area.intro}</p>
+
+          <div class="corsi-lista">
+            {area.corsi.map((c) => (
+              <article class="panel corso">
+                <div class="corso-testa">
+                  <h3>{c.titolo}</h3>
+                  <span class="mono corso-durata">{c.durata}</span>
+                </div>
+                <p class="corso-testo">{c.descrizione}</p>
+                {c.target && <p class="corso-testo"><strong>A chi è rivolto.</strong> {c.target}</p>}
+                {c.esame && <p class="corso-esame">Prepara all'esame di certificazione <strong>{c.esame}</strong>.</p>}
+                {c.argomenti.length > 0 && (
+                  <details class="corso-prog">
+                    <summary>Vedi il programma</summary>
+                    <ol>
+                      {c.argomenti.map((a) => <li>{a}</li>)}
+                    </ol>
+                  </details>
+                )}
+              </article>
+            ))}
+
+            {area.elenco && (
+              <article class="panel corso">
+                <ul class="corso-elenco">
+                  {area.elenco.map((e) => (
+                    <li>
+                      <span>{e.titolo}</span>
+                      <span class="mono corso-durata">{e.durata}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
+  ))}
+
+  <section class="section--ink section">
+    <div class="wrap" style="text-align:center;">
+      <h2>Ti serve un corso su misura?</h2>
+      <p style="margin:1rem auto 2rem; color:var(--text-on-ink-secondary); max-width:560px;">
+        Posso adattare contenuti e durata alle esigenze del tuo team. Scrivimi due righe e ti preparo una proposta.
+      </p>
+      <a class="btn btn--solid" href="/contatti">Scrivimi</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .corsi-lista { display: grid; gap: 1.2rem; margin-top: 2rem; }
+  .corso-testa { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+  .corso-testa h3 { margin: 0; }
+  .corso-durata { color: var(--signal-cyan); font-size: 0.85rem; white-space: nowrap; }
+  .corso-testo { color: var(--text-secondary); margin: 0.5rem 0 0; }
+  .corso-testo strong { color: var(--text-primary); font-weight: 500; }
+  .corso-esame { margin: 0.9rem 0 0; color: var(--text-primary); }
+  .corso-esame strong { color: var(--signal-blue); font-weight: 500; }
+  .corso-prog { margin-top: 1rem; border-top: 0.5px solid var(--line); padding-top: 0.8rem; }
+  .corso-prog summary { cursor: pointer; color: var(--signal-blue); font-size: 0.95rem; }
+  .corso-prog summary:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 3px; border-radius: 4px; }
+  .corso-prog ol { margin: 0.8rem 0 0; padding-left: 1.3rem; color: var(--text-secondary); display: grid; gap: 0.3rem; columns: 2; column-gap: 2rem; }
+  .corso-prog li { break-inside: avoid; }
+  .corso-elenco { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .corso-elenco li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 0.5px solid var(--line); }
+  .corso-elenco li:last-child { border-bottom: 0; }
+  @media (max-width: 700px) { .corso-prog ol { columns: 1; } }
+</style>
