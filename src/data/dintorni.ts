@@ -11,10 +11,10 @@ export type Dintorno = {
 };
 export const dintorni: Dintorno[] = [
   {
-    titolo: { it: 'Le spiagge', en: 'The beaches' },
+    titolo: { it: 'Le spiagge consigliate', en: 'Recommended beaches' },
     testo: {
-      it: 'Le spiagge che consiglio sono i bagni Augustus (la più vicina all\'appartamento), i bagni Lido, i bagni Sole e lo stabilimento "Bouffou Bau Beach", che accetta anche i cani.',
-      en: 'The beaches I recommend are Bagni Augustus (the closest one to the apartment), Bagni Lido, Bagni Sole and "Bouffou Bau Beach", which also welcomes dogs.'
+      it: 'I bagni Augustus (la più vicina all\'appartamento), i bagni Lido, i bagni Sole e lo stabilimento "Bouffou Bau Beach", che accetta anche i cani.',
+      en: 'Bagni Augustus (the closest one to the apartment), Bagni Lido, Bagni Sole and "Bouffou Bau Beach", which also welcomes dogs.'
     }
   },
   {
@@ -27,8 +27,8 @@ export const dintorni: Dintorno[] = [
   {
     titolo: { it: 'La passeggiata sul lungomare', en: 'The seafront promenade' },
     testo: {
-      it: 'Un\'altra passeggiata molto carina, sul lungomare di Celle Ligure, lunga oltre 1,4 km.',
-      en: 'Another very pleasant walk, along the seafront of Celle Ligure, more than 1.4 km long.'
+      it: 'Un\'altra passeggiata molto carina, sul lungomare di Celle Ligure, lunga 1,5 km circa.',
+      en: 'Another very pleasant walk, along the seafront of Celle Ligure, about 1.5 km long.'
     }
   },
   {
