@@ -1,22 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// COME AGGIUNGERE UN ATTESTATO O UN LINK DI VERIFICA
+// 1. Immagine dell'attestato: caricala in public/img/certificazioni/ con il nome indicato in 'slug'
+//    (per esempio ai-103.jpg, anche .png o .webp). Il pulsante "Vedi attestato" compare da solo.
+// 2. Link di verifica online: incolla l'indirizzo nel campo 'verify' della certificazione.
+// Se non c'è né l'uno né l'altro, accanto alla certificazione non compare nessun pulsante.
+// ATTENZIONE: il repository è pubblico. Prima di caricare un attestato, copri con un rettangolo
+// pieno i dati personali (codice fiscale, indirizzo, numero del candidato).
+const certDir = path.join(process.cwd(), 'public', 'img', 'certificazioni');
+const certFiles = fs.existsSync(certDir) ? fs.readdirSync(certDir) : [];
+const findImg = (slug: string) => {
+  const f = certFiles.find((n) => n.replace(/\.(jpe?g|png|webp)$/i, '') === slug && /\.(jpe?g|png|webp)$/i.test(n));
+  return f ? `/img/certificazioni/${f}` : '';
+};
 
 const certs = [
-  { date: '19 settembre 2026', name: 'Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103)', issuer: 'Microsoft', area: 'Applicazioni e agenti di intelligenza artificiale su Azure' },
-  { date: '16 gennaio 2026', name: 'Microsoft Certified: Azure AI Fundamentals (AI-900)', issuer: 'Microsoft', area: 'Fondamenti di intelligenza artificiale e servizi Azure AI' },
-  { date: '12 gennaio 2024', name: 'Microsoft Certified Trainer', issuer: 'Microsoft', area: 'Istruttore Microsoft certificato' },
-  { date: '22 settembre 2023', name: 'Microsoft Certified: Power BI Data Analyst Associate (PL-300)', issuer: 'Microsoft', area: 'Analisi dei dati e creazione di report con Power BI' },
-  { date: '22 luglio 2022', name: 'Tableau Certified Data Analyst (TDA-C01)', issuer: 'Tableau Software LLC', area: 'Analisi dei dati e visualizzazioni con Tableau' },
-  { date: '8 luglio 2022', name: 'Tableau Desktop Specialist (TDS-C01)', issuer: 'Tableau Software LLC', area: 'Tableau Desktop: connessione ai dati e analisi' },
-  { date: '9 settembre 2021', name: 'Scrum Fundamentals', issuer: 'SCRUM study (VM Edu Inc.)', area: 'Metodo agile per lo sviluppo del software' },
-  { date: '19 novembre 2010', name: 'IBM Cognos BI Administrator', issuer: 'IBM S.p.A.', area: 'Amministrazione e sicurezza di un server Cognos 8 BI' },
-  { date: '16 novembre 2009', name: 'IBM Cognos TM1 Developer', issuer: 'IBM S.p.A.', area: 'Cubi e dimensioni con Cognos TM1' },
-  { date: '16 novembre 2009', name: 'IBM Cognos 8 BI OLAP Developer', issuer: 'IBM S.p.A.', area: 'Modelli e cubi OLAP con Cognos Transformer' },
-  { date: '16 novembre 2009', name: 'IBM Cognos 8 BI Multidimensional Author', issuer: 'IBM S.p.A.', area: 'Report su dati dimensionali' },
-  { date: '27 dicembre 2007', name: 'Cognos 8 BI Modeler', issuer: 'Cognos S.p.A.', area: 'Modelli di metadati e cubi OLAP' },
-  { date: '27 dicembre 2007', name: 'Cognos 8 BI Author', issuer: 'Cognos S.p.A.', area: 'Report e dashboard con Cognos 8 BI' },
-  { date: '15 aprile 2003', name: 'Cognos Qualified Business Intelligence Administrator, version 7', issuer: 'Cognos S.p.A.', area: 'PowerPlay, Impromptu, Transformer e Access Manager' }
+  { slug: 'ai-103', verify: '', date: '19 settembre 2026', name: 'Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103)', issuer: 'Microsoft', area: 'Applicazioni e agenti di intelligenza artificiale su Azure' },
+  { slug: 'ai-900', verify: '', date: '16 gennaio 2026', name: 'Microsoft Certified: Azure AI Fundamentals (AI-900)', issuer: 'Microsoft', area: 'Fondamenti di intelligenza artificiale e servizi Azure AI' },
+  { slug: 'mct', verify: '', date: '12 gennaio 2024', name: 'Microsoft Certified Trainer', issuer: 'Microsoft', area: 'Istruttore Microsoft certificato' },
+  { slug: 'pl-300', verify: '', date: '22 settembre 2023', name: 'Microsoft Certified: Power BI Data Analyst Associate (PL-300)', issuer: 'Microsoft', area: 'Analisi dei dati e creazione di report con Power BI' },
+  { slug: 'tableau-tda-c01', verify: '', date: '22 luglio 2022', name: 'Tableau Certified Data Analyst (TDA-C01)', issuer: 'Tableau Software LLC', area: 'Analisi dei dati e visualizzazioni con Tableau' },
+  { slug: 'tableau-tds-c01', verify: '', date: '8 luglio 2022', name: 'Tableau Desktop Specialist (TDS-C01)', issuer: 'Tableau Software LLC', area: 'Tableau Desktop: connessione ai dati e analisi' },
+  { slug: 'scrum-fundamentals', verify: '', date: '9 settembre 2021', name: 'Scrum Fundamentals', issuer: 'SCRUM study (VM Edu Inc.)', area: 'Metodo agile per lo sviluppo del software' },
+  { slug: 'cognos-bi-administrator', verify: '', date: '19 novembre 2010', name: 'IBM Cognos BI Administrator', issuer: 'IBM S.p.A.', area: 'Amministrazione e sicurezza di un server Cognos 8 BI' },
+  { slug: 'cognos-tm1-developer', verify: '', date: '16 novembre 2009', name: 'IBM Cognos TM1 Developer', issuer: 'IBM S.p.A.', area: 'Cubi e dimensioni con Cognos TM1' },
+  { slug: 'cognos-8-bi-olap-developer', verify: '', date: '16 novembre 2009', name: 'IBM Cognos 8 BI OLAP Developer', issuer: 'IBM S.p.A.', area: 'Modelli e cubi OLAP con Cognos Transformer' },
+  { slug: 'cognos-8-bi-multidimensional-author', verify: '', date: '16 novembre 2009', name: 'IBM Cognos 8 BI Multidimensional Author', issuer: 'IBM S.p.A.', area: 'Report su dati dimensionali' },
+  { slug: 'cognos-8-bi-modeler', verify: '', date: '27 dicembre 2007', name: 'Cognos 8 BI Modeler', issuer: 'Cognos S.p.A.', area: 'Modelli di metadati e cubi OLAP' },
+  { slug: 'cognos-8-bi-author', verify: '', date: '27 dicembre 2007', name: 'Cognos 8 BI Author', issuer: 'Cognos S.p.A.', area: 'Report e dashboard con Cognos 8 BI' },
+  { slug: 'cognos-qualified-bi-administrator-v7', verify: '', date: '15 aprile 2003', name: 'Cognos Qualified Business Intelligence Administrator, version 7', issuer: 'Cognos S.p.A.', area: 'PowerPlay, Impromptu, Transformer e Access Manager' }
 ];
+const rows = certs.map((c) => ({ ...c, img: findImg(c.slug) }));
 ---
 
 <Base
@@ -44,24 +61,64 @@ const certs = [
           <span>Data</span>
           <span>Certificazione</span>
           <span>Ente</span>
+          <span class="cert-act-h">Attestato</span>
         </div>
-        {certs.map((c, i) => (
-          <div class="cert-row" style={i < certs.length - 1 ? 'border-bottom:0.5px solid var(--line);' : ''}>
+        {rows.map((c, i) => (
+          <div class="cert-row" style={i < rows.length - 1 ? 'border-bottom:0.5px solid var(--line);' : ''}>
             <span class="mono cert-date">{c.date}</span>
             <span><strong style="font-weight:500;">{c.name}</strong><br /><span style="color:var(--text-secondary); font-size:0.86rem;">{c.area}</span></span>
             <span style="color:var(--text-secondary);">{c.issuer}</span>
+            <span class="cert-act">
+              {c.img && <button type="button" class="cert-btn" data-img={c.img} data-name={c.name} aria-label={`Vedi attestato: ${c.name}`}>Vedi attestato</button>}
+              {c.verify && <a class="cert-btn" href={c.verify} target="_blank" rel="noopener noreferrer" aria-label={`Verifica online: ${c.name} (si apre in una nuova scheda)`}>Verifica online ↗</a>}
+            </span>
           </div>
         ))}
       </div>
     </div>
   </section>
+
+  <dialog id="cert-dlg" class="cert-dlg" aria-labelledby="cert-dlg-title">
+    <div class="cert-dlg-bar">
+      <p id="cert-dlg-title"></p>
+      <button type="button" id="cert-dlg-x" class="cert-btn" aria-label="Chiudi">Chiudi ✕</button>
+    </div>
+    <img id="cert-dlg-img" alt="" />
+  </dialog>
 </Base>
 
+<script is:inline>
+  (function () {
+    var dlg = document.getElementById('cert-dlg');
+    if (!dlg || !dlg.showModal) return;
+    var img = document.getElementById('cert-dlg-img'), ttl = document.getElementById('cert-dlg-title');
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-img]');
+      if (!b) return;
+      img.src = b.getAttribute('data-img'); img.alt = 'Attestato: ' + b.getAttribute('data-name'); ttl.textContent = b.getAttribute('data-name');
+      dlg.showModal();
+    });
+    document.getElementById('cert-dlg-x').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', function () { img.removeAttribute('src'); });
+  })();
+</script>
+
 <style>
-  .cert-row { display: grid; grid-template-columns: 11rem 1fr 13rem; gap: 1rem; padding: 0.9rem var(--space-md); font-size: 0.92rem; align-items: start; }
+  .cert-row { display: grid; grid-template-columns: 11rem 1fr 12rem 9.5rem; gap: 1rem; padding: 0.9rem var(--space-md); font-size: 0.92rem; align-items: start; }
   .cert-head { font-size: 0.78rem; color: var(--text-secondary); border-bottom: 0.5px solid var(--line); }
   .cert-date { font-size: 0.8rem; color: var(--signal-blue); }
+  .cert-act { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
+  .cert-btn { font: inherit; font-size: 0.8rem; color: var(--signal-blue); background: transparent; border: 0.5px solid var(--line-strong); border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .cert-btn:hover { background: rgba(91,155,255,0.12); }
+  .cert-btn:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 2px; }
+  .cert-dlg { border: 0.5px solid var(--line-strong); border-radius: 16px; background: #0d1426; color: var(--text-primary, #e9edf7); padding: 1rem; max-width: min(960px, 94vw); max-height: 92vh; }
+  .cert-dlg::backdrop { background: rgba(3, 6, 12, 0.78); }
+  .cert-dlg-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.8rem; }
+  .cert-dlg-bar p { margin: 0; font-size: 0.95rem; }
+  .cert-dlg img { display: block; max-width: 100%; max-height: 76vh; margin: 0 auto; border-radius: 8px; background: #fff; }
   @media (max-width: 760px) {
+    .cert-act-h { display: none; }
     .cert-head { display: none; }
     .cert-row { grid-template-columns: 1fr; gap: 0.25rem; }
   }
