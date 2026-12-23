@@ -52,7 +52,7 @@ export const L = {
     photos: 'foto',
     planH: 'La piantina',
     planIntro:
-      "Tre camere ben separate: sala con cucinino, camera matrimoniale e camera doppia, con due balconi e sgabuzzino. Clicca sull'immagine per ingrandirla.",
+      "Tre camere ben separate: sala con cucinino, camera matrimoniale e camera doppia, con due balconi e sgabuzzino.",
     planAlt: "Piantina dell'appartamento: ingresso, sala, cucinino, camera matrimoniale, camera doppia, bagno, sgabuzzino e due balconi",
     planSee: 'vedi le foto',
     planSeeAria: 'vedi le foto',
@@ -250,7 +250,7 @@ export const L = {
     photos: 'photos',
     planH: 'Floor plan',
     planIntro:
-      'Three well-separated rooms: a living room with kitchenette, a double bedroom and a twin bedroom, plus two balconies and a storage closet. Click the image to enlarge it.',
+      'Three well-separated rooms: a living room with kitchenette, a double bedroom and a twin bedroom, plus two balconies and a storage closet.',
     planAlt: 'Floor plan of the apartment: entrance, living room, kitchenette, double bedroom, twin bedroom, bathroom, storage closet and two balconies',
     planSee: 'see photos',
     planSeeAria: 'see photos',
