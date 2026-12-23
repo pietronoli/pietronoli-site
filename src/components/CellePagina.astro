@@ -316,6 +316,7 @@ if (veraRec.length) {
     h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); margin-bottom: 1.2rem; }
     .intro.addr { color: var(--ink); margin-bottom: 0.6rem; }
     .intro { max-width: 62ch; font-size: 1.08rem; color: var(--muted); }
+    .intro.intro-wide { max-width: none; }
 
     /* Tour */
     .tour-preview { position: relative; display: block; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 3; box-shadow: 0 14px 34px rgba(0,0,0,0.35); border: 3px solid rgba(255,255,255,0.85); background: #0b4f66; }
@@ -616,7 +617,7 @@ if (veraRec.length) {
     <section id="piantina">
       <div class="wrap">
         <h2>{t.planH}</h2>
-        <p class="intro">{t.planIntro}</p>
+        <p class="intro intro-wide">{t.planIntro}</p>
         <div class="plan">
           <div class="plan-box">
             <img src="/img/piantina-celle.png" alt={t.planAlt} loading="lazy" />
