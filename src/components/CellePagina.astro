@@ -346,7 +346,7 @@ if (veraRec.length) {
     .gal figure { margin: 0; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid #efe6d3; }
     .gal figure a { display: block; overflow: hidden; }
     .gal figcaption { padding: 0.6rem 0.8rem 0.7rem; font-size: 0.9rem; color: var(--muted); }
-    .plan { display: block; margin-top: 1rem; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 0.8rem; }
+    .plan { overflow-x: clip; display: block; margin-top: 1rem; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 0.8rem; }
     .plan img { width: 100%; height: auto; display: block; }
     .plan-box { position: relative; }
     .hot { position: absolute; border: 2px solid transparent; border-radius: 10px; background: transparent; cursor: pointer; padding: 0; transition: background 0.15s, border-color 0.15s; }
@@ -440,8 +440,8 @@ if (veraRec.length) {
     .pdf-link a span { text-decoration: underline; text-underline-offset: 3px; }
     .pdf-ico { flex: none; }
     .contact > p.pdf-link { margin: 2.4rem auto 0; }
-    .cinfo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.2rem; text-align: left; }
-    @media (max-width: 920px) { .cinfo { grid-template-columns: 1fr; } }
+    .cinfo { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 2.2rem; text-align: left; }
+    @media (max-width: 760px) { .cinfo { grid-template-columns: 1fr; } }
     .cbox { background: #fff; border: 1px solid #d3e6ee; border-radius: 16px; padding: 1.3rem 1.4rem; }
     .cbox h3 { font-size: 1.12rem; margin: 0 0 0.9rem; color: var(--sea-deep); }
     .cbox ol { list-style: none; counter-reset: st; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
@@ -455,11 +455,6 @@ if (veraRec.length) {
     .who-p { margin: 0; font-size: 0.95rem; color: var(--ink); }
     .clist { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.95rem; }
     .clist a { color: var(--sea-deep); font-weight: 600; }
-    .sumlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; font-size: 0.95rem; }
-    .sumlist li { padding-left: 1.7rem; position: relative; }
-    .sumlist li::before { content: ''; position: absolute; left: 0.1rem; top: 0.3rem; width: 0.9rem; height: 0.5rem; border-left: 3px solid #1f8a4c; border-bottom: 3px solid #1f8a4c; transform: rotate(-45deg); }
-    .sum-faq { margin: 1rem 0 0; font-size: 0.95rem; }
-    .sum-faq a { color: var(--sea-deep); font-weight: 600; }
     .clinks { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
     .clinks a { display: inline-flex; align-items: center; padding: 0.6rem 1.1rem; border-radius: 999px; background: #fff; border: 1px solid #c4dce6; color: var(--sea-deep); font-weight: 600; text-decoration: none; }
     .clinks a:hover { background: var(--sea-deep); color: #fff; }
@@ -830,25 +825,18 @@ if (veraRec.length) {
                 <img src="/img/celle/pietro.jpg" alt={t.whoAlt} width="84" height="84" loading="lazy" decoding="async" />
                 <div><div class="who-name">{t.whoName}</div><div class="who-role">{t.whoRole}</div></div>
               </div>
-              <p class="who-p">{t.whoP}{t.answerTime && <> {t.answerTime}</>}</p>
+              <p class="who-p">{t.whoP}{t.answerTime ? ` ${t.answerTime}` : ''}</p>
               <ul class="clist">
                 <li>{t.lkPhone}: <a href="tel:+393355659346">+39 335 56 59 346</a></li>
                 <li>{t.lkWa}: <a href={`https://wa.me/393355659346?text=${encodeURIComponent(t.waText)}`} target="_blank" rel="noopener">+39 335 56 59 346</a></li>
                 <li>{t.lkMail}: <a href="mailto:pietro@pietronoli.it">pietro@pietronoli.it</a></li>
               </ul>
             </div>
-            <div class="cbox">
-              <h3>{t.sumH}</h3>
-              <ul class="sumlist">
-                {t.sum.map((x: string) => <li>{x}</li>)}
-              </ul>
-              {faq.length > 0 && <p class="sum-faq"><a href="#faq">{t.sumFaq} →</a></p>}
-            </div>
           </div>
           <ul class="clinks">
             <li><a href={t.pdfHref} target="_blank" rel="noopener">{t.lkPdf}</a></li>
-            <li><a href={t.langSwitchHref} hreflang={alt.htmlLang} lang={alt.htmlLang}>{t.lkLang}</a></li>
             <li><a href={tourUrl} target="_blank" rel="noopener">{t.lkTour}</a></li>
+            <li><a href={t.langSwitchHref} hreflang={alt.htmlLang} lang={alt.htmlLang}>{t.lkLang}</a></li>
             <li><a href="#inizio">{t.lkTop} ↑</a></li>
           </ul>
         </div>

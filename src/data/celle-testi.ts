@@ -137,7 +137,7 @@ export const L = {
     stepsH: 'Come funziona la prenotazione',
     steps: [
       ['Scrivimi o chiamami', 'Ti dico quali mesi sono liberi e ti confermo il prezzo.'],
-      ['Blocchi il periodo', 'Basta un bonifico pari a un terzo della tariffa.'],
+      ['Blocchi il periodo', 'Basta un bonifico pari a un terzo della somma di tariffa e deposito cauzionale.'],
       ['Saldo e cauzione', "Il saldo si paga 15 giorni prima dell'arrivo. La cauzione di € 250 viene restituita con bonifico dopo il controllo dell'appartamento."],
       ['Consegna delle chiavi', 'Una persona sul posto ti consegna le chiavi, su appuntamento.']
     ],
@@ -147,16 +147,7 @@ export const L = {
     whoP: 'Rispondo personalmente a ogni richiesta, in italiano e in inglese.',
     // Facoltativo: scrivi qui un tempo di risposta che ti senti di promettere, per esempio 'Rispondo di solito entro un giorno.'
     // Se lasci vuoto, la riga non compare.
-    answerTime: '',
-    sumH: 'In sintesi',
-    sum: [
-      'Affitto solo a mesi interi',
-      'Cauzione di € 250, restituita a fine soggiorno',
-      'Animali di piccola taglia ammessi',
-      "Lenzuola e asciugamani portati dall'ospite",
-      'Niente wifi né aria condizionata, riscaldamento autonomo'
-    ],
-    sumFaq: 'Tutte le risposte nelle domande frequenti',
+    answerTime: 'Rispondo di solito entro 48 ore.',
     lkPdf: 'Scheda in PDF',
     lkLang: 'English version',
     lkTour: 'Virtual tour 360°',
@@ -335,7 +326,7 @@ export const L = {
     stepsH: 'How booking works',
     steps: [
       ['Write or call me', 'I tell you which months are free and confirm the price.'],
-      ['Secure the period', 'A bank transfer of one third of the rate is enough.'],
+      ['Secure the period', 'A bank transfer of one third of the sum of the rate and the security deposit is enough.'],
       ['Balance and deposit', 'The balance is due 15 days before arrival. The € 250 security deposit is returned by bank transfer after the apartment has been checked.'],
       ['Key handover', 'A person on site hands over the keys, by appointment.']
     ],
@@ -343,16 +334,7 @@ export const L = {
     whoName: 'Eng. Pietro Noli',
     whoRole: 'Owner of the apartment',
     whoP: 'I answer every request personally, in Italian and in English.',
-    answerTime: '',
-    sumH: 'At a glance',
-    sum: [
-      'Rented by full months only',
-      '€ 250 security deposit, returned at the end of the stay',
-      'Small pets welcome',
-      'Guests bring their own sheets and towels',
-      'No wifi and no air conditioning, independent heating'
-    ],
-    sumFaq: 'All the answers in the frequently asked questions',
+    answerTime: 'I usually reply within 48 hours.',
     lkPdf: 'Information sheet (PDF)',
     lkLang: 'Versione italiana',
     lkTour: '360° virtual tour',
