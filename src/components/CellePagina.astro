@@ -440,6 +440,29 @@ if (veraRec.length) {
     .pdf-link a span { text-decoration: underline; text-underline-offset: 3px; }
     .pdf-ico { flex: none; }
     .contact > p.pdf-link { margin: 2.4rem auto 0; }
+    .cinfo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.2rem; text-align: left; }
+    @media (max-width: 920px) { .cinfo { grid-template-columns: 1fr; } }
+    .cbox { background: #fff; border: 1px solid #d3e6ee; border-radius: 16px; padding: 1.3rem 1.4rem; }
+    .cbox h3 { font-size: 1.12rem; margin: 0 0 0.9rem; color: var(--sea-deep); }
+    .cbox ol { list-style: none; counter-reset: st; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+    .cbox ol li { counter-increment: st; display: grid; grid-template-columns: 2rem 1fr; gap: 0.75rem; align-items: start; font-size: 0.95rem; line-height: 1.45; }
+    .cbox ol li::before { content: counter(st); width: 2rem; height: 2rem; border-radius: 50%; background: var(--sea-deep); color: #fff; font-weight: 700; display: grid; place-items: center; }
+    .cbox ol b { display: block; color: var(--ink); }
+    .who-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.8rem; }
+    .who-head img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid var(--sea-light); }
+    .who-name { font-weight: 700; font-size: 1.12rem; color: var(--ink); }
+    .who-role { color: var(--muted); font-size: 0.93rem; }
+    .who-p { margin: 0; font-size: 0.95rem; color: var(--ink); }
+    .clist { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.95rem; }
+    .clist a { color: var(--sea-deep); font-weight: 600; }
+    .sumlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; font-size: 0.95rem; }
+    .sumlist li { padding-left: 1.7rem; position: relative; }
+    .sumlist li::before { content: ''; position: absolute; left: 0.1rem; top: 0.3rem; width: 0.9rem; height: 0.5rem; border-left: 3px solid #1f8a4c; border-bottom: 3px solid #1f8a4c; transform: rotate(-45deg); }
+    .sum-faq { margin: 1rem 0 0; font-size: 0.95rem; }
+    .sum-faq a { color: var(--sea-deep); font-weight: 600; }
+    .clinks { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+    .clinks a { display: inline-flex; align-items: center; padding: 0.6rem 1.1rem; border-radius: 999px; background: #fff; border: 1px solid #c4dce6; color: var(--sea-deep); font-weight: 600; text-decoration: none; }
+    .clinks a:hover { background: var(--sea-deep); color: #fff; }
     .contact .cta-row { justify-content: center; margin-top: 0; }
     footer { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 2.4rem 1.4rem 5rem; }
 
@@ -794,7 +817,40 @@ if (veraRec.length) {
             </form>
           )}
 
-          <p style="margin-top:1.4rem; font-size:0.95rem;">{t.signed}</p>
+          <div class="cinfo">
+            <div class="cbox">
+              <h3>{t.stepsH}</h3>
+              <ol>
+                {t.steps.map((st: string[]) => <li><span><b>{st[0]}</b>{st[1]}</span></li>)}
+              </ol>
+            </div>
+            <div class="cbox">
+              <h3>{t.whoH}</h3>
+              <div class="who-head">
+                <img src="/img/celle/pietro.jpg" alt={t.whoAlt} width="84" height="84" loading="lazy" decoding="async" />
+                <div><div class="who-name">{t.whoName}</div><div class="who-role">{t.whoRole}</div></div>
+              </div>
+              <p class="who-p">{t.whoP}{t.answerTime && <> {t.answerTime}</>}</p>
+              <ul class="clist">
+                <li>{t.lkPhone}: <a href="tel:+393355659346">+39 335 56 59 346</a></li>
+                <li>{t.lkWa}: <a href={`https://wa.me/393355659346?text=${encodeURIComponent(t.waText)}`} target="_blank" rel="noopener">+39 335 56 59 346</a></li>
+                <li>{t.lkMail}: <a href="mailto:pietro@pietronoli.it">pietro@pietronoli.it</a></li>
+              </ul>
+            </div>
+            <div class="cbox">
+              <h3>{t.sumH}</h3>
+              <ul class="sumlist">
+                {t.sum.map((x: string) => <li>{x}</li>)}
+              </ul>
+              {faq.length > 0 && <p class="sum-faq"><a href="#faq">{t.sumFaq} →</a></p>}
+            </div>
+          </div>
+          <ul class="clinks">
+            <li><a href={t.pdfHref} target="_blank" rel="noopener">{t.lkPdf}</a></li>
+            <li><a href={t.langSwitchHref} hreflang={alt.htmlLang} lang={alt.htmlLang}>{t.lkLang}</a></li>
+            <li><a href={tourUrl} target="_blank" rel="noopener">{t.lkTour}</a></li>
+            <li><a href="#inizio">{t.lkTop} ↑</a></li>
+          </ul>
         </div>
       </div>
     </section>
