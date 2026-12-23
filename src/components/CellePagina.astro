@@ -44,6 +44,7 @@ const lite = (file?: string) => {
   const w = file.replace(/\.(jpe?g|png)$/i, '.webp');
   return esiste(w) ? w : file;
 };
+const haVideo = fs.existsSync(path.join(process.cwd(), 'public', 'celle', 'video-celle-ligure.mp4'));
 const tourImg = fs.existsSync(path.join(process.cwd(), 'public', 'img', 'tour-anteprima.webp')) ? '/img/tour-anteprima.webp' : '/img/tour-anteprima.jpg';
 // La didascalia nasce dal nome del file: "03-la-sala-con-divano-letto.jpg" -> "La sala con divano letto"
 const caption = (f: string) => {
@@ -360,6 +361,12 @@ if (veraRec.length) {
     .consent input { width: 1.1rem; height: 1.1rem; margin-top: 0.15rem; flex: none; accent-color: var(--sea); }
     .around { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
     .around .card h3 { margin-bottom: 0.2rem; }
+    .around .card.has-img { padding: 0; overflow: hidden; }
+    .around .din-body { padding: 1.2rem 1.4rem 1.4rem; }
+    .around .card:not(.has-img) .din-body { padding: 0; }
+    .din-fig { position: relative; margin: 0; }
+    .din-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+    .din-fig figcaption { position: absolute; right: 0.6rem; bottom: 0.6rem; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.72rem; padding: 0.15rem 0.55rem; border-radius: 999px; }
     .around .dist { color: var(--sea); font-weight: 600; font-size: 0.9rem; margin: 0 0 0.5rem; }
     .faq { margin-top: 1.2rem; display: grid; gap: 0.6rem; }
     .faq details { background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 0 1.2rem; }
@@ -374,6 +381,7 @@ if (veraRec.length) {
     .review blockquote { margin: 0.5rem 0 0.9rem; font-size: 1rem; color: var(--ink); }
     .review figcaption { font-size: 0.9rem; color: var(--muted); }
     .review .when { color: var(--muted); }
+    .vid { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); margin-top: 1rem; }
     .plan-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.9rem; }
     .hot.poly { border-radius: 0; border-color: transparent !important; }
     .chip { border: 1px solid #b9d3dc; background: var(--sea-light); color: var(--sea-deep); font: inherit; font-size: 0.92rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer; }
@@ -550,6 +558,18 @@ if (veraRec.length) {
         </div>
       </div>
     </section>
+
+    {haVideo && (
+      <section id="video">
+        <div class="wrap">
+          <h2>{t.videoH}</h2>
+          <p class="intro">{t.videoP}</p>
+          <video class="vid" controls preload="none" playsinline poster="/img/celle/video-poster.jpg" width="1280" height="720" aria-label={t.videoAria}>
+            <source src="/celle/video-celle-ligure.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </section>
+    )}
 
     {panoFile && (
       <section>
@@ -729,10 +749,18 @@ if (veraRec.length) {
           <p class="intro">{t.dinIntro}</p>
           <div class="around">
             {dintorni.map((d) => (
-              <article class="card">
-                <h3>{d.titolo[lang]}</h3>
-                {d.distanza && <p class="dist">{d.distanza[lang]}</p>}
-                <p>{d.testo[lang]}</p>
+              <article class={d.foto ? 'card has-img' : 'card'}>
+                {d.foto && (
+                  <figure class="din-fig">
+                    <img class="din-img" src={`/img/celle/dintorni/${d.foto}`} alt={d.fotoAlt ? d.fotoAlt[lang] : ''} width="800" height="500" loading="lazy" decoding="async" />
+                    {d.fotoNota && <figcaption>{d.fotoNota[lang]}</figcaption>}
+                  </figure>
+                )}
+                <div class="din-body">
+                  <h3>{d.titolo[lang]}</h3>
+                  {d.distanza && <p class="dist">{d.distanza[lang]}</p>}
+                  <p>{d.testo[lang]}</p>
+                </div>
               </article>
             ))}
           </div>

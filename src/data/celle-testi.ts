@@ -71,7 +71,7 @@ export const L = {
     cond: [
       'Affitto per uso vacanza, a singoli mesi (massimo 3-4 mesi).',
       'I prezzi indicati sono comprensivi di tutte le utenze e delle spese condominiali.',
-      "Per prenotare è sufficiente il versamento di un terzo della tariffa; il saldo entro 15 giorni prima dell'inizio del soggiorno.",
+      "Per prenotare è sufficiente il versamento di un terzo della somma di tariffa e deposito cauzionale; il saldo entro 15 giorni prima dell'inizio del soggiorno.",
       'È richiesto un deposito cauzionale infruttifero di € 250, a copertura di eventuali danni: viene restituito dopo il controllo dell\'appartamento.',
       'Per affitti superiori a 30 giorni è previsto uno sconto di € 50 per ogni mese successivo al primo, e l\'affittuario paga metà dell\'imposta di registro.',
       'Puoi visitare l\'appartamento prima di decidere: basta avvisare qualche giorno prima.'
@@ -87,6 +87,9 @@ export const L = {
     dotNote: 'Ogni affittuario è chiamato a dotarsi di lenzuola, federe e asciugamani.',
     ratesH: 'Tariffe e disponibilità',
     calAria: 'Calendario dei mesi liberi e occupati',
+    videoH: "Il video dell'appartamento",
+    videoP: 'Un breve giro tra gli ambienti, dal condominio al balcone con la vista sul mare. Il video non ha audio.',
+    videoAria: "Video senza audio di circa 35 secondi: il condominio, l'ingresso, la sala, il cucinino, le camere, il bagno, i balconi con la vista sul mare e i posti auto",
     pdfBtn: 'Scarica la scheda dell\'appartamento (PDF, 2 pagine)',
     pdfHref: '/celle/scheda-appartamento-celle-ligure.pdf',
     waText: 'Buongiorno, ho visto la pagina dell\'appartamento di Celle Ligure e vorrei avere qualche informazione.',
@@ -260,7 +263,7 @@ export const L = {
     cond: [
       'Holiday rental, by the month (maximum 3-4 months).',
       'The prices shown include all utilities and condominium fees.',
-      'To book, a deposit of one third of the rate is enough; the balance is due 15 days before the start of the stay.',
+      'To book, a deposit of one third of the sum of the rate and the security deposit is enough; the balance is due 15 days before the start of the stay.',
       'A non-interest-bearing security deposit of € 250 is required. It covers possible damage and is returned after the apartment has been inspected.',
       'For rentals longer than 30 days there is a discount of € 50 for each month after the first, and the tenant pays half of the registration tax (the tax that applies to rental contracts in Italy).',
       'You are welcome to visit the apartment before deciding: just give a few days\' notice.'
@@ -276,6 +279,9 @@ export const L = {
     dotNote: 'Guests are asked to bring their own sheets, pillowcases and towels.',
     ratesH: 'Rates and availability',
     calAria: 'Calendar of free and occupied months',
+    videoH: 'The apartment video',
+    videoP: 'A short tour of the rooms, from the building to the balcony with the sea view. The video has no sound.',
+    videoAria: 'Silent video of about 35 seconds: the building, the entrance hall, the living room, the kitchenette, the bedrooms, the bathroom, the balconies with the sea view and the parking spaces',
     pdfBtn: 'Download the apartment information sheet (PDF, 2 pages)',
     pdfHref: '/celle/apartment-information-sheet-celle-ligure.pdf',
     waText: 'Hello, I saw the page of the apartment in Celle Ligure and I would like some information.',

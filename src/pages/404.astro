@@ -1,0 +1,20 @@
+---
+// Pagina mostrata quando qualcuno apre un indirizzo che non esiste.
+// È bilingue perché non si può sapere in che lingua stava navigando il visitatore.
+// Non contiene link a pagine nascoste.
+import Base from '../layouts/Base.astro';
+---
+<Base title="Pagina non trovata — Page not found" description="La pagina che cerchi non esiste. / The page you are looking for does not exist.">
+  <section class="section">
+    <div class="wrap" style="max-width:720px; text-align:center; padding-block: clamp(3rem, 10vw, 7rem);">
+      <p style="font-size:clamp(4rem,14vw,8rem); font-weight:800; line-height:1; margin:0; opacity:0.9;">404</p>
+      <h1 style="margin:0.6rem 0 1rem;">Questa pagina non esiste</h1>
+      <p style="margin:0 0 1.6rem;">L’indirizzo che hai aperto potrebbe essere sbagliato, oppure la pagina è stata spostata. Puoi tornare alla pagina iniziale o scrivermi.</p>
+      <p style="margin:1.4rem 0 0.4rem; opacity:0.85;" lang="en"><strong>Page not found.</strong> The address may be wrong, or the page may have moved. You can go back to the home page or write to me.</p>
+      <p style="display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap; margin-top:2rem;">
+        <a class="btn btn--solid" href="/">Torna alla home · Home page</a>
+        <a class="btn" href="/contatti">Contatti · Contact</a>
+      </p>
+    </div>
+  </section>
+</Base>

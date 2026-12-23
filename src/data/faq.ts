@@ -18,12 +18,12 @@ export const faq: Faq[] = [
   },
   {
     it: {
-      d: "C'è il wifi? C'è l'aria condizionata? Come si riscalda l'appartamento?",
-      r: "Nell'appartamento non ci sono né il wifi né l'aria condizionata. Il riscaldamento è autonomo. Essendo all'ultimo piano, l'appartamento è molto ventilato."
+      d: "Ci sono il wifi, il telefono fisso o l'aria condizionata? Come si riscalda l'appartamento?",
+      r: "Nell'appartamento non ci sono né il wifi, né il telefono fisso, né l'aria condizionata. Il riscaldamento è autonomo. Essendo all'ultimo piano, l'appartamento è molto ventilato."
     },
     en: {
-      d: 'Is there wifi or air conditioning? How is the apartment heated?',
-      r: 'The apartment has neither wifi nor air conditioning. The heating is independent. Because it is on the top floor, the apartment is very well ventilated.'
+      d: 'Is there wifi, a landline or air conditioning? How is the apartment heated?',
+      r: 'The apartment has no wifi, no landline and no air conditioning. The heating is independent. Because it is on the top floor, the apartment is very well ventilated.'
     }
   },
   {
@@ -59,11 +59,11 @@ export const faq: Faq[] = [
   {
     it: {
       d: 'Come si paga? Come funziona la prenotazione?',
-      r: "Il pagamento avviene con bonifico. Per prenotare basta versare un terzo della tariffa, e il saldo va pagato entro 15 giorni prima dell'inizio del soggiorno. Anche il deposito cauzionale di € 250 viene restituito con bonifico, alla fine del soggiorno."
+      r: "Il pagamento avviene con bonifico. Per prenotare basta versare un terzo della somma di tariffa e deposito cauzionale, e il saldo va pagato entro 15 giorni prima dell'inizio del soggiorno. Anche il deposito cauzionale di € 250 viene restituito con bonifico, alla fine del soggiorno."
     },
     en: {
       d: 'How do I pay? How does booking work?',
-      r: 'Payment is made by bank transfer. To book, one third of the rate is enough, and the balance is due 15 days before the start of the stay. The € 250 security deposit is also returned by bank transfer at the end of the stay.'
+      r: 'Payment is made by bank transfer. To book, one third of the sum of the rate and the security deposit is enough, and the balance is due 15 days before the start of the stay. The € 250 security deposit is also returned by bank transfer at the end of the stay.'
     }
   },
   {
