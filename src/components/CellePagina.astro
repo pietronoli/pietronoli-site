@@ -66,17 +66,22 @@ const pz = (x1: number, y1: number, x2: number, y2: number) => ({
   x: +((x1 / 1255) * 100).toFixed(2), y: +((y1 / 805) * 100).toFixed(2),
   w: +(((x2 - x1) / 1255) * 100).toFixed(2), h: +(((y2 - y1) / 805) * 100).toFixed(2)
 });
-const polyCss = (poly: number[][], x1: number, y1: number, x2: number, y2: number) =>
-  `clip-path:polygon(${poly.map(([px, py]) => `${(((px - x1) / (x2 - x1)) * 100).toFixed(1)}% ${(((py - y1) / (y2 - y1)) * 100).toFixed(1)}%`).join(',')})`;
+// Zona a forma libera (poligono): i punti sono in pixel sulla piantina 1255x805. Il riquadro si ricava dai punti.
+const pp = (poly: number[][]) => {
+  const xs = poly.map((q) => q[0]), ys = poly.map((q) => q[1]);
+  const x1 = Math.min(...xs), x2 = Math.max(...xs), y1 = Math.min(...ys), y2 = Math.max(...ys);
+  const clip = poly.map(([px, py]) => `${(((px - x1) / (x2 - x1)) * 100).toFixed(1)}% ${(((py - y1) / (y2 - y1)) * 100).toFixed(1)}%`).join(',');
+  return { ...pz(x1, y1, x2, y2), clip: `clip-path:polygon(${clip})` };
+};
 const zone = [
   { n: t.zone['camera-matrimoniale'], slug: 'camera-matrimoniale', chip: true, ...pz(160, 105, 500, 478) },
   { n: t.zone['sala'], slug: 'sala', chip: true, ...pz(648, 45, 1085, 425) },
   { n: t.zone['cucinino'], slug: 'cucinino', chip: true, ...pz(508, 40, 645, 312) },
   { n: t.zone['camera-doppia'], slug: 'camera-doppia', chip: true, ...pz(648, 442, 1075, 772) },
   { n: t.zone['ingresso'], slug: 'ingresso', chip: true, ...pz(502, 318, 645, 715) },
-  { n: t.zone['bagno'], slug: 'bagno', chip: true, ...pz(92, 487, 492, 672), poly: [[115, 487], [492, 487], [492, 580], [410, 582], [395, 671], [96, 592]] as number[][] },
+  { n: t.zone['bagno'], slug: 'bagno', chip: true, ...pp([[115, 487], [492, 487], [492, 580], [410, 582], [395, 671], [96, 592]]) },
   { n: t.zone['sgabuzzino'], slug: 'ingresso', file: 'sgabuzzino', chip: true, ...pz(405, 592, 500, 702) },
-  { n: t.zone['balconi'], slug: 'balconi', chip: true, ...pz(10, 90, 140, 432) },
+  { n: t.zone['balconi'], slug: 'balconi', chip: true, ...pp([[11, 92], [138, 92], [137, 433], [9, 398]]) },
   { n: t.zone['balcone-lungo'], slug: 'balconi', chip: false, ...pz(1100, 30, 1255, 780) }
 ];
 const ambDir = path.join(dir, 'ambienti');
@@ -373,7 +378,7 @@ if (veraRec.length) {
     .hot.poly { border-radius: 0; border-color: transparent !important; }
     .chip { border: 1px solid #b9d3dc; background: var(--sea-light); color: var(--sea-deep); font: inherit; font-size: 0.92rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer; }
     .chip:hover { background: var(--sea); color: #fff; border-color: var(--sea); }
-    .plan-note { margin: 0.8rem 0 0; font-size: 0.9rem; color: var(--ink-soft, #5a6b73); }
+    .plan-note { text-align: center; margin: 0.8rem 0 0; font-size: 0.9rem; color: var(--ink-soft, #5a6b73); }
     .car { position: relative; }
     .car-track { display: flex; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; padding-bottom: 0.6rem; outline-offset: 4px; }
     .car-item { flex: 0 0 min(82%, 560px); margin: 0; scroll-snap-align: center; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); overflow: hidden; }
@@ -572,7 +577,7 @@ if (veraRec.length) {
           <div class="plan-box">
             <img src="/img/piantina-celle.png" alt={t.planAlt} loading="lazy" />
             {zone.map((z) => (
-              <button type="button" data-open={z.slug} data-file={z.file ?? ''} class={z.poly ? 'hot poly' : 'hot'} style={`left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%${z.poly ? ';' + polyCss(z.poly, 92, 487, 492, 672) : ''}`} aria-label={`${z.n}: ${t.planSeeAria}`}>
+              <button type="button" data-open={z.slug} data-file={z.file ?? ''} class={z.clip ? 'hot poly' : 'hot'} style={`left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%${z.clip ? ';' + z.clip : ''}`} aria-label={`${z.n}: ${t.planSeeAria}`}>
                 <span class="hot-tip">{z.n}<small>{t.planSee}</small></span>
               </button>
             ))}
