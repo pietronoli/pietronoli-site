@@ -23,21 +23,21 @@ export const dintorni: Dintorno[] = [
     }
   },
   {
-    titolo: { it: 'La passeggiata romana in via Crocetta', en: 'The Roman walk on Via Crocetta' },
-    foto: 'passeggiata-romana.jpg',
-    fotoAlt: { it: "Passeggiata acciottolata sopra il mare, con vista sulla spiaggia", en: "A cobbled walk above the sea, with a view over the beach" },
-    testo: {
-      it: "Una passeggiata molto carina nella via Crocetta, sopra l'Aurelia (la strada statale che attraversa la costa).",
-      en: 'A very pleasant walk along Via Crocetta, above the Aurelia (the main road that runs along the coast).'
-    }
-  },
-  {
     titolo: { it: 'La passeggiata sul lungomare', en: 'The seafront promenade' },
     foto: 'lungomare.jpg',
     fotoAlt: { it: "Il lungomare con le palme e le case colorate", en: "The seafront with palm trees and colourful houses" },
     testo: {
       it: 'Un\'altra passeggiata molto carina, sul lungomare di Celle Ligure, lunga 1,5 km circa.',
       en: 'Another very pleasant walk, along the seafront of Celle Ligure, about 1.5 km long.'
+    }
+  },
+  {
+    titolo: { it: 'La passeggiata romana in via Crocetta', en: 'The Roman walk on Via Crocetta' },
+    foto: 'passeggiata-romana.jpg',
+    fotoAlt: { it: "Passeggiata acciottolata sopra il mare, con vista sulla spiaggia", en: "A cobbled walk above the sea, with a view over the beach" },
+    testo: {
+      it: "Una passeggiata molto carina nella via Crocetta, sopra l'Aurelia (la strada statale che attraversa la costa).",
+      en: 'A very pleasant walk along Via Crocetta, above the Aurelia (the main road that runs along the coast).'
     }
   },
   {
@@ -53,7 +53,6 @@ export const dintorni: Dintorno[] = [
     titolo: { it: 'Gita in giornata: l\'Acquario di Genova', en: 'Day trip: the Genoa Aquarium' },
     foto: 'acquario.jpg',
     fotoAlt: { it: "Il tunnel di una vasca dell'acquario con i delfini", en: "The tunnel of an aquarium tank with dolphins" },
-    fotoNota: { it: 'Illustrazione', en: 'Illustration' },
     testo: {
       it: "Una gita in giornata all'Acquario di Genova, che dista circa 40 km da Celle Ligure.",
       en: 'A day trip to the Genoa Aquarium, about 40 km from Celle Ligure.'

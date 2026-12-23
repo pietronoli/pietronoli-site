@@ -381,6 +381,8 @@ if (veraRec.length) {
     .review blockquote { margin: 0.5rem 0 0.9rem; font-size: 1rem; color: var(--ink); }
     .review figcaption { font-size: 0.9rem; color: var(--muted); }
     .review .when { color: var(--muted); }
+    .vid-box { margin-top: 2.4rem; max-width: 860px; margin-left: auto; margin-right: auto; }
+    .vid-box h3 { font-size: 1.3rem; color: var(--sea-deep); margin: 0 0 0.3rem; }
     .vid { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); margin-top: 1rem; }
     .plan-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.9rem; }
     .hot.poly { border-radius: 0; border-color: transparent !important; }
@@ -430,7 +432,12 @@ if (veraRec.length) {
 
     /* Condizioni */
     .two { display: grid; gap: 1.2rem; }
-    @media (min-width: 820px) { .two { grid-template-columns: 1fr 1fr; } }
+    .two { max-width: 860px; }
+    .card h4 { font-size: 1.02rem; margin: 1.2rem 0 0.6rem; color: var(--ink); }
+    .card ol.steps { list-style: none; counter-reset: st; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+    .card ol.steps li { counter-increment: st; display: grid; grid-template-columns: 2rem 1fr; gap: 0.75rem; align-items: start; margin: 0; line-height: 1.45; }
+    .card ol.steps li::before { content: counter(st); width: 2rem; height: 2rem; border-radius: 50%; background: var(--sea-deep); color: #fff; font-weight: 700; display: grid; place-items: center; }
+    .card ol.steps b { display: block; color: var(--ink); }
     .card { background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 1.6rem; }
     .card h3 { font-size: 1.3rem; color: var(--sea-deep); margin-bottom: 0.7rem; }
     .card ul { margin: 0; padding-left: 1.2rem; color: var(--muted); }
@@ -448,7 +455,7 @@ if (veraRec.length) {
     .pdf-link a span { text-decoration: underline; text-underline-offset: 3px; }
     .pdf-ico { flex: none; }
     .contact > p.pdf-link { margin: 2.4rem auto 0; }
-    .cinfo { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 2.2rem; text-align: left; }
+    .cinfo { display: grid; grid-template-columns: minmax(0, 560px); justify-content: center; gap: 1rem; margin-top: 2.2rem; text-align: left; }
     @media (max-width: 760px) { .cinfo { grid-template-columns: 1fr; } }
     .cbox { background: #fff; border: 1px solid #d3e6ee; border-radius: 16px; padding: 1.3rem 1.4rem; }
     .cbox h3 { font-size: 1.12rem; margin: 0 0 0.9rem; color: var(--sea-deep); }
@@ -559,18 +566,6 @@ if (veraRec.length) {
       </div>
     </section>
 
-    {haVideo && (
-      <section id="video">
-        <div class="wrap">
-          <h2>{t.videoH}</h2>
-          <p class="intro">{t.videoP}</p>
-          <video class="vid" controls preload="none" playsinline poster="/img/celle/video-poster.jpg" width="1280" height="720" aria-label={t.videoAria}>
-            <source src="/celle/video-celle-ligure.mp4" type="video/mp4" />
-          </video>
-        </div>
-      </section>
-    )}
-
     {panoFile && (
       <section>
         <div class="wrap">
@@ -654,12 +649,18 @@ if (veraRec.length) {
       </section>
     )}
 
-    <section>
+    <section id="condizioni">
       <div class="wrap two">
         <div class="card">
           <h3>{t.condH}</h3>
+          <h4>{t.stepsH}</h4>
+          <ol class="steps">
+            {t.steps.map((st: string[]) => <li><span><b>{st[0]}</b>{st[1]}</span></li>)}
+          </ol>
+          <h4>{t.condMoreH}</h4>
           <ul>
-            {t.cond.map((x) => <li>{x}</li>)}
+            {/* le voci 3 e 4 (pagamento e cauzione) sono già nei passi qui sopra; restano nei PDF */}
+            {t.cond.filter((_: string, i: number) => i !== 2 && i !== 3).map((x: string) => <li>{x}</li>)}
           </ul>
         </div>
         <div class="card">
@@ -708,6 +709,15 @@ if (veraRec.length) {
             <button class="car-btn prev" id="car-prev" type="button" aria-label={t.prevPhoto}>‹</button>
             <button class="car-btn next" id="car-next" type="button" aria-label={t.nextPhoto}>›</button>
           </div>
+          {haVideo && (
+            <div class="vid-box" id="video">
+              <h3>{t.videoH}</h3>
+              <p class="small">{t.videoP}</p>
+              <video class="vid" controls preload="none" playsinline poster="/img/celle/video-poster.jpg" width="1280" height="720" aria-label={t.videoAria}>
+                <source src="/celle/video-celle-ligure.mp4" type="video/mp4" />
+              </video>
+            </div>
+          )}
         </div>
       </section>
     )}
@@ -841,12 +851,6 @@ if (veraRec.length) {
           )}
 
           <div class="cinfo">
-            <div class="cbox">
-              <h3>{t.stepsH}</h3>
-              <ol>
-                {t.steps.map((st: string[]) => <li><span><b>{st[0]}</b>{st[1]}</span></li>)}
-              </ol>
-            </div>
             <div class="cbox">
               <h3>{t.whoH}</h3>
               <div class="who-head">
