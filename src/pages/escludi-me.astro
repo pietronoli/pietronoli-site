@@ -1,0 +1,46 @@
+---
+// Pagina NASCOSTA e senza conteggio visite. Serve solo a te: apri questo indirizzo UNA volta
+// per ogni browser (e per ogni dispositivo) e premi il pulsante: da quel momento le tue visite
+// non finiscono più nelle statistiche di Vercel. Non è nel menu, non è nel sitemap, è noindex.
+// Il segno viene salvato solo nel tuo browser (localStorage, chiave "va-disable"): non parte nessun dato.
+---
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Escludi le mie visite — Pietro Noli</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    body { font-family: -apple-system, 'Segoe UI', sans-serif; max-width: 640px; margin: 0 auto; padding: 2rem 1.5rem 4rem; line-height: 1.65; color: #222; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .stato { padding: 0.9rem 1.1rem; border-radius: 10px; background: #f1f1f1; margin: 1.2rem 0; font-weight: 600; }
+    .stato.on { background: #e3f4e6; color: #17602a; }
+    button { font: inherit; padding: 0.7rem 1.2rem; border-radius: 10px; border: 0; background: #0b5cad; color: #fff; cursor: pointer; margin-right: 0.6rem; }
+    button.sec { background: #e3e3e3; color: #222; }
+    small { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Escludi le mie visite dalle statistiche</h1>
+  <p>Questa pagina mette nel <strong>tuo browser</strong> un segno che dice al conteggio delle visite di Vercel di non contarti. Va fatto una volta per ogni browser e per ogni dispositivo (computer, telefono, tablet) che usi.</p>
+  <p class="stato" id="stato" role="status">Controllo in corso…</p>
+  <p><button id="on" type="button">Escludi questo browser</button><button id="off" type="button" class="sec">Torna a contare le mie visite</button></p>
+  <p><small>Il segno vale solo per questo indirizzo del sito: se in futuro il sito cambia indirizzo (per esempio quando passa a www.pietronoli.it), ripeti l'operazione sul nuovo indirizzo.</small></p>
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('stato');
+      function ok() { try { return !!localStorage.getItem('va-disable'); } catch (e) { return null; } }
+      function show() {
+        var v = ok();
+        if (v === null) { el.textContent = 'Questo browser non permette di salvare il segno (navigazione privata?). Riprova in una finestra normale.'; el.className = 'stato'; }
+        else if (v) { el.textContent = 'Questo browser è ESCLUSO: le tue visite non vengono contate.'; el.className = 'stato on'; }
+        else { el.textContent = 'Questo browser NON è escluso: le tue visite vengono contate.'; el.className = 'stato'; }
+      }
+      document.getElementById('on').addEventListener('click', function () { try { localStorage.setItem('va-disable', '1'); } catch (e) {} show(); });
+      document.getElementById('off').addEventListener('click', function () { try { localStorage.removeItem('va-disable'); } catch (e) {} show(); });
+      show();
+    })();
+  </script>
+</body>
+</html>
