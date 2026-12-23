@@ -41,5 +41,10 @@ export const tariffe: Tariffa[] = [
   { periodo: 'Ottobre 2027',   fine: '2027-10-31', prezzo: 850,  stato: 'libero' },
   { periodo: 'Novembre 2027',  fine: '2027-11-30', prezzo: 400,  stato: 'libero' },
   { periodo: 'Dicembre 2027',  nota: 'fino al 6 gennaio', fine: '2028-01-06', prezzo: 500, stato: 'libero' },
-  { periodo: 'Gennaio 2028',   nota: 'dal 7 gennaio',     fine: '2028-01-31', prezzo: 350, stato: 'libero' }
+  { periodo: 'Gennaio 2028',   nota: 'dal 7 gennaio',     fine: '2028-01-31', prezzo: 350, stato: 'libero' },
+  // Mesi del 2028: PREZZI COPIATI dagli stessi mesi del 2027, da confermare.
+  { periodo: 'Febbraio 2028',  fine: '2028-02-29', prezzo: 450,  stato: 'libero' },
+  { periodo: 'Marzo 2028',     fine: '2028-03-31', prezzo: 600,  stato: 'libero' },
+  { periodo: 'Aprile 2028',    fine: '2028-04-30', prezzo: 700,  stato: 'libero' },
+  { periodo: 'Maggio 2028',    fine: '2028-05-31', prezzo: 1100, stato: 'libero' }
 ];
