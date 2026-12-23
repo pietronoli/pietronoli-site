@@ -384,7 +384,6 @@ if (veraRec.length) {
     .car-btn:hover { background: #fff; }
     .map { margin-top: 1.2rem; border-radius: var(--radius); overflow: hidden; border: 1px solid #efe6d3; }
     .map iframe { width: 100%; height: 380px; border: 0; display: block; }
-    .table-wrap { overflow-x: auto; margin-top: 0.8rem; }
     .cal { list-style: none; margin: 1rem 0 1.4rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
     .cal-t { display: grid; gap: 0.1rem; align-content: start; padding: 0.7rem 0.8rem; border-radius: 12px; border: 1px solid; min-height: 5.6rem; }
     .cal-t[hidden] { display: none; }
@@ -394,14 +393,6 @@ if (veraRec.length) {
     .cal-p { font-weight: 700; font-size: 1.15rem; }
     .cal-t.libero { background: #e7f6ec; border-color: #9bd3ae; color: #124a26; }
     .cal-t.occupato { background: repeating-linear-gradient(135deg, #f4e9e7, #f4e9e7 8px, #efe0dd 8px, #efe0dd 16px); border-color: #dcc3be; color: #6d2a22; }
-    .rates { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
-    .rates { font-size: 1.15rem; }
-    .rates th, .rates td { padding: 0.5rem 1.1rem; text-align: left; border-bottom: 1px solid #efe6d3; }
-    .rates th { background: var(--sea-deep); color: #fff; font-weight: 600; font-size: 1.05rem; padding: 0.65rem 1.1rem; }
-    .rates .c { text-align: center; } .rates .r { text-align: right; white-space: nowrap; font-weight: 700; font-size: 1.2rem; }
-    .rates tbody tr:nth-child(even) { background: #eaf4fb; }
-    .rates tbody tr[hidden] { display: none; }
-    .rates .nota { color: var(--muted); font-size: 0.98rem; }
     .stato { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700; }
     .stato { background: none !important; padding: 0; white-space: nowrap; font-size: 1.2rem; font-weight: 700; }
     .stato.libero { color: #1b8a3a; }
@@ -615,24 +606,6 @@ if (veraRec.length) {
               </li>
             ))}
           </ul>
-          <div class="table-wrap" tabindex="0" role="region" aria-label={t.ratesH}>
-            <table class="rates">
-              <thead>
-                <tr><th>{t.thPeriod}</th><th class="c">{t.thAvail}</th><th class="r">{t.thRate}</th></tr>
-              </thead>
-              <tbody>
-                {righe.map((r) => (
-                  <tr data-fine={r.fine}>
-                    <td>{mese(r.periodo, lang)}{nota(r.nota, lang) && <span class="nota"> ({nota(r.nota, lang)})</span>}</td>
-                    <td class="c">
-                      <span class={`stato ${r.stato}`}>{r.stato === 'libero' ? t.free : t.busy}</span>
-                    </td>
-                    <td class="r">{euro(r.prezzo)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
           <p class="small">{t.ratesNote}</p>
         </div>
       </section>
