@@ -31,7 +31,7 @@ export const tariffe: Tariffa[] = [
   { periodo: 'Dicembre 2026',  nota: 'fino al 6 gennaio', fine: '2027-01-06', prezzo: 500, stato: 'occupato' },
   { periodo: 'Gennaio 2027',   nota: 'dal 7 gennaio',     fine: '2027-01-31', prezzo: 350, stato: 'occupato' },
   { periodo: 'Febbraio 2027',  fine: '2027-02-28', prezzo: 450,  stato: 'occupato' },
-  { periodo: 'Marzo 2027',     fine: '2027-03-31', prezzo: 600,  stato: 'occupato' },
+  { periodo: 'Marzo 2027',     fine: '2027-03-31', prezzo: 600,  stato: 'libero' },
   { periodo: 'Aprile 2027',    fine: '2027-04-30', prezzo: 700,  stato: 'libero' },
   { periodo: 'Maggio 2027',    nota: 'fino al 30 maggio', fine: '2027-05-30', prezzo: 1100, stato: 'libero' },
   { periodo: 'Giugno 2027',    nota: 'dal 2 giugno',      fine: '2027-06-30', prezzo: 1500, stato: 'occupato' },
