@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /celle
-Disallow: /materiali-corsi
-
-Sitemap: https://www.pietronoli.it/sitemap.xml
