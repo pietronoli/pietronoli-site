@@ -8,6 +8,7 @@ export interface Corso {
   descrizione: string;
   target?: string;
   esame?: string;
+  notaDocente?: string;
   argomenti: string[];
 }
 
@@ -32,13 +33,14 @@ export const aree: AreaCorsi[] = [
     intro: 'Dai concetti di base dell\'intelligenza artificiale allo sviluppo di applicazioni e agenti su Microsoft Azure.',
     corsi: [
       {
-        titolo: 'AI-900 — Fondamenti di Intelligenza Artificiale con Azure AI',
+        titolo: 'AI-901 — Fondamenti di Intelligenza Artificiale con Azure AI',
         durata: '1 giorno (7 ore)',
         descrizione:
           'Introduzione ai concetti fondamentali dell\'intelligenza artificiale e ai principali servizi di AI di Microsoft Azure. È un corso trasversale, senza programmazione: l\'obiettivo non è sviluppare modelli complessi, ma capire che cosa può fare l\'AI e come usarla tramite i servizi Microsoft.',
         target:
           'Principianti assoluti nel campo dell\'AI, figure non tecniche (business analyst, marketing, vendite, manager), studenti e professionisti che vogliono una base sull\'AI, IT generalisti che vogliono capire le capacità AI di Azure prima di approfondire corsi più tecnici.',
-        esame: 'AI-900 (Microsoft Azure AI Fundamentals)',
+        esame: 'AI-901 (Microsoft Azure AI Fundamentals)',
+        notaDocente: 'Ho superato l\'esame AI-900.',
         argomenti: [
           'Concetti fondamentali di intelligenza artificiale',
           'Machine Learning',
@@ -52,9 +54,26 @@ export const aree: AreaCorsi[] = [
         titolo: 'App e agenti AI con Microsoft Foundry',
         durata: '3 giorni',
         descrizione:
-          'Corso per progettare e sviluppare applicazioni e agenti di intelligenza artificiale con Microsoft Foundry, la piattaforma Microsoft per le applicazioni AI. Programma dettagliato su richiesta.',
+          'Corso per progettare e sviluppare applicazioni e agenti di intelligenza artificiale con Microsoft Foundry, la piattaforma Microsoft per le applicazioni AI.',
+        target:
+          'Sviluppatori e tecnici IT che vogliono creare applicazioni e agenti di intelligenza artificiale su Microsoft Azure, nonché professionisti che si preparano all\'esame di certificazione AI-103.',
         esame: 'AI-103 (Azure AI Apps and Agents Developer Associate)',
-        argomenti: [],
+        argomenti: [
+          'Concetti generali sui modelli di AI',
+          'Creazione del laboratorio AI',
+          'Uso di modelli di AI in Microsoft Foundry',
+          'Creazione di un\'app che utilizza modelli AI',
+          'Funzionalità avanzate con i modelli AI',
+          'Retrieval-Augmented Generation e Azure AI Search',
+          'Creazione e uso di agenti AI',
+          'Funzionalità avanzate con gli agenti AI',
+          'Architetture avanzate di agenti AI',
+          'Sviluppare soluzioni per l\'analisi di testi',
+          'Sviluppare soluzioni con supporto vocale',
+          'Sviluppare soluzioni con supporto per immagini e video',
+          'Sicurezza e governance delle soluzioni AI',
+          'Valutazione e monitoraggio delle soluzioni AI',
+        ],
       },
     ],
   },
