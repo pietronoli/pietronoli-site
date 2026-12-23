@@ -226,7 +226,7 @@ export const aree: AreaCorsi[] = [
         descrizione:
           'Corso per modellatori di metadati per la creazione di pacchetti di dati (package, di tipo relazionale o dimensionale) utili agli utenti finali per la creazione di report con gli strumenti IBM Cognos.',
         target:
-          'Modellatori di metadati (o amministratori di server Cognos), con avanzate competenze in informatica e buone conoscenze dei concetti base di database e data-warehousing.',
+          'Modellatori di metadati con avanzate competenze in informatica e buone conoscenze dei concetti base di database e data-warehousing.',
         argomenti: [
           'Introduzione a Framework Manager',
           'Creazione progetto e import metadati',
