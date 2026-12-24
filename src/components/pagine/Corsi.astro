@@ -9,7 +9,7 @@ const { L, u } = i18n(lang);
 const aree = lang === 'en' ? areeEn : areeIt;
 
 // Indirizzo interno di ogni scheda, ricavato dal titolo (es. "Power BI base" -> "corso-power-bi-base").
-// Serve ai link dell'indice in alto.
+// Serve ai link diretti a un corso.
 const materiale = [
   L('Slides presentate dal docente;', 'Slides presented by the trainer;'),
   L('Manuale Pdf con la raccolta delle slides, fornito agli studenti;', 'PDF manual collecting the slides, provided to students;'),
@@ -28,6 +28,41 @@ const ancora = (titolo: string) =>
 // Per i corsi IBM si aggiunge il nome del prodotto, perché "Reporting base" da solo non è chiaro.
 const richiesta = (titolo: string, areaId: string) =>
   `${u('/contatti')}?corso=${encodeURIComponent(areaId === 'ibm-cognos' ? `${titolo} (IBM Cognos Analytics)` : titolo)}#richiesta`;
+// Riquadro "Come si svolge un corso".
+const fasi = [
+  {
+    titolo: L('Prima del corso', 'Before the course'),
+    testo: L('Mi racconti le esigenze del tuo team e concordiamo contenuti, durata, lingua (italiano o inglese) e modalità: in presenza o da remoto.', "You tell me your team's needs and we agree on content, length, language (Italian or English) and format: on site or remote."),
+  },
+  {
+    titolo: L('Durante il corso', 'During the course'),
+    testo: L('La classe ha al massimo 10 partecipanti. Alterno spiegazioni con le slides e demo dal vivo. I partecipanti si mettono alla prova con esercizi in autonomia e quiz di auto-valutazione.', 'Classes have at most 10 participants. I alternate explanations with slides and live demos. Participants test themselves with independent exercises and self-assessment quizzes.'),
+  },
+  {
+    titolo: L('Alla fine', 'At the end'),
+    testo: L('Si svolge una prova pratica, i partecipanti ricevono l’attestato di completamento e valutano il corso e il trainer.', 'There is a practical test, participants receive a certificate of completion and they evaluate the course and the trainer.'),
+  },
+];
+
+// Dati strutturati (formato schema.org): descrivono i corsi ai motori di ricerca, non si vedono nella pagina.
+const pagina = new URL(u('/corsi'), Astro.site).href;
+const datiCorsi = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: aree.flatMap((area) => area.corsi.map((c) => ({ area, c }))).map(({ area, c }, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Course',
+      name: c.titolo,
+      description: c.descrizione ?? `${c.titolo} (${area.nome}). ${c.prerequisiti ?? ''}`.trim(),
+      url: `${pagina}#${ancora(c.titolo)}`,
+      inLanguage: ['it', 'en'],
+      coursePrerequisites: c.prerequisiti,
+      provider: { '@type': 'Person', name: 'Pietro Noli', url: new URL(u('/'), Astro.site).href },
+    },
+  })),
+};
 ---
 
 <Base
@@ -50,26 +85,6 @@ const richiesta = (titolo: string, areaId: string) =>
       <p style="margin-top:1.4rem;">
         <a class="btn btn--solid" href={u('/contatti')}>{L("Richiedi un preventivo", "Request a quote")}</a>
       </p>
-    </div>
-  </section>
-
-  <hr class="hairline" />
-
-  <section class="section" aria-labelledby="indice-titolo">
-    <div class="wrap" style="max-width:900px;">
-      <h2 id="indice-titolo">{L("Indice dei corsi erogabili", "Index of available courses")}</h2>
-      <div class="indice">
-        {aree.map((area) => (
-          <div>
-            <p class="eyebrow">{area.nome}</p>
-            <ul>
-              {area.corsi.map((c) => (
-                <li><a href={`#${ancora(c.titolo)}`}>{c.titolo}</a></li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
     </div>
   </section>
 
@@ -117,6 +132,22 @@ const richiesta = (titolo: string, areaId: string) =>
 
   <hr class="hairline" />
 
+  <section id="svolgimento" class="section" aria-labelledby="svolgimento-titolo">
+    <div class="wrap" style="max-width:900px;">
+      <h2 id="svolgimento-titolo">{L("Come si svolge un corso", "How a course works")}</h2>
+      <div class="fasi">
+        {fasi.map((f) => (
+          <div class="panel">
+            <h3>{f.titolo}</h3>
+            <p>{f.testo}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
   <section id="materiale" class="section" aria-labelledby="materiale-titolo">
     <div class="wrap" style="max-width:900px;">
       <h2 id="materiale-titolo">{L("Il materiale dei corsi", "Course materials")}</h2>
@@ -139,15 +170,15 @@ const richiesta = (titolo: string, areaId: string) =>
       <a class="btn btn--solid" href={u('/contatti')}>{L("Scrivimi", "Get in touch")}</a>
     </div>
   </section>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(datiCorsi).replace(/</g, '\\u003c')} />
 </Base>
 
 <script>
-  // Le schede partono chiuse: quando si arriva a un corso dall'indice (o da un link diretto) la sua scheda si apre.
+  // Le schede partono chiuse: quando si arriva a un corso da un link diretto, la sua scheda si apre.
   const apri = (hash: string) => {
     const scheda = document.getElementById(hash.slice(1));
     if (scheda instanceof HTMLDetailsElement) scheda.open = true;
   };
-  document.querySelectorAll<HTMLAnchorElement>('.indice a').forEach((a) => a.addEventListener('click', () => apri(a.hash)));
   window.addEventListener('hashchange', () => apri(location.hash));
   apri(location.hash);
 </script>
@@ -182,9 +213,8 @@ const richiesta = (titolo: string, areaId: string) =>
   .corso-azione .btn { font-size: 0.88rem; padding: 0.55rem 1rem; }
   .corsi-salti { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.4rem; }
   section[id], details[id] { scroll-margin-top: 6rem; }
-  .indice { display: grid; gap: 1.6rem; margin-top: 1.6rem; }
-  .indice ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
-  .materiale { margin: 1rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
-  .indice a { color: var(--signal-blue); text-underline-offset: 3px; }
+  .fasi { display: grid; gap: 1.2rem; margin-top: 1.6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fasi p { color: var(--text-secondary); margin-top: 0.5rem; max-width: none; }
+  @media (max-width: 760px) { .fasi { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 700px) { .corso-prog ol { columns: 1; } }
 </style>
