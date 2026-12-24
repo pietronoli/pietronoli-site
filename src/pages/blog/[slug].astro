@@ -1,32 +1,13 @@
 ---
-import Base from '../../layouts/Base.astro';
+import Pagina from '../../components/pagine/Articolo.astro';
 import { getCollection } from 'astro:content';
+import { slugArticolo, linguaArticolo } from '../../data/blog';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post }
-  }));
+  const posts = await getCollection('blog', (p) => linguaArticolo(p) === 'it');
+  return posts.map((post) => ({ params: { slug: slugArticolo(post) }, props: { post } }));
 }
 
 const { post } = Astro.props;
-const { Content } = await post.render();
-const formatter = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
-
-<Base title={`${post.data.title} — Pietro Noli`} description={post.data.description}>
-  <section class="section">
-    <div class="wrap" style="max-width:680px;">
-      <p class="mono" style="font-size:0.8rem; color:var(--signal-blue); margin-bottom:0.6rem;">
-        {formatter.format(post.data.pubDate)}
-      </p>
-      <h1 style="margin-bottom:1.5rem;">{post.data.title}</h1>
-      <div class="prose" style="color:var(--text-secondary); font-size:1.05rem; line-height:1.75; display:grid; gap:1.1rem;">
-        <Content />
-      </div>
-      <hr class="hairline" style="margin:3rem 0;" />
-      <a class="btn" href="/blog">← Tutti gli articoli</a>
-    </div>
-  </section>
-</Base>
+<Pagina post={post} lang="it" />

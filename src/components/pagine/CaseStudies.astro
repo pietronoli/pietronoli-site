@@ -1,0 +1,366 @@
+---
+import Base from '../../layouts/Base.astro';
+import { i18n, type Lang } from '../../i18n';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L, u } = i18n(lang);
+
+const cases = [
+  {
+    client: 'Unicredit Real Estate S.c.p.A.',
+    sector: L('Immobiliare', 'Real estate'),
+    problem: L('Gestione delle informazioni sugli immobili tramite l\'applicazione IBM Maximo Asset Management, priva di una reportistica strutturata.', "Property information managed through IBM Maximo Asset Management, with no structured reporting."),
+    solution: L('Creazione e manutenzione di oltre 400 report IBM Cognos dedicati, a Milano e Roma.', "Creation and maintenance of more than 400 dedicated IBM Cognos reports, in Milan and Rome."),
+    result: L('Più di 290 giornate di lavoro, da febbraio 2014 a ottobre 2016.', "More than 290 working days, from February 2014 to October 2016.")
+  },
+  {
+    client: 'Samsung Electronics Italia S.p.A.',
+    sector: L('Elettronica di consumo ed elettrodomestici', "Consumer electronics and home appliances"),
+    problem: L('Dati aziendali di billing, budget, stock, ordini, consegne e marketing dispersi su fonti separate.', "Billing, budget, stock, order, delivery and marketing data scattered across separate sources."),
+    solution: L('Creazione di un ambiente di system integration & reporting con data warehouse e Cognos BI 8, integrato con Cognos Planning.', "Built a system integration & reporting environment with a data warehouse and Cognos BI 8, integrated with Cognos Planning."),
+    result: L('Più di 110 giornate di lavoro, da settembre 2006 a ottobre 2007.', "More than 110 working days, from September 2006 to October 2007.")
+  },
+  {
+    client: 'Mapa Spontex Italia S.p.A.',
+    sector: L('Prodotti per la pulizia della casa', "Household cleaning products"),
+    problem: L('Analisi dei dati di vendita e della contrattualistica aziendale senza un ambiente OLAP dedicato.', "Sales and contract data analysed without a dedicated OLAP environment."),
+    solution: L('Analisi e implementazione di reportistica aziendale OLAP a Pogliano Milanese.', "Analysis and implementation of OLAP business reporting in Pogliano Milanese."),
+    result: L('Più di 230 giornate di lavoro, da giugno 2008 a ottobre 2016.', "More than 230 working days, from June 2008 to October 2016.")
+  },
+  {
+    client: 'Abbott S.r.l.',
+    sector: L('Ricerca, produzione e commercializzazione di farmaci', "Pharmaceutical research, production and marketing"),
+    problem: L('Nessun ambiente di analisi delle statistiche di vendita e pianificazione prodotti per una rete di oltre 700 venditori.', "No environment to analyse sales statistics and product planning for a network of more than 700 sales representatives."),
+    solution: L('Creazione dell\'ambiente di analisi e reportistica, con attività di implementazione, delivery, supporto e training.', "Built the analysis and reporting environment, including implementation, delivery, support and training."),
+    result: L('Più di 90 giornate di lavoro, da novembre 2001 a settembre 2002.', "More than 90 working days, from November 2001 to September 2002.")
+  }
+];
+
+// Nomi ripresi dai loghi del vecchio sito. Sono nomi propri: non si traducono.
+const clienti = [
+  "Abbott",
+  "Aon",
+  "Ariston Thermo Group",
+  "Astra Zeneca",
+  "Banca Popolare di Novara",
+  "Boehringer Ingelheim",
+  "Brunello Cucinelli",
+  "BTicino",
+  "Bulgari",
+  "Daimler-Chrysler",
+  "DiTech",
+  "Enel",
+  "Ermenegildo Zegna",
+  "Generali",
+  "IBM",
+  "Loro Piana",
+  "Manfrotto",
+  "McDonald's",
+  "Miele",
+  "Mondo Convenienza",
+  "Monte dei Paschi di Siena",
+  "Novartis",
+  "Océ",
+  "Olympus",
+  "Parmalat",
+  "Pedrollo",
+  "Samsung",
+  "Sanford Brands",
+  "SEA Aeroporti di Milano",
+  "SIA",
+  "Sogei",
+  "Spontex",
+  "UniCredit Group",
+  "VF Corporation",
+  "Vitec Group",
+  "Zucchi Bassetti",
+];
+const partner = [
+  "Accenture",
+  "Aizoon",
+  "Altea",
+  "Alterbit",
+  "Altran",
+  "Avnet",
+  "Bicon",
+  "Brain Force",
+  "Cegeka",
+  "Codd&Date",
+  "Cognos",
+  "CSP",
+  "DigitMode",
+  "EduTeam",
+  "Engineering",
+  "Exprivia",
+  "Fast Lane",
+  "Gaalf",
+  "H.T. High Technology",
+  "Horsa Abic S.r.l.",
+  "IBM",
+  "LC Service",
+  "Mediamente Consulting",
+  "Miriade",
+  "Nicma Informatica Srl",
+  "Overnet Education",
+  "Prow",
+  "Quid Informatica",
+  "Reply",
+  "SB Italia",
+  "Sopra Group",
+  "TD Synnex",
+  "The Information Lab",
+];
+
+// Il logo di ogni nome sta in public/img/loghi/: il nome del file si ricava dal nome
+// (minuscole, senza accenti, spazi e simboli sostituiti da un trattino, estensione .png).
+// Loghi in formato diverso da .png, e nomi di cui non ho il logo (al suo posto compaiono le iniziali).
+const loghiSvg = ['EduTeam', 'Cegeka'];
+const senzaLogo: string[] = [];
+const logo = (nome: string) =>
+  '/img/loghi/' + nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + (loghiSvg.includes(nome) ? '.svg' : '.png');
+const iniziali = (nome: string) => nome.split(' ').slice(0, 2).map((p) => p[0]).join('');
+
+// Settore di ciascun cliente (italiano, inglese): compare in piccolo sotto il nome.
+const settori: Record<string, [string, string]> = {
+  "Abbott": ["Farmaci e dispositivi medici", "Pharmaceuticals and medical devices"],
+  "Aon": ["Brokeraggio assicurativo e consulenza sui rischi", "Insurance broking and risk consulting"],
+  "Ariston Thermo Group": ["Riscaldamento e scaldacqua", "Heating and water heaters"],
+  "Astra Zeneca": ["Industria farmaceutica", "Pharmaceuticals"],
+  "Banca Popolare di Novara": ["Banca", "Banking"],
+  "Boehringer Ingelheim": ["Industria farmaceutica", "Pharmaceuticals"],
+  "Brunello Cucinelli": ["Moda di lusso", "Luxury fashion"],
+  "BTicino": ["Materiale elettrico e domotica", "Electrical fittings and home automation"],
+  "Bulgari": ["Gioielli e beni di lusso", "Jewellery and luxury goods"],
+  "Daimler-Chrysler": ["Automobili e veicoli industriali", "Cars and commercial vehicles"],
+  "DiTech": ["Informatica per la distribuzione", "IT for the distribution sector"],
+  "Enel": ["Energia elettrica e gas", "Electricity and gas"],
+  "Ermenegildo Zegna": ["Abbigliamento maschile di lusso", "Luxury menswear"],
+  "Generali": ["Assicurazioni", "Insurance"],
+  "IBM": ["Informatica e consulenza", "Information technology and consulting"],
+  "Loro Piana": ["Tessuti e abbigliamento di lusso", "Luxury textiles and clothing"],
+  "Manfrotto": ["Accessori per foto e video", "Photo and video accessories"],
+  "McDonald's": ["Ristorazione", "Fast food restaurants"],
+  "Miele": ["Elettrodomestici", "Home appliances"],
+  "Mondo Convenienza": ["Mobili e arredamento", "Furniture retail"],
+  "Monte dei Paschi di Siena": ["Banca", "Banking"],
+  "Novartis": ["Industria farmaceutica", "Pharmaceuticals"],
+  "Océ": ["Stampanti e sistemi di stampa", "Printers and printing systems"],
+  "Olympus": ["Ottica e apparecchiature medicali", "Optics and medical equipment"],
+  "Parmalat": ["Latte e prodotti alimentari", "Dairy and food products"],
+  "Pedrollo": ["Pompe per l'acqua", "Water pumps"],
+  "Samsung": ["Elettronica di consumo", "Consumer electronics"],
+  "Sanford Brands": ["Articoli per la scrittura", "Writing instruments"],
+  "SEA Aeroporti di Milano": ["Gestione aeroportuale", "Airport management"],
+  "SIA": ["Servizi di pagamento e finanziari", "Payment and financial services"],
+  "Sogei": ["Informatica per la pubblica amministrazione", "IT for the public administration"],
+  "Spontex": ["Prodotti per la pulizia della casa", "Household cleaning products"],
+  "UniCredit Group": ["Banca", "Banking"],
+  "VF Corporation": ["Abbigliamento e calzature", "Clothing and footwear"],
+  "Vitec Group": ["Attrezzature per foto e video", "Photo and video equipment"],
+  "Zucchi Bassetti": ["Biancheria per la casa", "Home textiles"],
+};
+
+// Settore di ciascun partner.
+const settoriPartner: Record<string, [string, string]> = {
+  "Accenture": ["Consulenza e servizi informatici", "Consulting and IT services"],
+  "Aizoon": ["Consulenza tecnologica", "Technology consulting"],
+  "Altea": ["Consulenza direzionale e informatica", "Management and IT consulting"],
+  "Alterbit": ["Software per la trasformazione digitale", "Software for digital transformation"],
+  "Altran": ["Consulenza in ingegneria e innovazione", "Engineering and innovation consulting"],
+  "Avnet": ["Distribuzione di tecnologie", "Technology distribution"],
+  "Bicon": ["Consulenza di business intelligence", "Business intelligence consulting"],
+  "Brain Force": ["Soluzioni e consulenza informatica", "IT solutions and consulting"],
+  "Cegeka": ["Servizi e soluzioni informatiche", "IT services and solutions"],
+  "Codd&Date": ["Consulenza su dati e business intelligence", "Data and business intelligence consulting"],
+  "Cognos": ["Software di business intelligence", "Business intelligence software"],
+  "CSP": ["Soluzioni informatiche e sui dati", "IT and data solutions"],
+  "DigitMode": ["Consulenza informatica", "IT consulting"],
+  "EduTeam": ["Formazione informatica", "IT training"],
+  "Engineering": ["Software e servizi informatici", "Software and IT services"],
+  "Exprivia": ["Servizi e soluzioni informatiche", "IT services and solutions"],
+  "Fast Lane": ["Formazione informatica", "IT training"],
+  "Gaalf": ["Studio associato di consulenza", "Associated consulting firm"],
+  "H.T. High Technology": ["Soluzioni informatiche", "IT solutions"],
+  "Horsa Abic S.r.l.": ["Soluzioni e consulenza informatica", "IT solutions and consulting"],
+  "IBM": ["Informatica e consulenza", "Information technology and consulting"],
+  "LC Service": ["Servizi informatici", "IT services"],
+  "Mediamente Consulting": ["Consulenza su dati e analytics", "Data and analytics consulting"],
+  "Miriade": ["Consulenza su dati e soluzioni digitali", "Data and digital solutions consulting"],
+  "Nicma Informatica Srl": ["Consulenza informatica", "IT consulting"],
+  "Overnet Education": ["Formazione informatica", "IT training"],
+  "Prow": ["Consulenza informatica", "IT consulting"],
+  "Quid Informatica": ["Software per banche e finanza", "Software for banking and finance"],
+  "Reply": ["Consulenza e integrazione di sistemi", "Consulting and system integration"],
+  "SB Italia": ["Soluzioni per dati, documenti e processi", "Data, document and process solutions"],
+  "Sopra Group": ["Consulenza e servizi informatici", "Consulting and IT services"],
+  "TD Synnex": ["Distribuzione di tecnologie informatiche", "IT distribution"],
+  "The Information Lab": ["Consulenza e formazione sull'analisi dei dati", "Data analytics consulting and training"],
+};
+
+// Segnalazioni ricevute su LinkedIn. orig = lingua in cui sono state scritte: nell'altra lingua è una traduzione.
+const recensioni = [
+  { autore: "Emanuela Barrano", ruolo: "Sales ADM, commercial controlling, Newell Brands", anno: 2016, orig: "it",
+    it: ["Pietro è il consulente aziendale per l'implementazione e il rilascio di Cognos dal 2008 ad oggi.", "Abbiamo spesso lavorato insieme e si è dimostrato esperto e collaborativo, riuscendo a raggiungere obiettivi importanti per l'azienda, tramutando le infinite poste contrattuali di GDO BRAINWARE in semplici gestioni di costo controllabili e programmabili; grazie a questo ho imparato molto.", "Alcune sue aree chiave comprendono: attenzione ai dettagli, dedizione e orientamento verso gli obiettivi.", "Raccomando Pietro a chiunque pensi a COGNOS."],
+    en: ["Pietro has been the company consultant for the implementation and rollout of Cognos from 2008 to today.", "We have often worked together and he has proved to be expert and collaborative, achieving important goals for the company and turning the endless contractual items of GDO BRAINWARE into simple cost management that can be controlled and planned; thanks to this I learned a lot.", "His key strengths include attention to detail, dedication and goal orientation.", "I recommend Pietro to anyone considering COGNOS."] },
+  { autore: "Stefano Cendak", ruolo: "Senior Manager Business Intelligence, VF Corporation", anno: 2016, orig: "en",
+    it: ["Pietro ha lavorato per la nostra società per più di 2 anni come consulente IBM Cognos BI freelance.", "In questo periodo è stato incaricato di tenere diversi corsi su ciascuno strumento di IBM Cognos 10 BI.", "Ha saputo condividere con noi le sue conoscenze e risolvere in modo semplice temi molto complessi di progettazione dei report.", "È un «presentatore nato» e una persona affidabile.", "Il suo lavoro è stato fondamentale in alcuni progetti critici e ha contribuito molto a supportare la nostra comunità di utenti in Italia, Belgio, Olanda e Regno Unito.", "È una persona piacevole e sono stato davvero fortunato a lavorare con lui.", "Raccomando vivamente Pietro per qualsiasi attività su IBM Cognos BI."],
+    en: ["Pietro was employed by our Company for more than 2 years as a free-lance IBM Cognos BI consultant.", "During this time, he was encharged to delivery several trainings on each IBM Cognos 10 BI tool.", "He was able to share with us his knowledge and solve in a simple way very complex topics in report design.", "He is a \"natural presentor\" and a reliable person.", "His work was fundamental in some critical projects, and he largely contributed to support our user community in Italy, in Belgium, in Holland and UK.", "It is a nice person and I was really lucky to work with him.", "I really recommend Pietro for any IBM Cognos BI task."] },
+  { autore: "Luca Rodolfi", ruolo: "Data & AI BU Director, Havant", anno: 2012, orig: "en",
+    it: ["Pietro è senza dubbio un grande professionista: la sua conoscenza di IBM Cognos e il suo orientamento alla soddisfazione del cliente sono di altissimo livello."],
+    en: ["Pietro is without doubt a great professional, his knowledge of IBM Cognos and its orientation to customer satisfaction are top notch."] },
+  { autore: "Marco Fuganti", ruolo: "Director, Deloitte Advisory", anno: 2008, orig: "en",
+    it: ["Pietro ha erogato per la mia azienda servizi di formazione come docente sulla piattaforma Cognos BI: riesce a creare un ottimo ambiente formativo grazie sia alla sua correttezza sia alle sue competenze. La sua esperienza sul campo è stata davvero utile, soprattutto per far conoscere alle persone non solo la teoria, ma anche i problemi pratici e le migliori pratiche."],
+    en: ["Pietro provided for my company training services as a teacher on Cognos BI platform: he succeeds to create a great training environment both to his fairness and skills. His on-the-field experience was really useful, especially to get people in touch not only in mere theory, but also on practical problems and best practices."] },
+  { autore: "Filippo Fontana", ruolo: "Senior BI Consultant, Cegeka Italia", anno: 2008, orig: "en",
+    it: ["Ho conosciuto Pietro 8 anni fa e lo ricordo bene: la sua profonda conoscenza tecnica, le sue competenze IT e la sua esperienza lo hanno reso, e lo rendono ancora, un partner inestimabile nello sviluppo dei progetti, specialmente quando i tempi sono stretti."],
+    en: ["I met Pietro 8 years ago and I clearly remember him: his deep technical knowledge, his IT skills and his experience made, and still make, him an invaluable partner in project development, especially when time is tight!"] },
+];
+---
+
+<Base
+  lang={lang}
+  title="Case studies — Pietro Noli"
+  description={L("Progetti selezionati di consulenza e formazione business intelligence: problema, soluzione, risultato.", "Selected business intelligence consulting and training projects: problem, solution, result.")}
+>
+  <section class="section">
+    <div class="wrap" style="max-width:760px;">
+      <p class="eyebrow">Case studies</p>
+      <h1>{L("Risultati, non solo loghi.", "Results, not just logos.")}</h1>
+      <p style="margin-top:1rem; color:var(--text-secondary); font-size:1.1rem;">
+        {L("Una selezione di progetti, con il problema di partenza, l'intervento e il risultato misurato. I nomi dei clienti restano riservati dove richiesto dagli accordi di riservatezza.", "A selection of projects, with the starting problem, the work done and the measured result. Client names are kept confidential where required by non-disclosure agreements.")}
+      </p>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section class="section">
+    <div class="wrap" style="display:grid; gap:1.5rem;">
+      {cases.map((c) => (
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.5rem;">
+            <p style="font-weight:600; font-size:1.05rem;">{c.client}</p>
+            <p class="mono" style="font-size:0.78rem; color:var(--text-secondary);">{c.sector}</p>
+          </div>
+          <div class="grid grid--3" style="margin-top:0.75rem;">
+            <div>
+              <p class="mono" style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:0.4rem;">{L("Problema", "Problem")}</p>
+              <p style="font-size:0.95rem; color:var(--text-secondary);">{c.problem}</p>
+            </div>
+            <div>
+              <p class="mono" style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:0.4rem;">{L("Intervento", "Solution")}</p>
+              <p style="font-size:0.95rem; color:var(--text-secondary);">{c.solution}</p>
+            </div>
+            <div>
+              <p class="mono" style="font-size:0.78rem; color:var(--signal-blue); margin-bottom:0.4rem;">{L("Risultato", "Result")}</p>
+              <p style="font-size:0.95rem; font-weight:500;">{c.result}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section class="section" id="clienti">
+    <div class="wrap">
+      <p class="eyebrow">{L("Clienti", "Clients")}</p>
+      <h2 style="margin-bottom:0.8rem;">{L("Con chi ho lavorato", "Who I have worked with")}</h2>
+      <p style="color:var(--text-secondary); margin-bottom:1.8rem;">{L("Alcuni degli oltre 260 clienti che ho seguito, dal 1999 a oggi.", "Some of the more than 260 clients I have served since 1999.")}</p>
+      <ul class="nomi">
+        {clienti.map((x) => <li><span class="logo-box">{senzaLogo.includes(x) ? <b aria-hidden="true">{iniziali(x)}</b> : <img src={logo(x)} alt="" loading="lazy" decoding="async" />}</span><span class="nome-testo">{x}<small>{L(...settori[x])}</small></span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section class="section" id="partner">
+    <div class="wrap">
+      <p class="eyebrow">Partner</p>
+      <h2 style="margin-bottom:0.8rem;">{L("Le società che mi hanno scelto", "The companies that chose me")}</h2>
+      <p style="color:var(--text-secondary); margin-bottom:1.8rem;">{L("Alcune delle oltre 75 società partner per conto delle quali ho lavorato sui loro clienti.", "Some of the more than 75 partner companies on whose behalf I have worked with their clients.")}</p>
+      <ul class="nomi">
+        {partner.map((x) => <li><span class="logo-box">{senzaLogo.includes(x) ? <b aria-hidden="true">{iniziali(x)}</b> : <img src={logo(x)} alt="" loading="lazy" decoding="async" />}</span><span class="nome-testo">{x}<small>{L(...settoriPartner[x])}</small></span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section class="section" id="recensioni">
+    <div class="wrap">
+      <p class="eyebrow">{L('Recensioni', 'Testimonials')}</p>
+      <div class="rec-testa">
+        <h2>{L('Cosa dicono di me', 'What people say about me')}</h2>
+        <div class="rec-nav">
+          <button type="button" id="rec-prev" aria-label={L('Recensione precedente', 'Previous testimonial')}>←</button>
+          <button type="button" id="rec-next" aria-label={L('Recensione successiva', 'Next testimonial')}>→</button>
+        </div>
+      </div>
+      <div class="rec-pista" id="rec-pista" tabindex="0" role="region" aria-label={L('Recensioni: scorri in orizzontale', 'Testimonials: scroll horizontally')}>
+        {recensioni.map((r) => (
+          <figure class="panel rec">
+            <figcaption>
+              <img class="rec-foto" src={`/img/recensioni/${r.autore.toLowerCase().replace(/ /g, '-')}.png`} alt="" width="46" height="46" loading="lazy" decoding="async" />
+              <span class="rec-chi">
+                <strong>{r.autore}</strong>
+                <span>{r.ruolo}</span>
+                <span class="mono">LinkedIn, {r.anno}{r.orig !== lang && ' · ' + L('tradotto dall\'inglese', 'translated from Italian')}</span>
+              </span>
+            </figcaption>
+            <blockquote>
+              {r[lang].map((p) => <p>{p}</p>)}
+            </blockquote>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  (function () {
+    var t = document.getElementById('rec-pista'), p = document.getElementById('rec-prev'), n = document.getElementById('rec-next');
+    if (!t || !p || !n) return;
+    function passo() { var c = t.querySelector('.rec'); return c.offsetWidth + parseFloat(getComputedStyle(t).columnGap || 0); }
+    function stato() { p.disabled = t.scrollLeft <= 2; n.disabled = t.scrollLeft >= t.scrollWidth - t.clientWidth - 2; }
+    p.addEventListener('click', function () { t.scrollBy({ left: -passo(), behavior: 'smooth' }); });
+    n.addEventListener('click', function () { t.scrollBy({ left: passo(), behavior: 'smooth' }); });
+    t.addEventListener('scroll', stato, { passive: true });
+    window.addEventListener('resize', stato);
+    stato();
+  })();
+</script>
+
+<style>
+  .rec-testa { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.6rem; }
+  .rec-nav { display: flex; gap: 0.5rem; }
+  .rec-nav button { width: 44px; height: 44px; border-radius: 50%; border: 0.5px solid var(--line-strong); background: transparent; color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+  .rec-nav button:hover:not(:disabled) { background: rgba(91,155,255,0.12); }
+  .rec-nav button:disabled { opacity: 0.35; cursor: default; }
+  .rec-pista { display: flex; gap: 1.2rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.8rem; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .rec { flex: 0 0 calc((100% - 1.2rem) / 2); scroll-snap-align: start; margin: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 1.2rem; }
+  .rec blockquote { margin: 0; color: var(--text-secondary); font-style: italic; }
+  .rec blockquote p { margin: 0 0 0.6rem; }
+  .rec figcaption { display: flex; align-items: center; gap: 0.8rem; font-size: 0.86rem; color: var(--text-secondary); }
+  .rec-foto { flex: none; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+  .rec-chi { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+  .rec figcaption strong { color: var(--ink); font-size: 0.98rem; font-weight: 600; }
+  .rec figcaption .mono { font-size: 0.76rem; }
+  @media (max-width: 820px) { .rec { flex-basis: 88%; } }
+  /* Tre colonne, da leggere dall'alto verso il basso (ordine alfabetico). Meno colonne sugli schermi stretti. */
+  .nomi { list-style: none; margin: 0; padding: 0; columns: 3; column-gap: 0.8rem; }
+  .nomi li { break-inside: avoid; margin-bottom: 0.6rem; }
+  @media (max-width: 860px) { .nomi { columns: 2; } }
+  @media (max-width: 560px) { .nomi { columns: 1; } }
+  .nomi li { display: flex; align-items: center; gap: 0.65rem; border: 0.5px solid var(--line-strong); border-radius: 999px; padding: 0.4rem 1.3rem 0.4rem 0.45rem; font-size: 1rem; }
+  /* Riquadro bianco: molti loghi hanno scritte scure, che sul fondo scuro non si leggerebbero. */
+  .nome-testo { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  .nome-testo small { font-size: 0.76rem; color: var(--text-secondary); }
+  .logo-box { flex: none; display: flex; align-items: center; justify-content: center; width: 90px; height: 44px; padding: 4px 9px; background: #fff; border-radius: 999px; }
+  .logo-box b { color: #1d2b4a; font-size: 0.95rem; letter-spacing: 0.05em; }
+  .logo-box img { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+  .logo-box img[src$=".svg"] { width: 100%; height: 100%; object-fit: contain; }
+</style>

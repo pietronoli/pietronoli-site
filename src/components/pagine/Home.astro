@@ -1,0 +1,279 @@
+---
+import Base from '../../layouts/Base.astro';
+import Videos from '../Videos.astro';
+import fs from 'node:fs';
+import path from 'node:path';
+import { i18n, type Lang } from '../../i18n';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L, u } = i18n(lang);
+
+const pub = (f: string) => path.join(process.cwd(), 'public', f);
+const hasPortrait = fs.existsSync(pub('img/pietro.jpg'));
+const campoDir = pub('img/campo');
+const campo = fs.existsSync(campoDir)
+  ? fs.readdirSync(campoDir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort()
+  : [];
+
+const stats = [
+  { value: '27', label: L('anni di esperienza in business intelligence', "years of experience in business intelligence") },
+  { value: '260+', label: L('clienti seguiti, in più di 10 nazioni', "clients served, in more than 10 countries") },
+  { value: L('3.500+', '3,500+'), label: L('giornate di consulenza progettuale', "days of project consulting") },
+  { value: '425', label: L('corsi erogati, circa 800 giornate di docenza', "courses delivered, about 800 training days") }
+];
+
+const timeline = [
+  { year: '1993', text: L('Laurea in ingegneria informatica, Politecnico di Milano.', 'Degree in computer engineering, Politecnico di Milano.') },
+  { year: '1993', text: L('Esame di Stato per l\'abilitazione alla professione di ingegnere.', "State exam for the professional engineering licence.") },
+  { year: '1994', text: L('Inizio dell\'attività nel campo dell\'Information Technology.', "Start of my career in Information Technology.") },
+  { year: '1999', text: L('Specializzazione sui software IBM Cognos BI, a partire dalla versione 5.5.', "Specialisation in IBM Cognos BI software, starting from version 5.5.") },
+  { year: '2000', text: L('Dipendente Cognos Italia.', "Employee of Cognos Italy.") },
+  { year: '2001', text: L('Diventa docente ufficiale Cognos Italia.', "Became an official instructor for Cognos Italy.") },
+  { year: '2003', text: L('Prima certificazione Cognos: Qualified Business Intelligence Administrator, versione 7.', "First Cognos certification: Qualified Business Intelligence Administrator, version 7.") },
+  { year: '2005', text: L('Avvio dell\'attività come libero professionista dedicato ai software IBM Cognos.', "Started working as a freelance consultant dedicated to IBM Cognos software.") },
+  { year: '2006', text: L('Iscrizione all\'Albo dell\'Ordine degli Ingegneri della Provincia di Milano (n. A25231).', "Registered with the Order of Engineers of the Province of Milan (no. A25231).") },
+  { year: '2007', text: L('Diventa docente ufficiale IBM per i corsi Cognos in Italia.', "Became an official IBM instructor for Cognos courses in Italy.") },
+  { year: '2014', text: L('Fonda OneVision S.r.l., attiva nel campo dell\'Information & Communication Technology.', "Founded OneVision S.r.l., operating in Information & Communication Technology.") },
+  { year: '2021', text: L('Certificazione Scrum Fundamentals (metodo agile per lo sviluppo del software).', "Scrum Fundamentals certification (agile method for software development).") },
+  { year: '2022', text: L('Conseguimento delle certificazioni Tableau (Desktop Specialist e Data Analyst).', "Earned the Tableau certifications (Desktop Specialist and Data Analyst).") },
+  { year: '2023', text: L('Certificazione PL-300 (Power BI Data Analyst) e avvio della transizione verso l\'ecosistema Microsoft Power BI.', "PL-300 certification (Power BI Data Analyst) and start of the move to the Microsoft Power BI ecosystem.") },
+  { year: '2024', text: L('Diventa Microsoft Certified Trainer.', "Became a Microsoft Certified Trainer.") },
+  { year: '2025', text: L('Chiusura di OneVision S.r.l. a giugno.', "OneVision S.r.l. closed in June.") },
+  { year: '2026', text: L('Certificazioni Microsoft AI: AI-900 (gennaio) e AI-103 (settembre).', 'Microsoft AI certifications: AI-900 (January) and AI-103 (September).') }
+];
+
+const icons: Record<string,string> = {
+  ai: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/>',
+  bi: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  train: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.500 6-3v-4.500"/>'
+};
+
+const services = [
+  {
+    icon: 'ai',
+    tag: L('Nuovo focus', "New focus"),
+    title: 'AI enablement',
+    text: L('Copilot aziendale, agenti e interrogazione in linguaggio naturale sui modelli semantici già in produzione. Non si parte da zero: si costruisce sopra alla BI esistente.', "Enterprise Copilot, agents and natural-language querying on semantic models already in production. No need to start from scratch: you build on top of your existing BI."),
+    href: u('/servizi#ai-enablement')
+  },
+  {
+    icon: 'bi',
+    tag: L('Eredità', "Heritage"),
+    title: 'BI consulting & development',
+    text: L('Analisi, implementazione, tuning e manutenzione su IBM Cognos e Power BI. Time & material o a corpo, come preferisce il progetto.', "Analysis, implementation, tuning and maintenance on IBM Cognos and Power BI. Time & material or fixed price, whatever suits the project."),
+    href: u('/servizi#bi-consulting')
+  },
+  {
+    icon: 'train',
+    tag: L('Docenza', 'Teaching'),
+    title: L('Formazione & training', "Training"),
+    text: L('Corsi certificati per system integrator, aziende ed enti, in italiano e inglese, in presenza o da remoto.', "Certified courses for system integrators, companies and organisations, in Italian and English, on site or remote."),
+    href: u('/servizi#formazione')
+  }
+];
+---
+
+<Base
+  lang={lang}
+  title="Pietro Noli — BI & AI Advisor, Milano"
+  description={L("27 anni di business intelligence. Oggi guido l'adozione dell'AI in azienda. Consulenza, sviluppo e formazione su IBM Cognos, Power BI e AI aziendale.", "27 years of business intelligence. Today I lead AI adoption in companies. Consulting, development and training on IBM Cognos, Power BI and enterprise AI.")}
+>
+  <section class="section hero">
+    <div class="wrap hero-griglia">
+      <div>
+        <p class="eyebrow">{L("Milano — BI & AI Advisor", "Milan — BI & AI Advisor")}</p>
+        <h1>{L('27 anni di business intelligence.', '27 years of business intelligence.')}<br /><span class="grad">{L("Oggi guido l'adozione dell'AI in azienda.", "Today I lead AI adoption in companies.")}</span></h1>
+        <p style="margin-top:1.4rem; color:var(--text-secondary); font-size:1.12rem;">
+          {L("Ingegnere informatico, docente ufficiale IBM per i corsi Cognos in Italia per quasi vent'anni, oggi Microsoft Certified Trainer. Porto in ogni progetto AI la stessa disciplina con cui per 27 anni ho reso affidabili i numeri delle aziende.", "Computer engineer, official IBM instructor for Cognos courses in Italy for almost twenty years, today a Microsoft Certified Trainer. I bring to every AI project the same discipline I have used for 27 years to make companies' numbers trustworthy.")}
+        </p>
+        <div style="display:flex; gap:1rem; margin-top:2.2rem; flex-wrap:wrap;">
+          <a class="btn btn--solid" href={u('/contatti')}>{L("Prenota una call", "Book a call")}</a>
+          <a class="btn" href={u('/servizi')}>{L("Scopri i servizi", "Explore services")}</a>
+        </div>
+      </div>
+
+      <div style="position:relative; max-width:340px; width:100%; margin-left:auto;">
+        <div class="portrait">
+          {hasPortrait
+            ? <img src="/img/pietro.jpg" alt="Pietro Noli, BI & AI Advisor" width="501" height="627" />
+            : null}
+          <svg viewBox="0 0 400 500" width="100%" height="100%" style="position:absolute; inset:0; pointer-events:none;" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#5b9bff"/><stop offset="1" stop-color="#3fe0d0"/></linearGradient>
+            </defs>
+            <g opacity={hasPortrait ? '0' : '0.9'}>
+              <g fill="url(#gl)" opacity="0.55">
+                <rect x="40" y="380" width="26" height="60" rx="4"/>
+                <rect x="78" y="350" width="26" height="90" rx="4"/>
+                <rect x="116" y="320" width="26" height="120" rx="4"/>
+                <rect x="154" y="290" width="26" height="150" rx="4"/>
+              </g>
+              <g stroke="url(#gl)" stroke-width="1.5" fill="none" opacity="0.8">
+                <path d="M200 300 L260 230 L320 270 L350 190 L300 140 L240 160 Z"/>
+                <path d="M260 230 L300 140 M260 230 L350 190 M240 160 L320 270"/>
+              </g>
+              <g fill="#07101e" stroke="#3fe0d0" stroke-width="2">
+                <circle cx="200" cy="300" r="7"/><circle cx="260" cy="230" r="9"/><circle cx="320" cy="270" r="7"/>
+                <circle cx="350" cy="190" r="8"/><circle cx="300" cy="140" r="9"/><circle cx="240" cy="160" r="7"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <span class="chip float" style="left:-18px; top:42px;"><i></i> Microsoft Certified Trainer</span>
+        <span class="chip float" style="right:-14px; bottom:96px; animation-delay:1.5s;"><i></i> {L("14 certificazioni", "14 certifications")}</span>
+        <span class="chip float" style="left:24px; bottom:-14px; animation-delay:3s;"><i></i> IT / EN</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="wrap">
+      <div class="panel grid grid--4" style="padding:2rem;">
+        {stats.map((s) => (
+          <div>
+            <p class="stat-value">{s.value}</p>
+            <p class="stat-label">{s.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="chi-sono" class="section" style="padding-top:1rem;">
+    <div class="wrap">
+     <div style="max-width:820px;">
+      <p class="eyebrow">{L("Chi sono", "About")}</p>
+      <h2 style="margin-bottom:1.5rem;">{L("Un ingegnere che ha passato 27 anni a rendere i dati affidabili.", "An engineer who has spent 27 years making data trustworthy.")}</h2>
+      <p style="font-size:1.1rem; color:var(--text-secondary); margin-bottom:1.25rem;">
+        {L("Mi sono laureato in ingegneria informatica al Politecnico di Milano nel 1993 e lavoro nell'Information Technology dall'anno successivo. Dal 1999 mi sono specializzato sui software IBM Cognos, arrivando a essere, dal 2007, docente ufficiale IBM per i corsi Cognos in Italia — un ruolo che ho mantenuto per quasi vent'anni.", "I graduated in computer engineering from the Politecnico di Milano in 1993 and have worked in Information Technology since the following year. Since 1999 I have specialised in IBM Cognos software, becoming in 2007 an official IBM instructor for Cognos courses in Italy — a role I held for almost twenty years.")}
+      </p>
+      <p style="font-size:1.1rem; color:var(--text-secondary);">
+        {L("Negli ultimi anni ho ampliato la specializzazione a Power BI e, più di recente, all'intelligenza artificiale applicata al mondo BI: dalla certificazione PL-300 al ruolo di Microsoft Certified Trainer, fino alle certificazioni AI-900 e AI-103. La logica è sempre la stessa che applicavo nel 1999: prima capire davvero come funziona uno strumento, poi insegnarlo, poi usarlo sul campo.", "In recent years I have extended my expertise to Power BI and, more recently, to artificial intelligence applied to BI: from the PL-300 certification to the role of Microsoft Certified Trainer, up to the AI-900 and AI-103 certifications. The logic is the same I applied in 1999: first really understand how a tool works, then teach it, then use it in the field.")}
+      </p>
+      <p style="font-size:1.1rem; color:var(--text-secondary); margin-top:1.25rem;">
+        {L("In totale ho seguito oltre 260 clienti in più di 10 nazioni, con più di 3.500 giornate di consulenza progettuale e circa 800 giornate di docenza: 425 corsi, di cui 360 su IBM Cognos, 60 su Power BI e 5 su Power Automate e Power Apps.", "In total I have served more than 260 clients in more than 10 countries, with over 3,500 days of project consulting and about 800 training days: 425 courses, of which 360 on IBM Cognos, 60 on Power BI and 5 on Power Automate and Power Apps.")}
+      </p>
+      <p style="font-size:1.1rem; color:var(--text-secondary); margin-top:1.25rem;">
+        {L("Dal 2006 sono iscritto all'Albo dell'Ordine degli Ingegneri della Provincia di Milano (n. A25231).", "Since 2006 I have been registered with the Order of Engineers of the Province of Milan (no. A25231).")}
+      </p>
+     </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:2rem;">
+    <div class="wrap">
+      <p class="eyebrow">{L("Servizi", "Services")}</p>
+      <h2 style="margin-bottom:2rem;">{L("Dove posso essere utile", "Where I can help")}</h2>
+      <div class="grid grid--3">
+        {services.map((s) => (
+          <a href={s.href} class="panel" style="display:block; text-decoration:none; color:inherit;">
+            <div class="icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[s.icon]} />
+            </div>
+            <p class="mono" style="font-size:0.74rem; color:var(--signal-cyan); margin:0 0 0.5rem; text-transform:uppercase; letter-spacing:0.08em;">{s.tag}</p>
+            <h3 style="margin-bottom:0.6rem;">{s.title}</h3>
+            <p style="font-size:0.95rem; color:var(--text-secondary);">{s.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">{L("Percorso", "Background")}</p>
+      <h2 style="margin-bottom:2rem;">{L("Dalla BI all'AI, senza ricominciare da zero", "From BI to AI, without starting over")}</h2>
+      <div style="display:grid; gap:0;">
+        {[...timeline].reverse().map((item, i) => (
+          <div style={`display:grid; grid-template-columns:90px 1fr; gap:1.5rem; padding:0.55rem 0; line-height:1.45; ${i < timeline.length - 1 ? 'border-bottom:0.5px solid var(--line);' : ''}`}>
+            <span class="mono" style="color:var(--signal-blue); font-size:0.95rem;">{item.year}</span>
+            <span style="color:var(--text-secondary);">{item.text}</span>
+          </div>
+        ))}
+      </div>
+      <p style="margin-top:2rem;"><a class="btn" href={u('/certificazioni')}>{L("Vai alle certificazioni", "Go to certifications")}</a></p>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <Videos lang={lang} />
+
+  <hr class="hairline" />
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">{L("Brevetti", "Patents")}</p>
+      <h2 style="margin-bottom:1.5rem;">{L("Due brevetti registrati", "Two registered patents")}</h2>
+      <p style="color:var(--text-secondary); max-width:680px; margin-bottom:2rem;">
+        {L("Oltre al lavoro sui dati, ho depositato due brevetti per invenzione industriale, entrambi dedicati a rendere i servizi di firma digitale accessibili anche a chi ha una disabilità visiva.", "Alongside my work on data, I have filed two industrial invention patents, both aimed at making digital signature services accessible to people with visual impairments.")}
+      </p>
+      <div class="grid grid--2">
+        <div class="panel">
+          <p class="mono" style="font-size:0.78rem; color:var(--signal-blue); margin-bottom:0.6rem;">
+            {L("CCIAA Roma — n° RM 2006/000196", "Chamber of Commerce of Rome — no. RM 2006/000196")}
+          </p>
+          <h3 style="margin-bottom:0.6rem;">Audio-Sign</h3>
+          <p style="font-size:0.92rem; color:var(--text-secondary);">
+            {L("Procedimento e tecnologia abilitante per la rappresentazione a stampa (glifi) di segnali acustici firmati digitalmente, e per la loro verifica, per garantire l'accesso ai servizi di firma digitale anche a chi necessita di tecnologie assistive per disabilità visiva.", "Process and enabling technology for the printed representation (glyphs) of digitally signed acoustic signals, and for their verification, to give access to digital signature services also to people who need assistive technologies for visual impairment.")}
+          </p>
+        </div>
+        <div class="panel">
+          <p class="mono" style="font-size:0.78rem; color:var(--signal-blue); margin-bottom:0.6rem;">
+            {L("Brevetto per invenzione industriale", "Industrial invention patent")}
+          </p>
+          <h3 style="margin-bottom:0.6rem;">AudioVideo-Sign</h3>
+          <p style="font-size:0.92rem; color:var(--text-secondary);">
+            {L("Procedimento e tecnologia abilitante per la rappresentazione, a stampa o video, di segnali acustici firmati digitalmente (o di audio che esprimono documenti firmati digitalmente), con le medesime finalità di accessibilità del brevetto Audio-Sign.", "Process and enabling technology for the representation, in print or video, of digitally signed acoustic signals (or of audio expressing digitally signed documents), with the same accessibility goals as the Audio-Sign patent.")}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {campo.length > 0 && (
+    <section class="section" style="padding-top:2rem;">
+      <div class="wrap">
+        <p class="eyebrow">{L("Sul campo", "In the field")}</p>
+        <h2 style="margin-bottom:2rem;">{L("Formazione e progetti in giro per il mondo", "Training and projects around the world")}</h2>
+        <div class="gallery">
+          {campo.map((f) => (
+            <figure><img src={`/img/campo/${f}`} alt={L("Pietro Noli durante un corso o un progetto", "Pietro Noli during a course or a project")} loading="lazy" /></figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" style="padding-top:2rem;">
+    <div class="wrap panel" style="max-width:960px; padding:2.4rem;">
+      <p class="eyebrow">Case study</p>
+      <p style="font-family:var(--font-display); font-size:1.7rem; font-weight:400; letter-spacing:0.03em; margin-bottom:0.6rem;">
+        {L("Unicredit Real Estate: oltre 400 report IBM Cognos per la gestione degli immobili.", "Unicredit Real Estate: more than 400 IBM Cognos reports for property management.")}
+      </p>
+      <p style="color:var(--text-secondary); margin-bottom:1.4rem;">
+        {L("L'applicazione che gestiva gli immobili era priva di una reportistica strutturata. Ho creato e mantenuto oltre 400 report dedicati, a Milano e a Roma, in più di 290 giornate di lavoro tra febbraio 2014 e ottobre 2016.", "The property management application had no structured reporting. I created and maintained more than 400 dedicated reports, in Milan and Rome, over more than 290 working days between February 2014 and October 2016.")}
+      </p>
+      <a class="btn" href={u('/case-studies')}>{L("Vedi tutti i case study", "See all case studies")}</a>
+    </div>
+  </section>
+
+  <section class="section--ink section">
+    <div class="wrap" style="text-align:center;">
+      <h2>{L("Parliamo del tuo", "Let's talk about your")} <span class="grad">{L("progetto", "project")}</span></h2>
+      <p style="margin:1rem auto 2rem; color:var(--text-on-ink-secondary);">
+        {L("Consulenza diretta, formazione per il tuo team, o un progetto AI da avviare sopra alla BI che hai già.", "Direct consulting, training for your team, or an AI project built on the BI you already have.")}
+      </p>
+      <a class="btn btn--solid" href={u('/contatti')}>{L("Scrivimi", "Get in touch")}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Testo largo a sinistra, foto piccola in alto a destra. */
+  .hero-griglia { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
+  .hero-griglia h1 { max-width: none; font-size: clamp(2.6rem, 6.2vw, 5rem); line-height: 1.04; text-wrap: balance; }
+  @media (max-width: 860px) { .hero-griglia { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -4,7 +4,7 @@
 // Non contiene link a pagine nascoste.
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Pagina non trovata — Page not found" description="La pagina che cerchi non esiste. / The page you are looking for does not exist.">
+<Base noSwitch title="Pagina non trovata — Page not found" description="La pagina che cerchi non esiste. / The page you are looking for does not exist.">
   <section class="section">
     <div class="wrap" style="max-width:720px; text-align:center; padding-block: clamp(3rem, 10vw, 7rem);">
       <p style="font-size:clamp(4rem,14vw,8rem); font-weight:800; line-height:1; margin:0; opacity:0.9;">404</p>
@@ -14,6 +14,7 @@ import Base from '../layouts/Base.astro';
       <p style="display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap; margin-top:2rem;">
         <a class="btn btn--solid" href="/">Torna alla home · Home page</a>
         <a class="btn" href="/contatti">Contatti · Contact</a>
+        <a class="btn" href="/en" lang="en">English home page</a>
       </p>
     </div>
   </section>

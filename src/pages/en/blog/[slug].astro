@@ -1,0 +1,13 @@
+---
+import Pagina from '../../../components/pagine/Articolo.astro';
+import { getCollection } from 'astro:content';
+import { slugArticolo, linguaArticolo } from '../../../data/blog';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => linguaArticolo(p) === 'en');
+  return posts.map((post) => ({ params: { slug: slugArticolo(post) }, props: { post } }));
+}
+
+const { post } = Astro.props;
+---
+<Pagina post={post} lang="en" />

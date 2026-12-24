@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import { i18n, type Lang } from '../../i18n';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L, u } = i18n(lang);
+---
+
+<Base
+  lang={lang}
+  title={L("Servizi — Pietro Noli", "Services — Pietro Noli")}
+  description={L("AI enablement, consulenza e sviluppo BI, formazione certificata su IBM Cognos, Power BI e AI aziendale.", "AI enablement, BI consulting and development, certified training on IBM Cognos, Power BI and enterprise AI.")}
+>
+  <section class="section">
+    <div class="wrap" style="max-width:760px;">
+      <p class="eyebrow">{L("Servizi", "Services")}</p>
+      <h1>{L("Tre modi di lavorare insieme.", "Three ways of working together.")}</h1>
+      <p style="margin-top:1rem; color:var(--text-secondary); font-size:1.1rem;">
+        {L("Consulenza diretta per aziende, formazione certificata per team e system integrator, o un progetto AI costruito sopra alla BI che hai già in produzione.", "Direct consulting for companies, certified training for teams and system integrators, or an AI project built on the BI you already run in production.")}
+      </p>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section id="ai-enablement" class="section">
+    <div class="wrap grid grid--2" style="align-items:start;">
+      <div>
+        <p class="eyebrow">{L("Nuovo focus", "New focus")}</p>
+        <h2>AI enablement</h2>
+      </div>
+      <div>
+        <p style="color:var(--text-secondary); margin-bottom:1rem;">
+          {L("Aiuto le aziende a portare l'AI sopra alla propria infrastruttura BI: Copilot aziendale, agenti e interrogazione in linguaggio naturale sui modelli semantici Power BI già esistenti. Non si riparte da zero — si costruisce su dati e modelli già affidabili.", "I help companies bring AI on top of their BI infrastructure: enterprise Copilot, agents and natural-language querying on existing Power BI semantic models. No starting over — you build on data and models you already trust.")}
+        </p>
+        <ul style="color:var(--text-secondary); padding-left:1.1rem; display:grid; gap:0.4rem;">
+          <li>{L("Assessment di maturità dati per progetti AI", "Data maturity assessment for AI projects")}</li>
+          <li>{L("Integrazione Copilot su modelli semantici Power BI", "Copilot integration on Power BI semantic models")}</li>
+          <li>{L("Interrogazione in linguaggio naturale (NL2DAX) su dati aziendali", "Natural-language querying (NL2DAX) on company data")}</li>
+          <li>{L("Formazione dei team interni su AI applicata alla BI", "Training of internal teams on AI applied to BI")}</li>
+          <li>{L("Prototipi di agenti AI sui dati aziendali, per verificarne l'utilità prima di investire", "AI agent prototypes on company data, to test their value before investing")}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section id="bi-consulting" class="section">
+    <div class="wrap grid grid--2" style="align-items:start;">
+      <div>
+        <p class="eyebrow">{L("Eredità", "Heritage")}</p>
+        <h2>BI consulting & development</h2>
+      </div>
+      <div>
+        <p style="color:var(--text-secondary); margin-bottom:1rem;">
+          {L("Analisi, installazione, implementazione, tuning e manutenzione su IBM Cognos e Power BI. Lavoro sia in modalità time & material sia assumendomi la responsabilità di interi progetti a corpo.", "Analysis, installation, implementation, tuning and maintenance on IBM Cognos and Power BI. I work both on a time & material basis and by taking responsibility for entire fixed-price projects.")}
+        </p>
+        <ul style="color:var(--text-secondary); padding-left:1.1rem; display:grid; gap:0.4rem;">
+          <li>{L("Analisi e sviluppo di interi progetti", "Analysis and development of entire projects")}</li>
+          <li>{L("Individuazione di anomalie progettuali", "Detection of design flaws")}</li>
+          <li>{L("Ottimizzazione delle performance e tuning", "Performance optimisation and tuning")}</li>
+          <li>{L("Riduzione dei costi di gestione della piattaforma BI", "Reduction of BI platform running costs")}</li>
+          <li>{L("Migrazioni e upgrade di versione", "Migrations and version upgrades")}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section id="formazione" class="section">
+    <div class="wrap grid grid--2" style="align-items:start;">
+      <div>
+        <p class="eyebrow">{L("Docenza", "Teaching")}</p>
+        <h2>{L("Formazione & training", "Training")}</h2>
+      </div>
+      <div>
+        <p style="color:var(--text-secondary); margin-bottom:1rem;">
+          {L("Oltre 420 corsi erogati, per circa 800 giornate di docenza: 360 su IBM Cognos, 60 su Power BI e altri su Power Automate e Power Apps, in più di 10 nazioni, in italiano e in inglese. Corsi disponibili in presenza o da remoto, per aziende, system integrator ed enti di formazione.", "Over 420 courses delivered, for about 800 training days: 360 on IBM Cognos, 60 on Power BI and others on Power Automate and Power Apps, in more than 10 countries, in Italian and English. Courses are available on site or remote, for companies, system integrators and training providers.")}
+        </p>
+        <ul style="color:var(--text-secondary); padding-left:1.1rem; display:grid; gap:0.4rem;">
+          <li>{L("Corsi certificati IBM Cognos, oltre 30 moduli", "Certified IBM Cognos courses, more than 30 modules")}</li>
+          <li>{L("Corsi Power BI, dal livello base all'avanzato", "Power BI courses, from beginner to advanced")}</li>
+          <li>{L("Formazione AI applicata alla BI aziendale", "Training on AI applied to business intelligence")}</li>
+          <li>{L("Percorsi su misura per system integrator", "Tailored programmes for system integrators")}</li>
+          <li>{L("Corsi propedeutici alla certificazione", "Courses preparing for certification")}</li>
+        </ul>
+        <p style="margin-top:1.2rem;"><a class="btn" href={u('/corsi')}>{L("Vedi il catalogo dei corsi", "See the course catalogue")}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--ink section">
+    <div class="wrap" style="text-align:center;">
+      <h2>{L("Non sai da quale servizio partire?", "Not sure which service to start with?")}</h2>
+      <p style="margin:1rem auto 2rem; color:var(--text-on-ink-secondary);">{L("Scrivimi due righe: ti indico il punto di partenza più sensato per il tuo caso.", "Send me a couple of lines: I will suggest the most sensible starting point for your case.")}</p>
+      <a class="btn btn--solid" href={u('/contatti')}>{L("Scrivimi", "Get in touch")}</a>
+    </div>
+  </section>
+</Base>

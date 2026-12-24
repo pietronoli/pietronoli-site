@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { i18n, type Lang } from '../../i18n';
+import { slugArticolo, linguaArticolo } from '../../data/blog';
+
+const { post, lang = 'it' } = Astro.props;
+const { L, u } = i18n(lang as Lang);
+const { Content } = await post.render();
+const formatter = new Intl.DateTimeFormat(L('it-IT', 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base lang={lang} title={`${post.data.title} — Pietro Noli`} description={post.data.description}>
+  <section class="section">
+    <div class="wrap" style="max-width:680px;">
+      <p class="mono" style="font-size:0.8rem; color:var(--signal-blue); margin-bottom:0.6rem;">
+        {formatter.format(post.data.pubDate)}
+      </p>
+      <h1 style="margin-bottom:1.5rem;">{post.data.title}</h1>
+      <div class="prose" style="color:var(--text-secondary); font-size:1.05rem; line-height:1.75; display:grid; gap:1.1rem;">
+        <Content />
+      </div>
+      <hr class="hairline" style="margin:3rem 0;" />
+      <a class="btn" href={u('/blog')}>{L('← Tutti gli articoli', '← All articles')}</a>
+    </div>
+  </section>
+</Base>

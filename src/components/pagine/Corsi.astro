@@ -1,0 +1,129 @@
+---
+import Base from '../../layouts/Base.astro';
+import { aree as areeIt } from '../../data/corsi';
+import { aree as areeEn } from '../../data/corsi-en';
+import { i18n, type Lang } from '../../i18n';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L, u } = i18n(lang);
+const aree = lang === 'en' ? areeEn : areeIt;
+
+// Indirizzo interno di ogni scheda, ricavato dal titolo (es. "Power BI base" -> "corso-power-bi-base").
+// Serve ai link dell'indice in alto.
+const ancora = (titolo: string) =>
+  'corso-' + titolo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+
+<Base
+  lang={lang}
+  title={L("Corsi — Pietro Noli", "Courses — Pietro Noli")}
+  description={L("Catalogo dei corsi di Pietro Noli: Microsoft AI (AI-901, AI-103), Power BI (preparazione PL-300), Power Automate, Power Apps e IBM Cognos Analytics.", "Pietro Noli's course catalogue: Microsoft AI (AI-901, AI-103), Power BI (PL-300 preparation), Power Automate, Power Apps and IBM Cognos Analytics.")}
+>
+  <section class="section">
+    <div class="wrap" style="max-width:760px;">
+      <p class="eyebrow">{L("Corsi", "Courses")}</p>
+      <h1>{L("Corsi su Microsoft AI,", "Courses on Microsoft AI,")}<br />{L('Power BI e IBM Cognos.', 'Power BI and IBM Cognos.')}</h1>
+      <p style="margin-top:1rem; color:var(--text-secondary); font-size:1.1rem;">
+        {L("Sono Microsoft Certified Trainer e ho erogato più di 420 corsi. Tengo i corsi in italiano e in inglese, in presenza o da remoto, per aziende, system integrator ed enti di formazione. I corsi di intelligenza artificiale e Power BI preparano agli esami di certificazione Microsoft.", "I am a Microsoft Certified Trainer and have delivered more than 420 courses. I teach in Italian and English, on site or remote, for companies, system integrators and training providers. The artificial intelligence and Power BI courses prepare for Microsoft certification exams.")}
+      </p>
+      <nav class="corsi-salti" aria-label={L("Sezioni del catalogo", "Catalogue sections")}>
+        <a class="btn" href="#microsoft-ai">Microsoft AI</a>
+        <a class="btn" href="#microsoft-bi">Power Platform</a>
+        <a class="btn" href="#ibm-cognos">IBM Cognos Analytics</a>
+      </nav>
+      <p style="margin-top:1.4rem;">
+        <a class="btn btn--solid" href={u('/contatti')}>{L("Richiedi un preventivo", "Request a quote")}</a>
+      </p>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section class="section" aria-labelledby="indice-titolo">
+    <div class="wrap" style="max-width:900px;">
+      <h2 id="indice-titolo">{L("Indice dei corsi erogabili", "Index of available courses")}</h2>
+      <div class="indice">
+        {aree.map((area) => (
+          <div>
+            <p class="eyebrow">{area.nome}</p>
+            <ul>
+              {area.corsi.map((c) => (
+                <li><a href={`#${ancora(c.titolo)}`}>{c.titolo}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {aree.map((area) => (
+    <>
+      <hr class="hairline" />
+      <section id={area.id} class="section">
+        <div class="wrap" style="max-width:900px;">
+          <h2>{area.nome}</h2>
+          <p style="margin-top:0.8rem; color:var(--text-secondary);">{area.intro}</p>
+
+          <div class="corsi-lista">
+            {area.corsi.map((c) => (
+              <article class="panel corso" id={ancora(c.titolo)}>
+                <div class="corso-testa">
+                  <h3>{c.titolo}</h3>
+                  <span class="mono corso-durata">{c.durata}</span>
+                </div>
+                {c.descrizione && <p class="corso-testo">{c.descrizione}</p>}
+                {c.target && <p class="corso-testo"><strong>{L("A chi è rivolto.", "Who it is for.")}</strong> {c.target}</p>}
+                {c.esame && <p class="corso-esame">{L("Prepara all'esame di certificazione", "Prepares for the certification exam")} <strong>{c.esame}</strong>.</p>}
+                {c.notaDocente && <p class="corso-testo">{c.notaDocente}</p>}
+                {c.argomenti.length > 0 && (
+                  <details class="corso-prog">
+                    <summary>{L("Vedi il programma", "See the syllabus")}</summary>
+                    <ol>
+                      {c.argomenti.map((a) => <li>{a}</li>)}
+                    </ol>
+                  </details>
+                )}
+              </article>
+            ))}
+
+          </div>
+        </div>
+      </section>
+    </>
+  ))}
+
+  <section class="section--ink section">
+    <div class="wrap" style="text-align:center;">
+      <h2>{L("Ti serve un corso su misura?", "Need a tailored course?")}</h2>
+      <p style="margin:1rem auto 2rem; color:var(--text-on-ink-secondary); max-width:560px;">
+        {L("Posso adattare contenuti e durata alle esigenze del tuo team.", "I can adapt content and length to your team's needs.")}<br />{L("Scrivimi due righe e ti preparo una proposta.", "Send me a couple of lines and I will prepare a proposal.")}
+      </p>
+      <a class="btn btn--solid" href={u('/contatti')}>{L("Scrivimi", "Get in touch")}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .corsi-lista { display: grid; gap: 1.2rem; margin-top: 2rem; }
+  .corso-testa { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+  .corso-testa h3 { margin: 0; }
+  .corso-durata { color: var(--signal-cyan); font-size: 0.85rem; white-space: nowrap; }
+  .corso-testo { color: var(--text-secondary); margin: 0.5rem 0 0; }
+  .corso-testo strong { color: var(--text-primary); font-weight: 500; }
+  .corso-esame { margin: 0.9rem 0 0; color: var(--text-primary); }
+  .corso-esame strong { color: var(--signal-blue); font-weight: 500; }
+  .corso-prog { margin-top: 1rem; border-top: 0.5px solid var(--line); padding-top: 0.8rem; }
+  .corso-prog summary { cursor: pointer; color: var(--signal-blue); font-size: 0.95rem; }
+  .corso-prog summary:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 3px; border-radius: 4px; }
+  .corso-prog ol { margin: 0.8rem 0 0; padding-left: 1.3rem; color: var(--text-secondary); display: grid; gap: 0.3rem; columns: 2; column-gap: 2rem; }
+  .corso-prog li { break-inside: avoid; }
+  /* Nelle schede il testo occupa tutta la larghezza (di norma i paragrafi si fermano a 64 caratteri). */
+  .corso p { max-width: none; }
+  .corsi-salti { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.4rem; }
+  section[id], article[id] { scroll-margin-top: 6rem; }
+  .indice { display: grid; gap: 1.6rem; margin-top: 1.6rem; }
+  .indice ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+  .indice a { color: var(--signal-blue); text-underline-offset: 3px; }
+  @media (max-width: 700px) { .corso-prog ol { columns: 1; } }
+</style>

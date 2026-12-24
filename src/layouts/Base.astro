@@ -1,24 +1,29 @@
 ---
 import '../styles/tokens.css';
 import { titolare } from '../data/sito';
+import { i18n } from '../i18n';
 
 interface Props {
   title: string;
   description: string;
   lang?: 'it' | 'en';
+  noSwitch?: boolean; // per la pagina 404, che non ha una versione nell'altra lingua
 }
 
-const { title, description, lang = 'it' } = Astro.props;
+const { title, description, lang = 'it', noSwitch = false } = Astro.props;
+const { L, u } = i18n(lang);
+// Indirizzo della stessa pagina nelle due lingue.
+const itPath = Astro.url.pathname.replace(/\/$/, '').replace(/^\/en(?=\/|$)/, '') || '/';
+const enPath = itPath === '/' ? '/en' : '/en' + itPath;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 const nav = [
-  { href: '/chi-sono', label: 'Chi sono' },
-  { href: '/servizi', label: 'Servizi' },
-  { href: '/corsi', label: 'Corsi' },
-  { href: '/certificazioni', label: 'Certificazioni' },
-  { href: '/case-studies', label: 'Case studies' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/contatti', label: 'Contatti' }
+  { href: u('/'), label: L('Chi sono', 'About') },
+  { href: u('/servizi'), label: L('Servizi', 'Services') },
+  { href: u('/corsi'), label: L('Corsi', 'Courses') },
+  { href: u('/certificazioni'), label: L('Certificazioni', 'Certifications') },
+  { href: u('/case-studies'), label: 'Case studies' },
+  { href: u('/contatti'), label: L('Contatti', 'Contact') }
 ];
 
 const personLd = {
@@ -43,6 +48,12 @@ const personLd = {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="canonical" href={canonical} />
+  {!noSwitch && (
+    <>
+      <link rel="alternate" hreflang="it" href={new URL(itPath, Astro.site)} />
+      <link rel="alternate" hreflang="en" href={new URL(enPath, Astro.site)} />
+    </>
+  )}
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta property="og:title" content={title} />
@@ -59,21 +70,26 @@ const personLd = {
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Vai al contenuto</a>
+  <a class="skip-link" href="#main">{L('Vai al contenuto', 'Skip to content')}</a>
 
   <header class="site-header">
     <div class="wrap">
-      <a href="/" class="logo">
+      <a href={u('/')} class="logo">
         <span class="logo-mark">PN</span>
         <span class="logo-name">Pietro Noli</span>
       </a>
-      <nav class="site-nav" aria-label="Navigazione principale">
+      <nav class="site-nav" aria-label={L('Navigazione principale', 'Main navigation')}>
         <ul>
           {nav.map((item) => (
-            <li><a href={item.href} aria-current={Astro.url.pathname.startsWith(item.href) ? 'page' : undefined}>{item.label}</a></li>
+            <li><a href={item.href} aria-current={(item.href === u('/') ? Astro.url.pathname.replace(/(.)\/$/, '$1') === item.href : Astro.url.pathname.startsWith(item.href)) ? 'page' : undefined}>{item.label}</a></li>
           ))}
         </ul>
       </nav>
+      {!noSwitch && (
+        <a class="lang-switch" href={lang === 'en' ? itPath : enPath} hreflang={L('en', 'it')} lang={L('en', 'it')}>
+          {L('English', 'Italiano')}
+        </a>
+      )}
     </div>
   </header>
 
@@ -86,10 +102,10 @@ const personLd = {
       <div class="grid grid--3" style="align-items:start;">
         <div>
           <p style="font-weight:600; margin-bottom:0.5rem;">ing. Pietro Noli</p>
-          <p style="color:var(--text-on-ink-secondary); font-size:0.92rem;">BI & AI Advisor.<br />Microsoft Certified Trainer.<br />Milano (MI), Italia.</p>
+          <p style="color:var(--text-on-ink-secondary); font-size:0.92rem;">BI & AI Advisor.<br />Microsoft Certified Trainer.<br />{L('Milano (MI), Italia.', 'Milan, Italy.')}</p>
         </div>
         <div>
-          <p class="eyebrow">Contatti</p>
+          <p class="eyebrow">{L('Contatti', 'Contact')}</p>
           <p style="font-size:0.92rem;">
             <a href="mailto:pietro@pietronoli.it" style="text-decoration:none;">pietro@pietronoli.it</a><br />
             <a href="tel:+393355659346" style="text-decoration:none;">+39 335 5659 346</a><br />
@@ -97,17 +113,16 @@ const personLd = {
           </p>
         </div>
         <div>
-          <p class="eyebrow">Sito</p>
+          <p class="eyebrow">{L('Sito', 'Website')}</p>
           <p style="font-size:0.92rem;">
-            <a href="/servizi" style="text-decoration:none;">Servizi</a><br />
-            <a href="/corsi" style="text-decoration:none;">Corsi</a><br />
-            <a href="/blog" style="text-decoration:none;">Blog</a><br />
-            <a href="/contatti" style="text-decoration:none;">Contatti</a><br />
-            <a href="/privacy" style="text-decoration:none;">Informativa sulla privacy</a>
+            <a href={u('/servizi')} style="text-decoration:none;">{L('Servizi', 'Services')}</a><br />
+            <a href={u('/corsi')} style="text-decoration:none;">{L('Corsi', 'Courses')}</a><br />
+            <a href={u('/contatti')} style="text-decoration:none;">{L('Contatti', 'Contact')}</a><br />
+            <a href={u('/privacy')} style="text-decoration:none;">{L('Informativa sulla privacy', 'Privacy notice')}</a>
           </p>
         </div>
       </div>
-      <p style="color:var(--text-on-ink-secondary); font-size:0.8rem;">© {new Date().getFullYear()} ing. Pietro Noli. {titolare.partitaIva ? `P.IVA ${titolare.partitaIva}` : 'P.IVA su richiesta'}{titolare.sede ? ` — ${titolare.sede}` : ''}.</p>
+      <p style="color:var(--text-on-ink-secondary); font-size:0.8rem;">© {new Date().getFullYear()} ing. Pietro Noli. {titolare.partitaIva ? `${L('P.IVA', 'VAT no.')} ${titolare.partitaIva}` : L('P.IVA su richiesta', 'VAT number on request')}{titolare.sede ? ` — ${titolare.sede}` : ''}.</p>
     </div>
   </footer>
 </body>

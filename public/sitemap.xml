@@ -1,18 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://www.pietronoli.it/</loc></url>
-  <url><loc>https://www.pietronoli.it/chi-sono</loc></url>
-  <url><loc>https://www.pietronoli.it/servizi</loc></url>
-  <url><loc>https://www.pietronoli.it/corsi</loc></url>
-  <url><loc>https://www.pietronoli.it/certificazioni</loc></url>
-  <url><loc>https://www.pietronoli.it/case-studies</loc></url>
-  <url><loc>https://www.pietronoli.it/contatti</loc></url>
-  <url><loc>https://www.pietronoli.it/blog</loc></url>
-  <url><loc>https://www.pietronoli.it/blog/dal-bi-alla-ai-aziendale</loc></url>
+  <url><loc>https://www.pietronoli.it/</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en"/></url>
+  <url><loc>https://www.pietronoli.it/en</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en"/></url>
+  <url><loc>https://www.pietronoli.it/servizi</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/servizi"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/servizi"/></url>
+  <url><loc>https://www.pietronoli.it/en/servizi</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/servizi"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/servizi"/></url>
+  <url><loc>https://www.pietronoli.it/corsi</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/corsi"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/corsi"/></url>
+  <url><loc>https://www.pietronoli.it/en/corsi</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/corsi"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/corsi"/></url>
+  <url><loc>https://www.pietronoli.it/certificazioni</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/certificazioni"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/certificazioni"/></url>
+  <url><loc>https://www.pietronoli.it/en/certificazioni</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/certificazioni"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/certificazioni"/></url>
+  <url><loc>https://www.pietronoli.it/case-studies</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/case-studies"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/case-studies"/></url>
+  <url><loc>https://www.pietronoli.it/en/case-studies</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/case-studies"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/case-studies"/></url>
+  <url><loc>https://www.pietronoli.it/contatti</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/contatti"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/contatti"/></url>
+  <url><loc>https://www.pietronoli.it/en/contatti</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/contatti"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/contatti"/></url>
+  <url><loc>https://www.pietronoli.it/blog</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/blog"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/blog"/></url>
+  <url><loc>https://www.pietronoli.it/en/blog</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/blog"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/blog"/></url>
+  <url><loc>https://www.pietronoli.it/blog/dal-bi-alla-ai-aziendale</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/blog/dal-bi-alla-ai-aziendale"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/blog/dal-bi-alla-ai-aziendale"/></url>
+  <url><loc>https://www.pietronoli.it/en/blog/dal-bi-alla-ai-aziendale</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/blog/dal-bi-alla-ai-aziendale"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/blog/dal-bi-alla-ai-aziendale"/></url>
   <url><loc>https://www.pietronoli.it/celle</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/celle"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/celle"/></url>
   <url><loc>https://www.pietronoli.it/en/celle</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/celle"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/celle"/></url>
-  <url><loc>https://www.pietronoli.it/privacy</loc></url>
-  <url><loc>https://www.pietronoli.it/en/privacy</loc></url>
+  <url><loc>https://www.pietronoli.it/privacy</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/privacy"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/privacy"/></url>
+  <url><loc>https://www.pietronoli.it/en/privacy</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/privacy"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/privacy"/></url>
   <url><loc>https://www.pietronoli.it/celle/privacy</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/celle/privacy"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/celle/privacy"/></url>
   <url><loc>https://www.pietronoli.it/en/celle/privacy</loc><xhtml:link rel="alternate" hreflang="it" href="https://www.pietronoli.it/celle/privacy"/><xhtml:link rel="alternate" hreflang="en" href="https://www.pietronoli.it/en/celle/privacy"/></url>
 </urlset>

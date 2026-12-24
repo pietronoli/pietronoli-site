@@ -298,6 +298,7 @@ export const aree: AreaCorsi[] = [
           'Introduzione',
           'Strumenti fondamentali di analisi',
           'Funzionalità di layout',
+          'Creazione di crosstab complesse',
           'Filtri e ordinamenti',
           'Calcoli e funzionalità avanzate',
         ],

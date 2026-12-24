@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { i18n, type Lang } from '../../i18n';
+import { slugArticolo, linguaArticolo } from '../../data/blog';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L, u } = i18n(lang);
+const posts = (await getCollection('blog', (p) => linguaArticolo(p) === lang)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const formatter = new Intl.DateTimeFormat(L('it-IT', 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base
+  lang={lang}
+  title="Blog — Pietro Noli"
+  description={L('Note pratiche su business intelligence e AI aziendale, dal campo.', 'Practical notes on business intelligence and enterprise AI, from the field.')}
+>
+  <section class="section">
+    <div class="wrap" style="max-width:760px;">
+      <p class="eyebrow">Blog</p>
+      <h1>{L('Note dal campo, su BI e AI.', 'Field notes on BI and AI.')}</h1>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section class="section">
+    <div class="wrap" style="display:grid; gap:0;">
+      {posts.map((post, i) => (
+        <a
+          href={u(`/blog/${slugArticolo(post)}`)}
+          style={`display:block; text-decoration:none; color:inherit; padding:1.5rem 0; ${i < posts.length - 1 ? 'border-bottom:0.5px solid var(--line);' : ''}`}
+        >
+          <p class="mono" style="font-size:0.8rem; color:var(--signal-blue); margin-bottom:0.4rem;">
+            {formatter.format(post.data.pubDate)}
+          </p>
+          <h3 style="margin-bottom:0.4rem;">{post.data.title}</h3>
+          <p style="color:var(--text-secondary); font-size:0.95rem;">{post.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

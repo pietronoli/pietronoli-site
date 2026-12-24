@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import { formspreeId } from '../../data/sito';
+import { i18n, type Lang } from '../../i18n';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L, u } = i18n(lang);
+---
+
+<Base
+  lang={lang}
+  title={L("Contatti — Pietro Noli", "Contact — Pietro Noli")}
+  description={L("Scrivimi per un progetto di consulenza BI/AI, un percorso di formazione, o una call conoscitiva.", "Write to me about a BI/AI consulting project, a training programme or an introductory call.")}
+>
+  <section class="section">
+    <div class="wrap grid grid--2" style="align-items:start;">
+      <div>
+        <p class="eyebrow">{L("Contatti", "Contact")}</p>
+        <h1 style="margin-bottom:1rem;">{L("Parliamo del tuo progetto.", "Let's talk about your project.")}</h1>
+        <p style="color:var(--text-secondary); margin-bottom:2rem;">
+          {L("Compila il modulo con due righe di contesto: ti rispondo io direttamente, di solito entro un giorno lavorativo.", "Fill in the form with a few lines of context: I will reply personally, usually within one working day.")}
+        </p>
+
+        <div class="panel">
+          <p class="eyebrow">{L("Contatto diretto", "Direct contact")}</p>
+          <p style="font-size:0.95rem; display:grid; gap:0.5rem;">
+            <span><strong>Email</strong> — <a href="mailto:pietro@pietronoli.it">pietro@pietronoli.it</a></span>
+            <span><strong>{L("Telefono", "Phone")}</strong> — <a href="tel:+393355659346">+39 335 5659 346</a></span>
+            <span><strong>LinkedIn</strong> — <a href="https://www.linkedin.com/in/pietronoli" target="_blank" rel="noopener">linkedin.com/in/pietronoli</a></span>
+            <span><strong>{L("Sede", "Based in")}</strong> — {L("Milano (MI), Italia", "Milan, Italy")}</span>
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <!--
+          NOTA PER IL DEPLOY: questo form usa Formspree (formspree.io), un servizio
+          gratuito che inoltra via email i messaggi senza bisogno di un server proprio.
+          Le istruzioni per attivarlo sono nella guida DEPLOY.md, sezione "Attivare il
+          modulo di contatto".
+        -->
+        <form action={`https://formspree.io/f/${formspreeId}`} method="POST" class="panel" style="display:grid; gap:1rem;">
+          <div>
+            <label for="nome" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Nome", "Name")}</label>
+            <input id="nome" name="nome" type="text" required style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
+          </div>
+          <div>
+            <label for="azienda" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Azienda", "Company")}</label>
+            <input id="azienda" name="azienda" type="text" style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
+          </div>
+          <div>
+            <label for="email" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">Email</label>
+            <input id="email" name="email" type="email" required style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
+          </div>
+          <div>
+            <label for="tipo" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Tipo di richiesta", "Type of request")}</label>
+            <select id="tipo" name="tipo" style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;">
+              <option>{L("Progetto AI", "AI project")}</option>
+              <option>{L("Consulenza BI", "BI consulting")}</option>
+              <option>{L("Formazione", "Training")}</option>
+              <option>{L("Altro", "Other")}</option>
+            </select>
+          </div>
+          <div>
+            <label for="messaggio" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Messaggio", "Message")}</label>
+            <textarea id="messaggio" name="messaggio" rows="4" required style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem; resize:vertical;"></textarea>
+          </div>
+          <label style="display:flex; gap:0.6rem; align-items:flex-start; font-size:0.85rem; color:var(--text-secondary); line-height:1.45;">
+            <input type="checkbox" name="consenso_privacy" value={L('sì', 'yes')} required style="margin-top:0.2rem; flex:none;" />
+            <span>{L("Ho letto l’", "I have read the")}<a href={u('/privacy')} target="_blank" rel="noopener">{L("informativa sulla privacy", "privacy notice")}</a> {L("e acconsento al trattamento dei miei dati per ricevere una risposta.", "and I consent to the processing of my data in order to receive a reply.")}</span>
+          </label>
+          <button type="submit" class="btn btn--solid" style="justify-self:start;">{L("Invia messaggio", "Send message")}</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
