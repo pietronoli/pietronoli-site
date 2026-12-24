@@ -1,0 +1,111 @@
+---
+// Informativa privacy della SOLA pagina dell'appartamento di Celle Ligure (italiano e inglese).
+// È separata da quella del sito professionale (Privacy.astro): non usa il suo menu né il suo piè di pagina.
+const { lang = 'it' } = Astro.props as { lang?: 'it' | 'en' };
+const testi = {
+  it: {
+    title: 'Informativa sulla privacy — Appartamento a Celle Ligure',
+    desc: 'Come vengono usati i dati personali raccolti tramite la pagina dell’appartamento di Celle Ligure.',
+    h1: 'Informativa sulla privacy',
+    upd: 'Ultimo aggiornamento: 24 dicembre 2026',
+    back: 'Torna alla pagina dell’appartamento',
+    home: '/celle',
+    other: '/en/celle/privacy',
+    otherLabel: 'English version',
+    otherLang: 'en',
+    intro: 'Questa informativa spiega, in parole semplici, che cosa succede ai tuoi dati personali quando visiti la pagina dell’appartamento di Celle Ligure o mi chiedi informazioni, ai sensi del Regolamento europeo sulla protezione dei dati personali (GDPR, Regolamento UE 2016/679).',
+    contr: 'Titolare del trattamento',
+    phone: 'Telefono',
+    mail: 'Email',
+    sec: [
+      ['Chi è responsabile dei tuoi dati', ['Il titolare del trattamento è Pietro Noli, che affitta l’appartamento. Trovi i contatti in fondo a questa pagina.']],
+      ['Quali dati raccolgo', ['I dati che scrivi nel modulo: nome, email, telefono (facoltativo), mesi di interesse, la stima del prezzo calcolata dalla pagina e il messaggio.', 'I dati che mi comunichi se mi contatti per telefono, email o WhatsApp.', 'Se segue un affitto, i dati necessari per il contratto e i pagamenti.', 'Dati tecnici: il servizio di hosting registra automaticamente alcuni dati (per esempio indirizzo IP, data e ora, pagina richiesta) per sicurezza e corretto funzionamento.']],
+      ['Perché li uso e con quale base giuridica', ['Per rispondere alla tua richiesta e preparare il contratto di affitto: misure precontrattuali adottate su tua richiesta e contratto (art. 6.1.b GDPR) e il consenso che dai nel modulo (art. 6.1.a).', 'Per adempiere agli obblighi di legge, per esempio fiscali (art. 6.1.c).', 'Per mantenere sicuro il sito: legittimo interesse (art. 6.1.f).']],
+      ['Recensioni', ['Pubblico la recensione di un ospite solo con il suo consenso, con il nome o le iniziali, il Paese, il periodo del soggiorno, il testo e l’eventuale voto (art. 6.1.a GDPR).', 'Puoi ritirare il consenso quando vuoi: scrivimi e tolgo la recensione.']],
+      ['Chi riceve i dati', ['Formspree, Inc. (USA), che riceve il modulo e lo inoltra alla mia casella email.', 'Microsoft 365, il servizio di posta in cui sono conservati i messaggi.', 'Vercel Inc. (USA), il servizio di hosting del sito.', 'WhatsApp (Meta), solo se scegli di scrivermi con WhatsApp.', 'Quando i dati escono dall’Unione europea, il trasferimento si basa sulle garanzie che i fornitori dichiarano di adottare (per esempio il EU-US Data Privacy Framework o le clausole contrattuali standard). Non vendo i dati e non li uso per pubblicità.']],
+      ['Per quanto tempo li conservo', ['Richieste che non portano a un affitto: per il tempo necessario a risponderti e, di norma, non oltre 12 mesi dall’ultimo contatto.', 'Se segue un affitto: per i tempi previsti dalla legge (per esempio 10 anni per i documenti contabili).', 'Recensioni: finché restano pubblicate o finché non ritiri il consenso.']],
+      ['Cookie e contenuti di terzi', ['La pagina non usa cookie pubblicitari o di profilazione. Per contare le visite usa Vercel Web Analytics, che non imposta cookie e registra solo informazioni anonime (pagina vista, Paese, tipo di browser e dispositivo, sito di provenienza): legittimo interesse a capire come viene usata la pagina (art. 6.1.f GDPR).', 'La mappa di OpenStreetMap e i caratteri tipografici di Google Fonts si caricano insieme alla pagina: questi fornitori ricevono quindi il tuo indirizzo IP. Il collegamento a Google Maps invia dati a Google solo dopo un tuo clic.']],
+      ['I tuoi diritti', ['Puoi chiedermi di accedere ai tuoi dati, correggerli, cancellarli, limitarne o opporti al loro uso, riceverli in formato portabile, e puoi revocare il consenso senza effetti sul passato.', 'Hai il diritto di presentare reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).', 'Fornire i dati è facoltativo, ma senza nome, email e messaggio non posso risponderti dal modulo. Non esistono decisioni automatizzate né profilazione.']],
+    ],
+  },
+  en: {
+    title: 'Privacy notice — Apartment in Celle Ligure',
+    desc: 'How personal data collected through the Celle Ligure apartment page is used.',
+    h1: 'Privacy notice',
+    upd: 'Last updated: 24 December 2026',
+    back: 'Back to the apartment page',
+    home: '/en/celle',
+    other: '/celle/privacy',
+    otherLabel: 'Versione italiana',
+    otherLang: 'it',
+    intro: 'This notice explains, in plain words, what happens to your personal data when you visit the Celle Ligure apartment page or ask me for information, in line with the EU General Data Protection Regulation (GDPR, Regulation 2016/679).',
+    contr: 'Data controller',
+    phone: 'Phone',
+    mail: 'Email',
+    sec: [
+      ['Who is responsible for your data', ['The data controller is Pietro Noli, who rents out the apartment. You find the contact details at the bottom of this page.']],
+      ['Which data I collect', ['The data you type into the form: name, email, phone (optional), months of interest, the price estimate calculated by the page and your message.', 'The data you give me if you contact me by phone, email or WhatsApp.', 'If a rental follows, the data needed for the agreement and the payments.', 'Technical data: the hosting service automatically records some data (such as IP address, date and time, page requested) for security and correct operation.']],
+      ['Why I use it and on what legal basis', ['To answer your request and prepare the rental agreement: steps taken at your request before a contract and performance of the contract (art. 6.1.b GDPR), and the consent you give in the form (art. 6.1.a).', 'To meet legal obligations, such as tax ones (art. 6.1.c).', 'To keep the website secure: legitimate interest (art. 6.1.f).']],
+      ['Reviews', ['I publish a guest’s review only with their consent, with name or initials, country, period of stay, text and rating if given (art. 6.1.a GDPR).', 'You can withdraw your consent at any time: write to me and I will remove the review.']],
+      ['Who receives the data', ['Formspree, Inc. (USA), which receives the form and forwards it to my email.', 'Microsoft 365, the email service where the messages are stored.', 'Vercel Inc. (USA), the hosting service of the website.', 'WhatsApp (Meta), only if you choose to write to me on WhatsApp.', 'Where data leave the European Union, the transfer relies on the safeguards that the providers declare to adopt (for example the EU-US Data Privacy Framework or the standard contractual clauses). I do not sell the data and I do not use it for advertising.']],
+      ['How long I keep it', ['Requests that do not lead to a rental: as long as needed to answer and, as a rule, no longer than 12 months after the last contact.', 'If a rental follows: for the periods required by law (for example 10 years for accounting documents).', 'Reviews: as long as they are published or until you withdraw your consent.']],
+      ['Cookies and third-party content', ['The page uses no advertising or profiling cookies. To count visits it uses Vercel Web Analytics, which sets no cookies and records only anonymous information (page viewed, country, type of browser and device, referring site): legitimate interest in understanding how the page is used (art. 6.1.f GDPR).', 'The OpenStreetMap map and the Google Fonts typefaces load together with the page, so those providers receive your IP address. The link to Google Maps sends data to Google only after you click.']],
+      ['Your rights', ['You can ask me to access your data, correct it, delete it, limit or object to its use, receive it in a portable format, and you can withdraw your consent without affecting what was done before.', 'You have the right to lodge a complaint with the Italian data protection authority (Garante per la protezione dei dati personali, www.garanteprivacy.it).', 'Giving the data is optional, but without name, email and message I cannot answer you through the form. There is no automated decision-making or profiling.']],
+    ],
+  }
+};
+const T = testi[lang];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{T.title}</title>
+  <meta name="description" content={T.desc} />
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+  <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', function (event) { try { if (localStorage.getItem('va-disable')) return null; } catch (e) {} return event; });</script>
+  <script is:inline defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a href={T.home}>← {T.back}</a>
+    <a href={T.other} hreflang={T.otherLang} lang={T.otherLang}>{T.otherLabel}</a>
+  </header>
+  <main class="wrap">
+    <h1>{T.h1}</h1>
+    <p class="upd">{T.upd}</p>
+    <p>{T.intro}</p>
+    {T.sec.map(([h, ps]) => (
+      <section>
+        <h2>{h}</h2>
+        {(ps as string[]).map((x) => <p>{x}</p>)}
+      </section>
+    ))}
+    <div class="box">
+      <h2>{T.contr}</h2>
+      <p>Pietro Noli<br />{T.mail}: <a href="mailto:pietro@pietronoli.it">pietro@pietronoli.it</a><br />{T.phone}: <a href="tel:+393355659346">+39 335 56 59 346</a></p>
+    </div>
+  </main>
+</body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'DM Sans', -apple-system, 'Segoe UI', sans-serif; color: #12303b; background: #fbf6ec; line-height: 1.65; font-size: 17px; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 0 1.4rem; }
+  header.wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; padding-top: 1.4rem; font-weight: 600; }
+  a { color: #0e7490; }
+  h1, h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; line-height: 1.15; color: #0b4f66; }
+  h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 2rem 0 0.3rem; }
+  h2 { font-size: 1.3rem; margin: 2rem 0 0.5rem; }
+  p { margin: 0 0 0.7rem; }
+  .upd { font-size: 0.9rem; color: #52707b; }
+  main { padding-bottom: 4rem; }
+  .box { background: #fff; border: 1px solid #cfe5ec; border-radius: 18px; padding: 0.2rem 1.4rem 0.8rem; margin-top: 2rem; }
+  .box h2 { margin-top: 1rem; }
+</style>

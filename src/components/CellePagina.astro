@@ -697,7 +697,7 @@ if (veraRec.length) {
               <figure class="review">
                 {r.stelle && <div class="stars" role="img" aria-label={`${r.stelle}/5`}>{'★'.repeat(r.stelle)}{'☆'.repeat(5 - r.stelle)}</div>}
                 <blockquote>{en ? r.en : r.it}</blockquote>
-                <figcaption><b>{r.autore}</b>{r.paese && <span> · {r.paese}</span>}{r.soggiorno && <span class="when"> — {t.revStay} {r.soggiorno}</span>}</figcaption>
+                <figcaption><b>{r.autore}</b>{r.paese && <span> · {en ? r.paeseEn ?? r.paese : r.paese}</span>}{r.soggiorno && <span class="when"> — {t.revStay} {en ? r.soggiornoEn ?? r.soggiorno : r.soggiorno}</span>}</figcaption>
               </figure>
             ))}
           </div>
