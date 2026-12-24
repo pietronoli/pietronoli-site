@@ -7,6 +7,7 @@ export interface Corso {
   durata: string;
   descrizione?: string;
   target?: string;
+  prerequisiti?: string;
   esame?: string;
   notaDocente?: string;
   argomenti: string[];
@@ -20,9 +21,9 @@ export interface AreaCorsi {
 }
 
 const targetPowerPlatform =
-  'Utenti finali o sviluppatori, con buone competenze in informatica.';
+  'Utenti finali o sviluppatori, con nozioni di base di informatica.';
 const targetPowerBI =
-  'Utenti finali o creatori di report, con buone competenze in informatica, che desiderano creare report sofisticati.';
+  'Utenti finali o creatori di report, con nozioni di base di informatica, che desiderano creare report sofisticati.';
 
 export const aree: AreaCorsi[] = [
   {
@@ -32,11 +33,12 @@ export const aree: AreaCorsi[] = [
     corsi: [
       {
         titolo: 'AI-901 — Fondamenti di Intelligenza Artificiale con Azure AI',
-        durata: '1 giorno (7 ore)',
+        prerequisiti: 'Nozioni di base di informatica. Sono utili i primi elementi di programmazione in Python e i concetti di base del cloud.',
+        durata: '1 giorno',
         descrizione:
-          'Introduzione ai concetti fondamentali dell\'intelligenza artificiale e ai principali servizi di AI di Microsoft Azure. È un corso trasversale, senza programmazione: l\'obiettivo non è sviluppare modelli complessi, ma capire che cosa può fare l\'AI e come usarla tramite i servizi Microsoft.',
+          'Introduzione ai concetti fondamentali dell\'intelligenza artificiale e ai principali servizi di AI di Microsoft Azure. È il punto di partenza per chi vuole sviluppare soluzioni di AI: spiega che cosa può fare l\'AI e come usarla tramite i servizi Microsoft, senza arrivare alla creazione di modelli complessi.',
         target:
-          'Principianti assoluti nel campo dell\'AI, figure non tecniche (business analyst, marketing, vendite, manager), studenti e professionisti che vogliono una base sull\'AI, IT generalisti che vogliono capire le capacità AI di Azure prima di approfondire corsi più tecnici.',
+          'Chi è all\'inizio di un percorso tecnico nell\'AI (studenti, IT generalisti, sviluppatori) e vuole una base sui servizi AI di Azure prima di approfondire corsi più avanzati.',
         esame: 'AI-901 (Microsoft Azure AI Fundamentals)',
         notaDocente: 'Ho superato l\'esame AI-900.',
         argomenti: [
@@ -50,6 +52,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'AI-103 — App e agenti AI con Microsoft Foundry',
+        prerequisiti: 'Esperienza di programmazione in Python e nell\'uso di API e SDK.',
         durata: '3 giorni',
         descrizione:
           'Corso per progettare e sviluppare applicazioni e agenti di intelligenza artificiale con Microsoft Foundry, la piattaforma Microsoft per le applicazioni AI.',
@@ -83,6 +86,7 @@ export const aree: AreaCorsi[] = [
     corsi: [
       {
         titolo: 'Power BI completo (base + avanzato)',
+        prerequisiti: 'Nozioni di base di informatica. È utile conoscere data warehouse, data mart e star schema.',
         durata: '4 giorni (durata standard)',
         descrizione:
           'Corso per la modellazione dei dati e la creazione e condivisione di report con Microsoft Power BI: l\'intero percorso, dal primo progetto alle funzionalità avanzate.',
@@ -113,6 +117,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Power BI base',
+        prerequisiti: 'Nozioni di base di informatica. È utile conoscere data warehouse, data mart e star schema.',
         durata: '3 giorni',
         descrizione:
           'Corso base per la modellazione dei dati e la creazione e condivisione di report con Microsoft Power BI.',
@@ -138,6 +143,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Power BI avanzato',
+        prerequisiti: 'Corso Power BI base o esperienza equivalente. È utile conoscere data warehouse, data mart e star schema.',
         durata: '1,5 giorni',
         descrizione:
           'Corso avanzato che completa il corso base: interattività, sicurezza dei dati, ottimizzazione e strumenti esterni.',
@@ -155,6 +161,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Power Automate',
+        prerequisiti: 'Nozioni di base di informatica.',
         durata: '1 giorno',
         descrizione:
           'Corso per la creazione e la configurazione di flussi di lavoro automatici in Microsoft Power Automate.',
@@ -170,6 +177,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Power Apps',
+        prerequisiti: 'Nozioni di base di informatica.',
         durata: '1 giorno',
         descrizione:
           'Corso per la creazione e la configurazione di applicazioni low-code (cioè con poco o nessun codice) in Microsoft Power Apps.',
@@ -192,11 +200,12 @@ export const aree: AreaCorsi[] = [
     corsi: [
       {
         titolo: 'Reporting base',
+        prerequisiti: 'Nozioni di base di informatica.',
         durata: '3 giorni',
         descrizione:
           'Corso per utenti finali per la creazione di report sofisticati (multi-pagina, multi-query, multi-lingua e multi-fonte dati) con lo strumento professionale “Reporting” (ex Report Studio).',
         target:
-          'Utenti finali o creatori di report, con solide competenze in informatica, che desiderano creare report sofisticati e professionali.',
+          'Utenti finali o creatori di report, con nozioni di base di informatica, che desiderano creare report sofisticati e professionali.',
         argomenti: [
           'Portale Cognos Analytics – Introduzione',
           'Portale Cognos Analytics – Utilizzo dei contenuti del portale',
@@ -217,16 +226,18 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Reporting avanzato',
+        prerequisiti: 'Corso Reporting base o esperienza equivalente nella creazione di report.',
         durata: '1 giorno',
         argomenti: [],
       },
       {
         titolo: 'Framework Manager',
+        prerequisiti: 'Conoscenza di database, SQL e star schema. È consigliato il corso Reporting base.',
         durata: '4 giorni',
         descrizione:
           'Corso per modellatori di metadati per la creazione di pacchetti di dati (package, di tipo relazionale o dimensionale) utili agli utenti finali per la creazione di report con gli strumenti IBM Cognos.',
         target:
-          'Modellatori di metadati con avanzate competenze in informatica e buone conoscenze dei concetti base di database e data-warehousing.',
+          'Modellatori di metadati con nozioni di base di informatica e buone conoscenze dei concetti base di database e data-warehousing.',
         argomenti: [
           'Introduzione a Framework Manager',
           'Creazione progetto e import metadati',
@@ -251,11 +262,12 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Data Module',
+        prerequisiti: 'Nozioni di base di informatica.',
         durata: '0,5 giorni',
         descrizione:
           'Corso per modellatori di metadati per la creazione di moduli di dati utili agli utenti finali per la creazione di report con IBM Cognos Analytics Reporting.',
         target:
-          'Modellatori di metadati con avanzate competenze in informatica e buone conoscenze dei concetti base di database e data-warehousing.',
+          'Modellatori di metadati con nozioni di base di informatica.',
         argomenti: [
           'Introduzione a Cognos Data Module e preparazione dei dati',
           'Creazione di join e creazione di un data module',
@@ -263,6 +275,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Dashboard',
+        prerequisiti: 'Nozioni di base di informatica.',
         durata: '0,5 giorni',
         descrizione:
           'Corso per creatori di dashboard per la creazione di semplici cruscotti aziendali.',
@@ -275,6 +288,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Query Studio',
+        prerequisiti: 'Nozioni di base di informatica.',
         durata: '0,5 giorni',
         descrizione:
           'Corso per utenti finali sull\'uso dello strumento Query Studio per la creazione di report semplici e interrogazioni ad-hoc.',
@@ -289,6 +303,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Analysis Studio',
+        prerequisiti: 'Nozioni di base di informatica.',
         durata: '1 giorno',
         descrizione:
           'Corso per utenti finali sull’uso dello strumento IBM Cognos Analysis Studio, per la creazione di semplici report a campi incrociati o con grafici essenziali, per l’analisi e l’esplorazione dei dati multidimensionali.',

@@ -39,7 +39,7 @@ const { L, u } = i18n(lang);
           Le istruzioni per attivarlo sono nella guida DEPLOY.md, sezione "Attivare il
           modulo di contatto".
         -->
-        <form action={`https://formspree.io/f/${formspreeId}`} method="POST" class="panel" style="display:grid; gap:1rem;">
+        <form id="richiesta" data-messaggio={L("Vorrei informazioni sul corso «{corso}».", "I would like information about the course “{corso}”.")} action={`https://formspree.io/f/${formspreeId}`} method="POST" class="panel" style="display:grid; gap:1rem;">
           <div>
             <label for="nome" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Nome", "Name")}</label>
             <input id="nome" name="nome" type="text" required style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
@@ -57,7 +57,7 @@ const { L, u } = i18n(lang);
             <select id="tipo" name="tipo" style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;">
               <option>{L("Progetto AI", "AI project")}</option>
               <option>{L("Consulenza BI", "BI consulting")}</option>
-              <option>{L("Formazione", "Training")}</option>
+              <option id="tipo-formazione">{L("Formazione", "Training")}</option>
               <option>{L("Altro", "Other")}</option>
             </select>
           </div>
@@ -75,3 +75,17 @@ const { L, u } = i18n(lang);
     </div>
   </section>
 </Base>
+
+<style>
+  form[id] { scroll-margin-top: 6rem; }
+</style>
+
+<script>
+  // Se si arriva da "Richiedi questo corso", il tipo di richiesta e il messaggio sono già compilati.
+  const corso = new URLSearchParams(location.search).get('corso');
+  const modulo = document.getElementById('richiesta');
+  if (corso && modulo) {
+    (document.getElementById('tipo-formazione') as HTMLOptionElement).selected = true;
+    (document.getElementById('messaggio') as HTMLTextAreaElement).value = modulo.dataset.messaggio!.replace('{corso}', () => corso);
+  }
+</script>

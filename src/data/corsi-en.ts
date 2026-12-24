@@ -1,9 +1,9 @@
 // Versione inglese del catalogo (stessa struttura di corsi.ts: se cambi un corso, aggiorna anche qui).
 import type { AreaCorsi } from './corsi';
 
-const targetPowerPlatform = 'End users or developers with good IT skills.';
-const targetPowerBI = 'End users or report creators with good IT skills who want to build sophisticated reports.';
-const targetModelers = 'Metadata modellers with advanced IT skills and a good knowledge of basic database and data warehousing concepts.';
+const targetPowerPlatform = 'End users or developers with basic IT knowledge.';
+const targetPowerBI = 'End users or report creators with basic IT knowledge who want to build sophisticated reports.';
+const targetModelers = 'Metadata modellers with basic IT knowledge and a good knowledge of basic database and data warehousing concepts.';
 const argomentiBase = [
   'Power BI overview',
   'Connecting to a data source',
@@ -30,11 +30,12 @@ export const aree: AreaCorsi[] = [
     corsi: [
       {
         titolo: 'AI-901 — Artificial Intelligence Fundamentals with Azure AI',
-        durata: '1 day (7 hours)',
+        prerequisiti: 'Basic IT knowledge. Some Python programming and basic cloud concepts are helpful.',
+        durata: '1 day',
         descrizione:
-          'Introduction to the fundamental concepts of artificial intelligence and to the main Microsoft Azure AI services. A cross-functional course with no programming: the goal is not to develop complex models, but to understand what AI can do and how to use it through Microsoft services.',
+          'Introduction to the fundamental concepts of artificial intelligence and to the main Microsoft Azure AI services. It is the starting point for those who want to build AI solutions: it explains what AI can do and how to use it through Microsoft services, without going as far as building complex models.',
         target:
-          'Absolute beginners in AI, non-technical roles (business analysts, marketing, sales, managers), students and professionals who want a grounding in AI, IT generalists who want to understand Azure AI capabilities before moving on to more technical courses.',
+          'People at the start of a technical path in AI (students, IT generalists, developers) who want a grounding in Azure AI services before moving on to more advanced courses.',
         esame: 'AI-901 (Microsoft Azure AI Fundamentals)',
         notaDocente: 'I have passed the AI-900 exam.',
         argomenti: [
@@ -48,6 +49,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'AI-103 — AI apps and agents with Microsoft Foundry',
+        prerequisiti: 'Experience programming in Python and using APIs and SDKs.',
         durata: '3 days',
         descrizione:
           'Course on designing and developing artificial intelligence applications and agents with Microsoft Foundry, the Microsoft platform for AI applications.',
@@ -81,6 +83,7 @@ export const aree: AreaCorsi[] = [
     corsi: [
       {
         titolo: 'Power BI complete (beginner + advanced)',
+        prerequisiti: 'Basic IT knowledge. Familiarity with data warehouses, data marts and star schemas is helpful.',
         durata: '4 days (standard length)',
         descrizione:
           'Data modelling, report creation and sharing with Microsoft Power BI: the whole path, from the first project to advanced features.',
@@ -97,6 +100,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Power BI for beginners',
+        prerequisiti: 'Basic IT knowledge. Familiarity with data warehouses, data marts and star schemas is helpful.',
         durata: '3 days',
         descrizione: 'Introductory course on data modelling and on creating and sharing reports with Microsoft Power BI.',
         target: targetPowerBI,
@@ -105,6 +109,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Advanced Power BI',
+        prerequisiti: 'Power BI for beginners course or equivalent experience. Familiarity with data warehouses, data marts and star schemas is helpful.',
         durata: '1.5 days',
         descrizione:
           'Advanced course that completes the beginner course: interactivity, data security, optimisation and external tools.',
@@ -122,6 +127,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Power Automate',
+        prerequisiti: 'Basic IT knowledge.',
         durata: '1 day',
         descrizione: 'Course on creating and configuring automated workflows in Microsoft Power Automate.',
         target: targetPowerPlatform + ' For those who want to create workflows.',
@@ -136,6 +142,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Power Apps',
+        prerequisiti: 'Basic IT knowledge.',
         durata: '1 day',
         descrizione: 'Course on creating and configuring low-code applications (with little or no code) in Microsoft Power Apps.',
         target: targetPowerPlatform + ' For those who want to build applications quickly.',
@@ -157,10 +164,11 @@ export const aree: AreaCorsi[] = [
     corsi: [
       {
         titolo: 'Reporting fundamentals',
+        prerequisiti: 'Basic IT knowledge.',
         durata: '3 days',
         descrizione:
           'Course for end users on building sophisticated reports (multi-page, multi-query, multilingual and multi-source) with the professional “Reporting” tool (formerly Report Studio).',
-        target: 'End users or report creators with solid IT skills who want to build sophisticated, professional reports.',
+        target: 'End users or report creators with basic IT knowledge who want to build sophisticated, professional reports.',
         argomenti: [
           'Cognos Analytics portal – Introduction',
           'Cognos Analytics portal – Using portal content',
@@ -179,9 +187,10 @@ export const aree: AreaCorsi[] = [
           'Cognos Report Studio – Report distribution through bursting',
         ],
       },
-      { titolo: 'Advanced reporting', durata: '1 day', argomenti: [] },
+      { titolo: 'Advanced reporting', prerequisiti: 'Reporting fundamentals course or equivalent report authoring experience.', durata: '1 day', argomenti: [] },
       {
         titolo: 'Framework Manager',
+        prerequisiti: 'Knowledge of databases, SQL and star schemas. The Reporting fundamentals course is recommended.',
         durata: '4 days',
         descrizione:
           'Course for metadata modellers on creating data packages (relational or dimensional) that end users can use to build reports with IBM Cognos tools.',
@@ -210,14 +219,16 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Data Module',
+        prerequisiti: 'Basic IT knowledge.',
         durata: '0.5 days',
         descrizione:
           'Course for metadata modellers on creating data modules that end users can use to build reports with IBM Cognos Analytics Reporting.',
-        target: targetModelers,
+        target: 'Metadata modellers with basic IT knowledge.',
         argomenti: ['Introduction to Cognos Data Module and data preparation', 'Creating joins and building a data module'],
       },
       {
         titolo: 'Dashboard',
+        prerequisiti: 'Basic IT knowledge.',
         durata: '0.5 days',
         descrizione: 'Course for dashboard creators on building simple business dashboards.',
         target: 'Dashboard creators with limited IT skills.',
@@ -225,6 +236,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Query Studio',
+        prerequisiti: 'Basic IT knowledge.',
         durata: '0.5 days',
         descrizione: 'Course for end users on Query Studio, to create simple reports and ad-hoc queries.',
         target: 'End users with limited IT skills.',
@@ -232,6 +244,7 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Analysis Studio',
+        prerequisiti: 'Basic IT knowledge.',
         durata: '1 day',
         descrizione:
           'Course for end users on IBM Cognos Analysis Studio, to create simple crosstab reports or basic charts for analysing and exploring multidimensional data.',

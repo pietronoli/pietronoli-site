@@ -10,8 +10,24 @@ const aree = lang === 'en' ? areeEn : areeIt;
 
 // Indirizzo interno di ogni scheda, ricavato dal titolo (es. "Power BI base" -> "corso-power-bi-base").
 // Serve ai link dell'indice in alto.
+const materiale = [
+  L('Slides presentate dal docente;', 'Slides presented by the trainer;'),
+  L('Manuale Pdf con la raccolta delle slides, fornito agli studenti;', 'PDF manual collecting the slides, provided to students;'),
+  L('Demo svolte dal docente;', 'Demos performed by the trainer;'),
+  L('Esercizi in autonomia;', 'Independent exercises;'),
+  L('Quiz di auto-valutazione;', 'Self-assessment quizzes;'),
+  L('Prova pratica finale;', 'Final practical test;'),
+  L('Attestato di completamento del corso;', 'Certificate of course completion;'),
+  L('Valutazione finale del corso e del trainer.', 'Final evaluation of the course and the trainer.'),
+];
+
 const ancora = (titolo: string) =>
   'corso-' + titolo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Link alla pagina Contatti con il nome del corso: il modulo lo scrive da solo nel messaggio.
+// Per i corsi IBM si aggiunge il nome del prodotto, perché "Reporting base" da solo non è chiaro.
+const richiesta = (titolo: string, areaId: string) =>
+  `${u('/contatti')}?corso=${encodeURIComponent(areaId === 'ibm-cognos' ? `${titolo} (IBM Cognos Analytics)` : titolo)}#richiesta`;
 ---
 
 <Base
@@ -67,15 +83,17 @@ const ancora = (titolo: string) =>
 
           <div class="corsi-lista">
             {area.corsi.map((c) => (
-              <article class="panel corso" id={ancora(c.titolo)}>
-                <div class="corso-testa">
+              <details class="panel corso" id={ancora(c.titolo)}>
+                <summary class="corso-testa">
                   <h3>{c.titolo}</h3>
                   <span class="mono corso-durata">{c.durata}</span>
-                </div>
+                </summary>
                 {c.descrizione && <p class="corso-testo">{c.descrizione}</p>}
                 {c.target && <p class="corso-testo"><strong>{L("A chi è rivolto.", "Who it is for.")}</strong> {c.target}</p>}
+                {c.prerequisiti && <p class="corso-testo"><strong>{L("Prerequisiti.", "Prerequisites.")}</strong> {c.prerequisiti}</p>}
                 {c.esame && <p class="corso-esame">{L("Prepara all'esame di certificazione", "Prepares for the certification exam")} <strong>{c.esame}</strong>.</p>}
                 {c.notaDocente && <p class="corso-testo">{c.notaDocente}</p>}
+                <div class="corso-piede">
                 {c.argomenti.length > 0 && (
                   <details class="corso-prog">
                     <summary>{L("Vedi il programma", "See the syllabus")}</summary>
@@ -84,7 +102,11 @@ const ancora = (titolo: string) =>
                     </ol>
                   </details>
                 )}
-              </article>
+                <p class="corso-azione">
+                  <a class="btn btn--solid" href={richiesta(c.titolo, area.id)}>{L("Richiedi questo corso", "Request this course")}</a>
+                </p>
+                </div>
+              </details>
             ))}
 
           </div>
@@ -92,6 +114,21 @@ const ancora = (titolo: string) =>
       </section>
     </>
   ))}
+
+  <hr class="hairline" />
+
+  <section id="materiale" class="section" aria-labelledby="materiale-titolo">
+    <div class="wrap" style="max-width:900px;">
+      <h2 id="materiale-titolo">{L("Il materiale dei corsi", "Course materials")}</h2>
+      <p style="margin-top:0.8rem; color:var(--text-secondary);">{L("Il materiale dei miei corsi è solitamente il seguente:", "My courses usually include the following material:")}</p>
+      <ul class="materiale">
+        {materiale.map((voce) => <li>{voce}</li>)}
+      </ul>
+      <p style="margin-top:1.4rem; color:var(--text-secondary); font-size:0.95rem;">
+        {L("Resta inteso che il materiale didattico utilizzato durante il corso costituisce opera dell'ingegno dell’istruttore ed è parte del patrimonio professionale dello stesso. Salvo diverso accordo scritto, il materiale non viene ceduto in proprietà al Committente.", "It is understood that the teaching material used during the course is an intellectual work of the instructor and part of their professional assets. Unless otherwise agreed in writing, ownership of the material is not transferred to the Client.")}
+      </p>
+    </div>
+  </section>
 
   <section class="section--ink section">
     <div class="wrap" style="text-align:center;">
@@ -104,26 +141,50 @@ const ancora = (titolo: string) =>
   </section>
 </Base>
 
+<script>
+  // Le schede partono chiuse: quando si arriva a un corso dall'indice (o da un link diretto) la sua scheda si apre.
+  const apri = (hash: string) => {
+    const scheda = document.getElementById(hash.slice(1));
+    if (scheda instanceof HTMLDetailsElement) scheda.open = true;
+  };
+  document.querySelectorAll<HTMLAnchorElement>('.indice a').forEach((a) => a.addEventListener('click', () => apri(a.hash)));
+  window.addEventListener('hashchange', () => apri(location.hash));
+  apri(location.hash);
+</script>
+
 <style>
   .corsi-lista { display: grid; gap: 1.2rem; margin-top: 2rem; }
-  .corso-testa { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
-  .corso-testa h3 { margin: 0; }
+  .corso-testa { display: flex; align-items: baseline; gap: 1rem; cursor: pointer; list-style: none; }
+  .corso-testa::-webkit-details-marker { display: none; }
+  .corso-testa::after { content: '+'; color: var(--signal-blue); font-size: 1.4rem; line-height: 1; width: 1rem; text-align: center; }
+  .corso[open] > .corso-testa { margin-bottom: 0.7rem; }
+  .corso[open] > .corso-testa::after { content: '−'; }
+  .corso-testa:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 3px; border-radius: 4px; }
+  /* Instrument Serif è un carattere stretto: in questa pagina titoli e nomi dei corsi sono un po' più larghi. */
+  h1, h2 { letter-spacing: 0.06em; }
+  .corso-testa h3 { margin: 0; flex: 1; font-size: 1.7rem; letter-spacing: 0.06em; }
   .corso-durata { color: var(--signal-cyan); font-size: 0.85rem; white-space: nowrap; }
   .corso-testo { color: var(--text-secondary); margin: 0.5rem 0 0; }
   .corso-testo strong { color: var(--text-primary); font-weight: 500; }
   .corso-esame { margin: 0.9rem 0 0; color: var(--text-primary); }
   .corso-esame strong { color: var(--signal-blue); font-weight: 500; }
-  .corso-prog { margin-top: 1rem; border-top: 0.5px solid var(--line); padding-top: 0.8rem; }
-  .corso-prog summary { cursor: pointer; color: var(--signal-blue); font-size: 0.95rem; }
+  /* Riga in fondo alla scheda: "Vedi il programma" a sinistra, pulsante di richiesta a destra.
+     Il pulsante è posizionato sopra la riga, così il programma aperto usa tutta la larghezza. */
+  .corso-piede { position: relative; margin-top: 1rem; border-top: 0.5px solid var(--line); padding-top: 0.8rem; min-height: 3.3rem; }
+  .corso-prog summary { width: fit-content; line-height: 2.5rem; cursor: pointer; color: var(--signal-blue); font-size: 0.95rem; }
   .corso-prog summary:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 3px; border-radius: 4px; }
   .corso-prog ol { margin: 0.8rem 0 0; padding-left: 1.3rem; color: var(--text-secondary); display: grid; gap: 0.3rem; columns: 2; column-gap: 2rem; }
   .corso-prog li { break-inside: avoid; }
   /* Nelle schede il testo occupa tutta la larghezza (di norma i paragrafi si fermano a 64 caratteri). */
   .corso p { max-width: none; }
+  .corso-azione { position: absolute; top: 0.8rem; right: 0; }
+  @media (max-width: 560px) { .corso-azione { position: static; margin-top: 0.8rem; } }
+  .corso-azione .btn { font-size: 0.88rem; padding: 0.55rem 1rem; }
   .corsi-salti { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.4rem; }
-  section[id], article[id] { scroll-margin-top: 6rem; }
+  section[id], details[id] { scroll-margin-top: 6rem; }
   .indice { display: grid; gap: 1.6rem; margin-top: 1.6rem; }
   .indice ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+  .materiale { margin: 1rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
   .indice a { color: var(--signal-blue); text-underline-offset: 3px; }
   @media (max-width: 700px) { .corso-prog ol { columns: 1; } }
 </style>
