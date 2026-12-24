@@ -4,6 +4,82 @@ import { i18n, type Lang } from '../../i18n';
 
 const { lang = 'it' } = Astro.props as { lang?: Lang };
 const { L, u } = i18n(lang);
+
+// I tre passi di un progetto AI.
+const passiAI = [
+  {
+    titolo: L('1. Valutazione', '1. Evaluation'),
+    voci: [
+      L("Assessment di maturità dati per progetti AI", "Data maturity assessment for AI projects"),
+      L("Prototipi di agenti AI sui dati aziendali, per verificarne l'utilità prima di investire", "AI agent prototypes on company data, to test their value before investing"),
+    ],
+  },
+  {
+    titolo: L('2. Integrazione', '2. Integration'),
+    voci: [
+      L("Integrazione Copilot su modelli semantici Power BI", "Copilot integration on Power BI semantic models"),
+      L("Interrogazione in linguaggio naturale (NL2DAX) su dati aziendali", "Natural-language querying (NL2DAX) on company data"),
+    ],
+  },
+  {
+    titolo: L('3. Adozione', '3. Adoption'),
+    voci: [
+      L("Formazione dei team interni su AI applicata alla BI", "Training of internal teams on AI applied to BI"),
+    ],
+  },
+];
+// Le aree della formazione.
+const areeFormazione = [
+  {
+    titolo: 'IBM Cognos Analytics',
+    voci: [
+      L('Corsi certificati IBM Cognos', 'Certified IBM Cognos courses'),
+      L('Oltre 30 diversi titoli disponibili', 'Over 30 different titles available'),
+    ],
+  },
+  {
+    titolo: L('Microsoft Power BI e AI', 'Microsoft Power BI and AI'),
+    voci: [
+      L("Corsi Power BI, dal livello base all'avanzato", "Power BI courses, from beginner to advanced"),
+      L("Formazione AI applicata alla BI aziendale", "Training on AI applied to business intelligence"),
+    ],
+  },
+  {
+    titolo: L('Percorsi', 'Programmes'),
+    voci: [
+      L("Percorsi su misura per system integrator", "Tailored programmes for system integrators"),
+      L("Corsi propedeutici alla certificazione", "Courses preparing for certification"),
+    ],
+  },
+];
+// Le tre fasi della consulenza BI, nell'ordine di un progetto.
+const fasi = [
+  {
+    titolo: L('1. Assessment', '1. Assessment'),
+    voci: [
+      L('Valutazione di punti di forza e debolezze', 'Evaluation of strengths and weaknesses'),
+      L('Individuazione di anomalie progettuali', 'Detection of design flaws'),
+      L('Proposte per ridurre i costi di gestione', 'Proposals to reduce running costs'),
+    ],
+  },
+  {
+    titolo: L('2. Sviluppo progettuale', '2. Project development'),
+    voci: [
+      L('Analisi e sviluppo di interi progetti', 'Analysis and development of entire projects'),
+      L('Installazione e implementazione', 'Installation and implementation'),
+      L('Ottimizzazione delle performance e tuning', 'Performance optimisation and tuning'),
+      L('Migrazioni e upgrade di versione', 'Migrations and version upgrades'),
+    ],
+  },
+  {
+    titolo: L('3. Supporto tecnico', '3. Technical support'),
+    voci: [
+      L('Risoluzione dei problemi sui sistemi in produzione', 'Troubleshooting of systems in production'),
+      L('Aiuto agli utenti finali', 'Help for end users'),
+      L('Manutenzione', 'Maintenance'),
+    ],
+  },
+];
 ---
 
 <Base
@@ -14,7 +90,7 @@ const { L, u } = i18n(lang);
   <section class="section">
     <div class="wrap" style="max-width:760px;">
       <p class="eyebrow">{L("Servizi", "Services")}</p>
-      <h1>{L("Come possiamo lavorare insieme.", "How we can work together.")}</h1>
+      <h1>{L("Tre modi di lavorare insieme.", "Three ways of working together.")}</h1>
       <p style="margin-top:1rem; color:var(--text-secondary); font-size:1.1rem;">
         {L("Consulenza diretta per aziende, formazione certificata per team e system integrator, o un progetto AI costruito sopra alla BI che hai già in produzione.", "Direct consulting for companies, certified training for teams and system integrators, or an AI project built on the BI you already run in production.")}
       </p>
@@ -24,22 +100,25 @@ const { L, u } = i18n(lang);
   <hr class="hairline" />
 
   <section id="ai-enablement" class="section">
-    <div class="wrap grid grid--2" style="align-items:start;">
-      <div>
-        <p class="eyebrow">{L("Nuovo focus", "New focus")}</p>
-        <h2>AI enablement</h2>
-      </div>
-      <div>
-        <p style="color:var(--text-secondary); margin-bottom:1rem;">
+    <div class="wrap">
+      <div class="grid grid--2 testata" style="align-items:start;">
+        <div>
+          <p class="eyebrow">{L("Nuovo focus", "New focus")}</p>
+          <h2>AI enablement</h2>
+        </div>
+        <p style="color:var(--text-secondary);">
           {L("Aiuto le aziende a portare l'AI sopra alla propria infrastruttura BI: Copilot aziendale, agenti e interrogazione in linguaggio naturale sui modelli semantici Power BI già esistenti. Non si riparte da zero — si costruisce su dati e modelli già affidabili.", "I help companies bring AI on top of their BI infrastructure: enterprise Copilot, agents and natural-language querying on existing Power BI semantic models. No starting over — you build on data and models you already trust.")}
         </p>
-        <ul style="color:var(--text-secondary); padding-left:1.1rem; display:grid; gap:0.4rem;">
-          <li>{L("Assessment di maturità dati per progetti AI", "Data maturity assessment for AI projects")}</li>
-          <li>{L("Integrazione Copilot su modelli semantici Power BI", "Copilot integration on Power BI semantic models")}</li>
-          <li>{L("Interrogazione in linguaggio naturale (NL2DAX) su dati aziendali", "Natural-language querying (NL2DAX) on company data")}</li>
-          <li>{L("Formazione dei team interni su AI applicata alla BI", "Training of internal teams on AI applied to BI")}</li>
-          <li>{L("Prototipi di agenti AI sui dati aziendali, per verificarne l'utilità prima di investire", "AI agent prototypes on company data, to test their value before investing")}</li>
-        </ul>
+      </div>
+      <div class="fasi">
+        {passiAI.map((f) => (
+          <div class="panel">
+            <h3>{f.titolo}</h3>
+            <ul>
+              {f.voci.map((v) => <li>{v}</li>)}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -47,109 +126,56 @@ const { L, u } = i18n(lang);
   <hr class="hairline" />
 
   <section id="bi-consulting" class="section">
-    <div class="wrap grid grid--2" style="align-items:start;">
-      <div>
-        <p class="eyebrow">{L("Eredità", "Heritage")}</p>
-        <h2>BI consulting & development</h2>
-      </div>
-      <div>
-        <p style="color:var(--text-secondary); margin-bottom:1rem;">
-          {L("Analisi, installazione, implementazione, tuning e manutenzione su IBM Cognos e Power BI. Lavoro sia in modalità time & material sia assumendomi la responsabilità di interi progetti a corpo.", "Analysis, installation, implementation, tuning and maintenance on IBM Cognos and Power BI. I work both on a time & material basis and by taking responsibility for entire fixed-price projects.")}
+    <div class="wrap">
+      <div class="grid grid--2 testata" style="align-items:start;">
+        <div>
+          <p class="eyebrow">{L("Eredità", "Heritage")}</p>
+          <h2>BI consulting & development</h2>
+        </div>
+        <p style="color:var(--text-secondary);">
+          {L("Analisi, sviluppo e assistenza su IBM Cognos e Power BI. Lavoro sia in modalità time & material sia assumendomi la responsabilità di interi progetti a corpo.", "Analysis, development and support on IBM Cognos and Power BI. I work both on a time & material basis and by taking responsibility for entire fixed-price projects.")}
         </p>
-        <ul style="color:var(--text-secondary); padding-left:1.1rem; display:grid; gap:0.4rem;">
-          <li>{L("Analisi e sviluppo di interi progetti", "Analysis and development of entire projects")}</li>
-          <li>{L("Individuazione di anomalie progettuali", "Detection of design flaws")}</li>
-          <li>{L("Ottimizzazione delle performance e tuning", "Performance optimisation and tuning")}</li>
-          <li>{L("Riduzione dei costi di gestione della piattaforma BI", "Reduction of BI platform running costs")}</li>
-          <li>{L("Migrazioni e upgrade di versione", "Migrations and version upgrades")}</li>
-        </ul>
       </div>
-    </div>
-  </section>
-
-  <hr class="hairline" />
-
-  <section id="supporto-tecnico" class="section">
-    <div class="wrap grid grid--2" style="align-items:start;">
-      <div>
-        <p class="eyebrow">{L("Assistenza", "Assistance")}</p>
-        <h2>{L("Supporto tecnico", "Technical support")}</h2>
+      <div class="fasi">
+        {fasi.map((f) => (
+          <div class="panel">
+            <h3>{f.titolo}</h3>
+            <ul>
+              {f.voci.map((v) => <li>{v}</li>)}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div>
-        <p style="color:var(--text-secondary); margin-bottom:1rem;">
-          {L("Per chi ha già un sistema di business intelligence in funzione: intervengo sui problemi tecnici dei progetti esistenti e affianco chi li usa ogni giorno.", "For those who already run a business intelligence system: I work on the technical problems of existing projects and support the people who use them every day.")}
-        </p>
-        <ul style="color:var(--text-secondary); padding-left:1.1rem; display:grid; gap:0.4rem;">
-          <li>{L("Risoluzione di problemi tecnici sui progetti in produzione", "Troubleshooting of technical problems in production projects")}</li>
-          <li>{L("Individuazione e correzione di anomalie", "Detection and correction of anomalies")}</li>
-          <li>{L("Aiuto agli utenti finali nell’uso e nella comprensione dei software", "Helping end users to use and understand the software")}</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <hr class="hairline" />
-
-  <section id="assessment" class="section">
-    <div class="wrap grid grid--2" style="align-items:start;">
-      <div>
-        <p class="eyebrow">{L("Valutazione", "Evaluation")}</p>
-        <h2>{L("Assessment di progetti BI", "BI project assessment")}</h2>
-      </div>
-      <div>
-        <p style="color:var(--text-secondary); margin-bottom:1rem;">
-          {L("Un assessment è la valutazione dei punti di forza e di debolezza di un progetto. È un buon punto di partenza per decidere che cosa migliorare.", "An assessment is an evaluation of the strengths and weaknesses of a project. It is a good starting point for deciding what to improve.")}
-        </p>
-        <ul style="color:var(--text-secondary); padding-left:1.1rem; display:grid; gap:0.4rem;">
-          <li>{L("Analisi delle performance", "Performance analysis")}</li>
-          <li>{L("Proposte per aumentare l’efficienza", "Proposals to increase efficiency")}</li>
-          <li>{L("Proposte per ridurre i costi di gestione", "Proposals to reduce running costs")}</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <hr class="hairline" />
-
-  <section id="pre-sales" class="section">
-    <div class="wrap grid grid--2" style="align-items:start;">
-      <div>
-        <p class="eyebrow">{L("Pre-vendita", "Sales support")}</p>
-        <h2>{L("Pre-sales", "Pre-sales")}</h2>
-      </div>
-      <div>
-        <p style="color:var(--text-secondary); margin-bottom:1rem;">
-          {L("Il pre-sales è l’attività di pre-vendita: affianco il commerciale di partner e system integrator durante le visite ai potenziali clienti e presento il software. Ho svolto più di 60 incontri di questo tipo per i software IBM Cognos.", "Pre-sales is the technical support given before a sale: I join the sales representatives of partners and system integrators when they visit potential customers, and I present the software. I have held more than 60 such meetings for IBM Cognos software.")}
-        </p>
-        <ul style="color:var(--text-secondary); padding-left:1.1rem; display:grid; gap:0.4rem;">
-          <li>{L("Presentazioni del software ai potenziali clienti", "Software presentations to potential customers")}</li>
-          <li>{L("Risposte alle domande tecniche durante la trattativa", "Answers to technical questions during negotiations")}</li>
-        </ul>
-      </div>
+      <p style="margin-top:1.4rem; max-width:none; color:var(--text-secondary);">
+        {L("Per partner e system integrator offro anche attività di pre-sales, a fianco del commerciale.", "For partners and system integrators I also offer pre-sales support, alongside the sales representative.")}
+      </p>
     </div>
   </section>
 
   <hr class="hairline" />
 
   <section id="formazione" class="section">
-    <div class="wrap grid grid--2" style="align-items:start;">
-      <div>
-        <p class="eyebrow">{L("Docenza", "Teaching")}</p>
-        <h2>{L("Formazione & training", "Training")}</h2>
-      </div>
-      <div>
-        <p style="color:var(--text-secondary); margin-bottom:1rem;">
-          {L("Oltre 420 corsi erogati, per circa 800 giornate di docenza: 360 su IBM Cognos, 60 su Power BI e altri su Power Automate e Power Apps, in più di 10 nazioni, in italiano e in inglese. Corsi disponibili in presenza o da remoto, per aziende, system integrator ed enti di formazione.", "Over 420 courses delivered, for about 800 training days: 360 on IBM Cognos, 60 on Power BI and others on Power Automate and Power Apps, in more than 10 countries, in Italian and English. Courses are available on site or remote, for companies, system integrators and training providers.")}
+    <div class="wrap">
+      <div class="grid grid--2 testata" style="align-items:start;">
+        <div>
+          <p class="eyebrow">{L("Docenza", "Teaching")}</p>
+          <h2>{L("Formazione & training", "Training")}</h2>
+        </div>
+        <p style="color:var(--text-secondary);">
+          {L("Oltre 420 corsi erogati, per circa 800 giornate di docenza, in più di 10 nazioni, in italiano e in inglese. Corsi disponibili in presenza o da remoto, per aziende, system integrator ed enti di formazione.", "Over 420 courses delivered, for about 800 training days, in more than 10 countries, in Italian and English. Courses are available on site or remote, for companies, system integrators and training providers.")}
         </p>
-        <ul style="color:var(--text-secondary); padding-left:1.1rem; display:grid; gap:0.4rem;">
-          <li>{L("Corsi certificati IBM Cognos, oltre 30 moduli", "Certified IBM Cognos courses, more than 30 modules")}</li>
-          <li>{L("Corsi Power BI, dal livello base all'avanzato", "Power BI courses, from beginner to advanced")}</li>
-          <li>{L("Formazione AI applicata alla BI aziendale", "Training on AI applied to business intelligence")}</li>
-          <li>{L("Percorsi su misura per system integrator", "Tailored programmes for system integrators")}</li>
-          <li>{L("Corsi propedeutici alla certificazione", "Courses preparing for certification")}</li>
-        </ul>
-        <p style="margin-top:1.2rem;"><a class="btn" href={u('/corsi')}>{L("Vedi il catalogo dei corsi", "See the course catalogue")}</a></p>
       </div>
+      <div class="fasi">
+        {areeFormazione.map((f) => (
+          <div class="panel">
+            <h3>{f.titolo}</h3>
+            <ul>
+              {f.voci.map((v) => <li>{v}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p style="margin-top:1.4rem;"><a class="btn" href={u('/corsi')}>{L("Vedi il catalogo dei corsi", "See the course catalogue")}</a></p>
     </div>
   </section>
 
@@ -161,3 +187,12 @@ const { L, u } = i18n(lang);
     </div>
   </section>
 </Base>
+
+<style>
+  .fasi { display: grid; gap: 1.2rem; margin-top: 2rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Titolo a sinistra, testo a destra in una colonna un po' più larga. */
+  @media (min-width: 1000px) { .testata { grid-template-columns: 465px minmax(0, 1fr); column-gap: 1.5rem; } }
+  .testata p:not(.eyebrow) { max-width: none; }
+  .fasi ul { margin: 0.8rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; color: var(--text-secondary); }
+  @media (max-width: 560px) { .fasi { grid-template-columns: minmax(0, 1fr); } }
+</style>
