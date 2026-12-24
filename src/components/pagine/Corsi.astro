@@ -36,11 +36,11 @@ const fasi = [
   },
   {
     titolo: L('Durante il corso', 'During the course'),
-    testo: L('La classe ha al massimo 10 partecipanti. Alterno spiegazioni con le slides e demo dal vivo. I partecipanti si mettono alla prova con esercizi in autonomia e quiz di auto-valutazione.', 'Classes have at most 10 participants. I alternate explanations with slides and live demos. Participants test themselves with independent exercises and self-assessment quizzes.'),
+    testo: L('Alterno spiegazioni con le slides e demo dal vivo. I partecipanti (massimo 10 per classe) si mettono alla prova con esercizi in autonomia e quiz di auto-valutazione.', 'I alternate explanations with slides and live demos. Participants (at most 10 per class) test themselves with independent exercises and self-assessment quizzes.'),
   },
   {
     titolo: L('Alla fine', 'At the end'),
-    testo: L('Si svolge una prova pratica, i partecipanti ricevono l’attestato di completamento e valutano il corso e il trainer.', 'There is a practical test, participants receive a certificate of completion and they evaluate the course and the trainer.'),
+    testo: L('Si svolge una prova pratica (se prevista), i partecipanti ricevono l’attestato di completamento e valutano il corso e il trainer.', 'There is a practical test (if planned), participants receive a certificate of completion and they evaluate the course and the trainer.'),
   },
 ];
 
@@ -215,6 +215,6 @@ const datiCorsi = {
   section[id], details[id] { scroll-margin-top: 6rem; }
   .fasi { display: grid; gap: 1.2rem; margin-top: 1.6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fasi p { color: var(--text-secondary); margin-top: 0.5rem; max-width: none; }
-  @media (max-width: 760px) { .fasi { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .fasi { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 700px) { .corso-prog ol { columns: 1; } }
 </style>
