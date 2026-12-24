@@ -687,24 +687,6 @@ if (veraRec.length) {
       </div>
     </section>
 
-    {veraRec.length > 0 && (
-      <section id="recensioni">
-        <div class="wrap">
-          <h2>{t.revH}</h2>
-          <p class="intro">{t.revIntro}</p>
-          <div class="reviews">
-            {veraRec.map((r) => (
-              <figure class="review">
-                {r.stelle && <div class="stars" role="img" aria-label={`${r.stelle}/5`}>{'★'.repeat(r.stelle)}{'☆'.repeat(5 - r.stelle)}</div>}
-                <blockquote>{en ? r.en : r.it}</blockquote>
-                <figcaption><b>{r.autore}</b>{r.paese && <span> · {en ? r.paeseEn ?? r.paese : r.paese}</span>}{r.soggiorno && <span class="when"> — {t.revStay} {en ? r.soggiornoEn ?? r.soggiorno : r.soggiorno}</span>}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-    )}
-
     {carrellata.length > 0 && (
       <section id="foto">
         <div class="wrap">
@@ -732,6 +714,24 @@ if (veraRec.length) {
               </video>
             </div>
           )}
+        </div>
+      </section>
+    )}
+
+    {veraRec.length > 0 && (
+      <section id="recensioni">
+        <div class="wrap">
+          <h2>{t.revH}</h2>
+          <p class="intro">{t.revIntro}</p>
+          <div class="reviews">
+            {veraRec.map((r) => (
+              <figure class="review">
+                {r.stelle && <div class="stars" role="img" aria-label={`${r.stelle}/5`}>{'★'.repeat(r.stelle)}{'☆'.repeat(5 - r.stelle)}</div>}
+                <blockquote>{en ? r.en : r.it}</blockquote>
+                <figcaption><b>{r.autore}</b>{r.paese && <span> · {en ? r.paeseEn ?? r.paese : r.paese}</span>}{r.soggiorno && <span class="when"> — {t.revStay} {en ? r.soggiornoEn ?? r.soggiorno : r.soggiorno}</span>}</figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
     )}
