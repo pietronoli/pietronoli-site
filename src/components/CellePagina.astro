@@ -384,12 +384,17 @@ if (veraRec.length) {
     .faq summary::after { content: '+'; font-size: 1.4rem; line-height: 1; color: var(--sea); }
     .faq details[open] summary::after { content: '−'; }
     .faq details p { margin: 0 0 1rem; color: var(--muted); }
-    .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
-    .review { margin: 0; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 1.3rem 1.4rem; }
-    .review .stars { color: var(--sun); font-size: 1.1rem; letter-spacing: 0.1em; }
-    .review blockquote { margin: 0.5rem 0 0.9rem; font-size: 1rem; color: var(--ink); }
-    .review figcaption { font-size: 0.9rem; color: var(--muted); }
+    .reviews { display: flex; align-items: stretch; gap: 1rem; margin-top: 1.2rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; padding-bottom: 0.6rem; outline-offset: 4px; }
+    .review { flex: 0 0 88%; scroll-snap-align: start; margin: 0; background: #fff; border: 1px solid #efe6d3; border-radius: var(--radius); padding: 1.3rem 1.4rem; }
+    @media (min-width: 720px) { .review { flex-basis: calc((100% - 1rem) / 2); } }
+    .review .stars { color: var(--sun); font-size: 1.1rem; letter-spacing: 0.1em; min-height: 1.8rem; }
+    .review blockquote { margin: 0.9rem 0 0; font-size: 1rem; color: var(--ink); }
+    .review figcaption { display: grid; gap: 0.1rem; margin-top: 0.3rem; font-size: 0.9rem; color: var(--muted); }
     .review .when { color: var(--muted); }
+    .rev-nav { display: flex; justify-content: center; gap: 0.8rem; margin-top: 0.6rem; }
+    .rev-nav[hidden] { display: none; }
+    .rev-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: var(--sea-deep); font-size: 1.8rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    .rev-btn:disabled { opacity: 0.35; cursor: default; }
     .vid-box { margin-top: 2.4rem; }
     .vid-box h3 { font-size: 1.3rem; color: var(--sea-deep); margin: 0 0 0.3rem; }
     .vid { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); margin-top: 1rem; }
@@ -723,14 +728,21 @@ if (veraRec.length) {
         <div class="wrap">
           <h2>{t.revH}</h2>
           <p class="intro">{t.revIntro}</p>
-          <div class="reviews">
+          <div class="reviews" id="rev-track" tabindex="0" aria-label={t.revAria}>
             {veraRec.map((r) => (
               <figure class="review">
-                {r.stelle && <div class="stars" role="img" aria-label={`${r.stelle}/5`}>{'★'.repeat(r.stelle)}{'☆'.repeat(5 - r.stelle)}</div>}
+                <div class="stars" role={r.stelle ? 'img' : undefined} aria-label={r.stelle ? `${r.stelle}/5` : undefined} aria-hidden={r.stelle ? undefined : 'true'}>{r.stelle ? '★'.repeat(r.stelle) + '☆'.repeat(5 - r.stelle) : ''}</div>
+                <figcaption>
+                  <span><b>{r.autore}</b>{r.paese && <span> · {en ? r.paeseEn ?? r.paese : r.paese}</span>}</span>
+                  {r.soggiorno && <span class="when">{t.revStay} {en ? r.soggiornoEn ?? r.soggiorno : r.soggiorno}</span>}
+                </figcaption>
                 <blockquote>{en ? r.en : r.it}</blockquote>
-                <figcaption><b>{r.autore}</b>{r.paese && <span> · {en ? r.paeseEn ?? r.paese : r.paese}</span>}{r.soggiorno && <span class="when"> — {t.revStay} {en ? r.soggiornoEn ?? r.soggiorno : r.soggiorno}</span>}</figcaption>
               </figure>
             ))}
+          </div>
+          <div class="rev-nav" id="rev-nav">
+            <button class="rev-btn" id="rev-prev" type="button" aria-label={t.prevRev}>‹</button>
+            <button class="rev-btn" id="rev-next" type="button" aria-label={t.nextRev}>›</button>
           </div>
         </div>
       </section>
@@ -1083,6 +1095,25 @@ if (veraRec.length) {
       function right() { p.scrollLeft = p.scrollWidth; }
       right();
       if (im) { if (im.complete) right(); else im.addEventListener('load', right); }
+    })();
+
+    (function () {
+      var t = document.getElementById('rev-track');
+      if (!t) return;
+      var nav = document.getElementById('rev-nav'), prev = document.getElementById('rev-prev'), next = document.getElementById('rev-next');
+      function step() { return t.querySelector('.review').getBoundingClientRect().width + 16; }
+      // Spegne la freccia quando non c'è altro da quella parte e le nasconde se le recensioni ci stanno tutte.
+      function aggiorna() {
+        var max = t.scrollWidth - t.clientWidth;
+        nav.hidden = max <= 2;
+        prev.disabled = t.scrollLeft <= 2;
+        next.disabled = t.scrollLeft >= max - 2;
+      }
+      prev.addEventListener('click', function () { t.scrollBy({ left: -step() }); });
+      next.addEventListener('click', function () { t.scrollBy({ left: step() }); });
+      t.addEventListener('scroll', aggiorna, { passive: true });
+      window.addEventListener('resize', aggiorna);
+      aggiorna();
     })();
 
     (function () {
