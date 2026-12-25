@@ -1,0 +1,87 @@
+---
+// Impaginato del catalogo corsi su fogli A4. Gli stili sono "inline" perché il PDF
+// viene stampato direttamente dal file generato (vedi scripts/crea-catalogo.mjs).
+import { aree as areeIt } from '../data/corsi';
+import { aree as areeEn } from '../data/corsi-en';
+import { formazione } from '../data/formazione';
+import { titolare } from '../data/sito';
+import { i18n, type Lang } from '../i18n';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L } = i18n(lang);
+const aree = lang === 'en' ? areeEn : areeIt;
+const { materiale, fasi, numeri } = formazione(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
+  <title>{L('Catalogo corsi — ing. Pietro Noli', 'Course catalogue — ing. Pietro Noli')}</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet" />
+  <style is:inline>
+    @page { size: A4; margin: 16mm 16mm 18mm; @bottom-right { content: counter(page); font: 8pt 'IBM Plex Sans', sans-serif; color: #6b7590; } }
+    body { margin: 0; font: 9.5pt/1.5 'IBM Plex Sans', sans-serif; color: #1c2333; }
+    h1, h2, h3 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; color: #0b1020; letter-spacing: 0.02em; break-after: avoid; }
+    h1 { font-size: 30pt; line-height: 1.1; margin: 4mm 0 3mm; }
+    h2 { font-size: 19pt; margin: 8mm 0 2mm; border-bottom: 0.6pt solid #2f63d6; padding-bottom: 1mm; }
+    h3 { font-size: 13.5pt; margin: 0 0 1mm; }
+    p { margin: 0 0 2mm; }
+    .firma { color: #2f63d6; font-weight: 600; }
+    .numeri { display: flex; gap: 4mm; margin: 5mm 0; }
+    .numeri div { flex: 1; border: 0.6pt solid #c9d2e6; border-radius: 2mm; padding: 3mm; }
+    .numeri strong { display: block; font-size: 17pt; font-weight: 500; color: #2f63d6; }
+    .corso { margin-top: 5mm; }
+    .testata { break-inside: avoid; }
+    .durata { color: #2f63d6; font-weight: 500; }
+    ol { columns: 2; column-gap: 8mm; margin: 1mm 0 0; padding-left: 5mm; color: #3a4258; }
+    ul { margin: 0 0 2mm; padding-left: 5mm; }
+    li { break-inside: avoid; }
+    .nota { font-size: 8.5pt; color: #5a637a; }
+    .contatti { break-inside: avoid; }
+    a { color: #2f63d6; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <p class="firma">ing. Pietro Noli · BI &amp; AI Advisor · Microsoft Certified Trainer</p>
+  <h1>{L('Catalogo dei corsi', 'Course catalogue')}<br />Microsoft AI, Power BI, IBM Cognos</h1>
+  <p>{L('Sono MCT (Istruttore Microsoft Certificato) e sono stato docente ufficiale IBM. Ho erogato più di 420 corsi, in italiano e in inglese, in presenza o da remoto, per aziende, system integrator ed enti di formazione.', 'I am an MCT (Microsoft Certified Trainer) and I have been an official IBM instructor. I have delivered more than 420 courses, in Italian and English, on site or remote, for companies, system integrators and training providers.')}</p>
+  <div class="numeri">
+    {numeri.map((n) => (<div><strong>{n.valore}</strong>{n.testo}</div>))}
+  </div>
+
+  <h2>{L('Come si svolge un corso', 'How a course works')}</h2>
+  {fasi.map((f) => (<p><strong>{f.titolo}.</strong> {f.testo}</p>))}
+
+  {aree.map((area) => (
+    <section>
+      <h2>{area.nome}</h2>
+      <p>{area.intro}</p>
+      {area.corsi.map((c) => (
+        <div class="corso">
+          <div class="testata">
+            <h3>{c.titolo}</h3>
+            <p class="durata">{L('Durata', 'Length')}: {c.durata}</p>
+            {c.descrizione && <p>{c.descrizione}</p>}
+            {c.target && <p><strong>{L('A chi è rivolto.', 'Who it is for.')}</strong> {c.target}</p>}
+            {c.prerequisiti && <p><strong>{L('Prerequisiti.', 'Prerequisites.')}</strong> {c.prerequisiti}</p>}
+            {c.esame && <p>{L("Prepara all'esame di certificazione", 'Prepares for the certification exam')} <strong>{c.esame}</strong>.</p>}
+            {c.notaDocente && <p>{c.notaDocente}</p>}
+          </div>
+          {c.argomenti.length > 0 && <ol>{c.argomenti.map((a) => <li>{a}</li>)}</ol>}
+        </div>
+      ))}
+    </section>
+  ))}
+
+  <h2>{L('Il materiale dei corsi', 'Course materials')}</h2>
+  <ul>{materiale.map((m) => <li>{m}</li>)}</ul>
+  <p class="nota">{L("Resta inteso che il materiale didattico utilizzato durante il corso costituisce opera dell'ingegno dell’istruttore ed è parte del patrimonio professionale dello stesso. Salvo diverso accordo scritto, il materiale non viene ceduto in proprietà al Committente.", 'It is understood that the teaching material used during the course is an intellectual work of the instructor and part of their professional assets. Unless otherwise agreed in writing, ownership of the material is not transferred to the Client.')}</p>
+
+  <div class="contatti">
+    <h2>{L('Contatti', 'Contact')}</h2>
+    <p>{L('Telefono', 'Phone')}: +39 335 5659 346<br />Email: <a href={`mailto:${titolare.email}`}>{titolare.email}</a><br />LinkedIn: <a href="https://www.linkedin.com/in/pietronoli">linkedin.com/in/pietronoli</a><br />{L('Sito', 'Website')}: <a href="https://www.pietronoli.it">www.pietronoli.it</a></p>
+  </div>
+</body>
+</html>

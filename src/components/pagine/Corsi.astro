@@ -2,24 +2,18 @@
 import Base from '../../layouts/Base.astro';
 import { aree as areeIt } from '../../data/corsi';
 import { aree as areeEn } from '../../data/corsi-en';
+import { formazione } from '../../data/formazione';
 import { i18n, type Lang } from '../../i18n';
 
 const { lang = 'it' } = Astro.props as { lang?: Lang };
 const { L, u } = i18n(lang);
 const aree = lang === 'en' ? areeEn : areeIt;
+const { materiale, fasi, numeri, commenti } = formazione(lang);
+// Il file PDF si rigenera con "npm run catalogo".
+const catalogo = L('/catalogo-corsi-pietro-noli.pdf', '/course-catalogue-pietro-noli.pdf');
 
 // Indirizzo interno di ogni scheda, ricavato dal titolo (es. "Power BI base" -> "corso-power-bi-base").
 // Serve ai link diretti a un corso.
-const materiale = [
-  L('Slides presentate dal docente;', 'Slides presented by the trainer;'),
-  L('Manuale Pdf con la raccolta delle slides, fornito agli studenti;', 'PDF manual collecting the slides, provided to students;'),
-  L('Demo svolte dal docente;', 'Demos performed by the trainer;'),
-  L('Esercizi in autonomia;', 'Independent exercises;'),
-  L('Quiz di auto-valutazione;', 'Self-assessment quizzes;'),
-  L('Prova pratica finale (se prevista);', 'Final practical test (if planned);'),
-  L('Attestato di completamento del corso;', 'Certificate of course completion;'),
-  L('Valutazione finale del corso e del trainer.', 'Final evaluation of the course and the trainer.'),
-];
 
 const ancora = (titolo: string) =>
   'corso-' + titolo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -28,43 +22,7 @@ const ancora = (titolo: string) =>
 // Per i corsi IBM si aggiunge il nome del prodotto, perché "Reporting base" da solo non è chiaro.
 const richiesta = (titolo: string, areaId: string) =>
   `${u('/contatti')}?corso=${encodeURIComponent(areaId === 'ibm-cognos' ? `${titolo} (IBM Cognos Analytics)` : titolo)}#richiesta`;
-// Riquadro "Come si svolge un corso".
-const fasi = [
-  {
-    titolo: L('Prima del corso', 'Before the course'),
-    testo: L('Mi racconti le esigenze del tuo team e concordiamo contenuti, durata, lingua (italiano o inglese) e modalità: in presenza o da remoto.', "You tell me your team's needs and we agree on content, length, language (Italian or English) and format: on site or remote."),
-  },
-  {
-    titolo: L('Durante il corso', 'During the course'),
-    testo: L('Alterno spiegazioni con le slides e demo dal vivo. I partecipanti (massimo 10 per classe) si mettono alla prova con esercizi in autonomia e quiz di auto-valutazione.', 'I alternate explanations with slides and live demos. Participants (at most 10 per class) test themselves with independent exercises and self-assessment quizzes.'),
-  },
-  {
-    titolo: L('Alla fine', 'At the end'),
-    testo: L('Si svolge una prova pratica (se prevista), i partecipanti ricevono l’attestato di completamento e valutano il corso e il trainer.', 'There is a practical test (if planned), participants receive a certificate of completion and they evaluate the course and the trainer.'),
-  },
-];
 
-// Riquadro "Cosa dicono i partecipanti": 185 valutazioni di corsi tra giugno 2024 e giugno 2025
-// (Power BI, Power Automate, Power Apps e IBM Cognos). Commenti anonimi, riportati come sono stati scritti.
-const numeri = [
-  { valore: '185', testo: L('valutazioni raccolte tra giugno 2024 e giugno 2025', 'evaluations collected between June 2024 and June 2025') },
-  { valore: '97%', testo: L('giudica l’istruttore “eccellente” o “buono”', 'rate the trainer “excellent” or “good”') },
-  { valore: '94%', testo: L('ha visto soddisfatte le proprie aspettative, del tutto o abbastanza', 'say the course met their expectations, totally or fairly well') },
-];
-const commenti = [
-  {
-    corso: 'Power BI',
-    testo: L('Trainer molto preparato, coinvolgente e chiaro nell’esposizione. Materiale fornito molto utile.', 'Very knowledgeable trainer, engaging and clear when explaining. The material provided was very useful.'),
-  },
-  {
-    corso: 'Power Automate',
-    testo: L('La preparazione di Pietro e la sua capacità di trasmettere il suo sapere in modo coinvolgente, e perché no divertente!', 'Pietro’s expertise and ability to pass on knowledge in an engaging and, why not, fun way!'),
-  },
-  {
-    corso: 'IBM Cognos Analytics',
-    testo: L('Il training mi ha fornito gli strumenti concettuali e progettuali oltre che tecnici per migliorare nell’utilizzo del prodotto.', 'The training gave me the conceptual and design tools, as well as the technical ones, to get better at using the product.'),
-  },
-];
 
 // Dati strutturati (formato schema.org): descrivono i corsi ai motori di ricerca, non si vedono nella pagina.
 const pagina = new URL(u('/corsi'), Astro.site).href;
@@ -99,13 +57,17 @@ const datiCorsi = {
       <p style="margin-top:1rem; color:var(--text-secondary); font-size:1.1rem;">
         {L("Sono MCT (Istruttore Microsoft Certificato) e sono stato docente ufficiale IBM. Ho erogato più di 420 corsi: 360 su IBM Cognos, 60 su Power BI e altri su Power Automate e Power Apps. Tengo i corsi in italiano e in inglese, in presenza o da remoto, per aziende, system integrator ed enti di formazione. I corsi di intelligenza artificiale e Power BI preparano agli esami di certificazione Microsoft.", "I am an MCT (Microsoft Certified Trainer) and I have been an official IBM instructor. I have delivered more than 420 courses: 360 on IBM Cognos, 60 on Power BI and others on Power Automate and Power Apps. I teach in Italian and English, on site or remote, for companies, system integrators and training providers. The artificial intelligence and Power BI courses prepare for Microsoft certification exams.")}
       </p>
+      <p class="voto">
+        <a href="#valutazioni"><strong>{numeri[1].valore}</strong> {L("di giudizi positivi sull’istruttore", "positive ratings for the trainer")} ({numeri[0].valore} {L("valutazioni", "evaluations")}) <span aria-hidden="true">↓</span></a>
+      </p>
       <nav class="corsi-salti" aria-label={L("Sezioni del catalogo", "Catalogue sections")}>
         <a class="btn" href="#microsoft-ai">Microsoft AI</a>
         <a class="btn" href="#microsoft-bi">Power Platform</a>
         <a class="btn" href="#ibm-cognos">IBM Cognos Analytics</a>
       </nav>
-      <p style="margin-top:1.4rem;">
+      <p class="corsi-salti">
         <a class="btn btn--solid" href={u('/contatti')}>{L("Richiedi un preventivo", "Request a quote")}</a>
+        <a class="btn" href={catalogo} download>{L("Scarica il catalogo (PDF)", "Download the catalogue (PDF)")}</a>
       </p>
     </div>
   </section>
@@ -208,6 +170,19 @@ const datiCorsi = {
     </div>
   </section>
 
+  <hr class="hairline" />
+
+  <section id="catalogo" class="section" aria-labelledby="catalogo-titolo">
+    <div class="wrap" style="max-width:900px;">
+      <h2 id="catalogo-titolo">{L("Il catalogo in PDF", "The catalogue as a PDF")}</h2>
+      <p style="margin-top:0.8rem; color:var(--text-secondary);">{L("Tutti i corsi, con programmi, durata e prerequisiti, in un documento da salvare o inoltrare.", "All the courses, with syllabus, length and prerequisites, in one document to save or forward.")}</p>
+      <p class="corsi-salti">
+        <a class="btn btn--solid" href={catalogo} download>{L("Scarica il catalogo (PDF)", "Download the catalogue (PDF)")}</a>
+        <a class="btn" href={catalogo} target="_blank" rel="noopener">{L("Aprilo nel browser", "Open it in the browser")}</a>
+      </p>
+    </div>
+  </section>
+
   <section class="section--ink section">
     <div class="wrap" style="text-align:center;">
       <h2>{L("Ti serve un corso su misura?", "Need a tailored course?")}</h2>
@@ -258,6 +233,10 @@ const datiCorsi = {
   .corso-azione { position: absolute; top: 0.8rem; right: 0; }
   @media (max-width: 560px) { .corso-azione { position: static; margin-top: 0.8rem; } }
   .corso-azione .btn { font-size: 0.88rem; padding: 0.55rem 1rem; }
+  .voto { margin-top: 1.2rem; }
+  .voto a { color: var(--text-secondary); text-decoration: none; }
+  .voto a:hover { text-decoration: underline; }
+  .voto strong { color: var(--signal-blue); font-size: 1.25rem; font-weight: 500; }
   .corsi-salti { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.4rem; }
   section[id], details[id] { scroll-margin-top: 6rem; }
   .fasi { display: grid; gap: 1.2rem; margin-top: 1.6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }

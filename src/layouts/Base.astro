@@ -16,6 +16,8 @@ const { L, u } = i18n(lang);
 const itPath = Astro.url.pathname.replace(/\/$/, '').replace(/^\/en(?=\/|$)/, '') || '/';
 const enPath = itPath === '/' ? '/en' : '/en' + itPath;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Immagine che compare quando si condivide un link del sito (LinkedIn, WhatsApp, ecc.).
+const anteprima = new URL(lang === 'en' ? '/img/anteprima-sito-en.png' : '/img/anteprima-sito.png', Astro.site);
 
 const nav = [
   { href: u('/'), label: L('Chi sono', 'About') },
@@ -60,6 +62,10 @@ const personLd = {
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={anteprima} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet" />
