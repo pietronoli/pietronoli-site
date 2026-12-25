@@ -28,16 +28,16 @@ const timeline = [
   { year: '1994', text: L('Inizio dell\'attività nel campo dell\'Information Technology.', "Start of my career in Information Technology.") },
   { year: '1999', text: L('Specializzazione sui software IBM Cognos BI, a partire dalla versione 5.5.', "Specialisation in IBM Cognos BI software, starting from version 5.5.") },
   { year: '2000', text: L('Dipendente Cognos Italia.', "Employee of Cognos Italy.") },
-  { year: '2001', text: L('Diventa docente ufficiale Cognos Italia.', "Became an official instructor for Cognos Italy.") },
+  { year: '2001', text: L('Divento docente ufficiale Cognos Italia.', "I became an official instructor for Cognos Italy.") },
   { year: '2003', text: L('Prima certificazione Cognos: Qualified Business Intelligence Administrator, versione 7.', "First Cognos certification: Qualified Business Intelligence Administrator, version 7.") },
   { year: '2005', text: L('Avvio dell\'attività come libero professionista dedicato ai software IBM Cognos.', "Started working as a freelance consultant dedicated to IBM Cognos software.") },
   { year: '2006', text: L('Iscrizione all\'Albo dell\'Ordine degli Ingegneri della Provincia di Milano (n. A25231).', "Registered with the Order of Engineers of the Province of Milan (no. A25231).") },
-  { year: '2007', text: L('Diventa docente ufficiale IBM per i corsi Cognos in Italia.', "Became an official IBM instructor for Cognos courses in Italy.") },
-  { year: '2014', text: L('Fonda OneVision S.r.l., attiva nel campo dell\'Information & Communication Technology.', "Founded OneVision S.r.l., operating in Information & Communication Technology.") },
+  { year: '2007', text: L('Divento docente ufficiale IBM per i corsi Cognos in Italia.', "I became an official IBM instructor for Cognos courses in Italy.") },
+  { year: '2014', text: L('Fondo OneVision S.r.l., attiva nel campo dell\'Information & Communication Technology.', "I founded OneVision S.r.l., operating in Information & Communication Technology.") },
   { year: '2021', text: L('Certificazione Scrum Fundamentals (metodo agile per lo sviluppo del software).', "Scrum Fundamentals certification (agile method for software development).") },
   { year: '2022', text: L('Conseguimento delle certificazioni Tableau (Desktop Specialist e Data Analyst).', "Earned the Tableau certifications (Desktop Specialist and Data Analyst).") },
   { year: '2023', text: L('Certificazione PL-300 (Power BI Data Analyst) e avvio della transizione verso l\'ecosistema Microsoft Power BI.', "PL-300 certification (Power BI Data Analyst) and start of the move to the Microsoft Power BI ecosystem.") },
-  { year: '2024', text: L('Diventa Microsoft Certified Trainer.', "Became a Microsoft Certified Trainer.") },
+  { year: '2024', text: L('Divento Microsoft Certified Trainer.', "I became a Microsoft Certified Trainer.") },
   { year: '2025', text: L('Chiusura di OneVision S.r.l. a giugno.', "OneVision S.r.l. closed in June.") },
   { year: '2026', text: L('Certificazioni Microsoft AI: AI-900 (gennaio) e AI-103 (settembre).', 'Microsoft AI certifications: AI-900 (January) and AI-103 (September).') }
 ];
@@ -148,7 +148,7 @@ const services = [
         {L("Mi sono laureato in ingegneria informatica al Politecnico di Milano nel 1993 e lavoro nell'Information Technology dall'anno successivo. Dal 1999 mi sono specializzato sui software IBM Cognos, arrivando a essere, dal 2007, docente ufficiale IBM per i corsi Cognos in Italia — un ruolo che ho mantenuto per quasi vent'anni.", "I graduated in computer engineering from the Politecnico di Milano in 1993 and have worked in Information Technology since the following year. Since 1999 I have specialised in IBM Cognos software, becoming in 2007 an official IBM instructor for Cognos courses in Italy — a role I held for almost twenty years.")}
       </p>
       <p style="font-size:1.1rem; color:var(--text-secondary);">
-        {L("Negli ultimi anni ho ampliato la specializzazione a Power BI e, più di recente, all'intelligenza artificiale applicata al mondo BI: dalla certificazione PL-300 al ruolo di Microsoft Certified Trainer, fino alle certificazioni AI-900 e AI-103. La logica è sempre la stessa che applicavo nel 1999: prima capire davvero come funziona uno strumento, poi insegnarlo, poi usarlo sul campo.", "In recent years I have extended my expertise to Power BI and, more recently, to artificial intelligence applied to BI: from the PL-300 certification to the role of Microsoft Certified Trainer, up to the AI-900 and AI-103 certifications. The logic is the same I applied in 1999: first really understand how a tool works, then teach it, then use it in the field.")}
+        {L("Negli ultimi anni ho ampliato la specializzazione a Power BI e, più di recente, all'intelligenza artificiale applicata al mondo BI: dalla certificazione PL-300 al ruolo di Microsoft Certified Trainer, fino alle certificazioni AI-900 e AI-103. La logica è sempre la stessa che applicavo nel 1999: prima capire davvero come funziona uno strumento, poi usarlo sul campo, infine insegnarlo.", "In recent years I have extended my expertise to Power BI and, more recently, to artificial intelligence applied to BI: from the PL-300 certification to the role of Microsoft Certified Trainer, up to the AI-900 and AI-103 certifications. The logic is the same I applied in 1999: first really understand how a tool works, then use it in the field, and finally teach it.")}
       </p>
       <p style="font-size:1.1rem; color:var(--text-secondary); margin-top:1.25rem;">
         {L("In totale ho seguito oltre 260 clienti in più di 10 nazioni, con più di 3.500 giornate di consulenza progettuale e circa 800 giornate di docenza: oltre 420 corsi, di cui 360 su IBM Cognos, 60 su Power BI e 5 su Power Automate e Power Apps.", "In total I have served more than 260 clients in more than 10 countries, with over 3,500 days of project consulting and about 800 training days: over 420 courses, of which 360 on IBM Cognos, 60 on Power BI and 5 on Power Automate and Power Apps.")}
@@ -166,13 +166,14 @@ const services = [
       <h2 style="margin-bottom:2rem;">{L("Dove posso essere utile", "Where I can help")}</h2>
       <div class="grid grid--3">
         {services.map((s) => (
-          <a href={s.href} class="panel" style="display:block; text-decoration:none; color:inherit;">
+          <a href={s.href} class="panel servizio" style="text-decoration:none; color:inherit;">
             <div class="icon-box">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[s.icon]} />
             </div>
             <p class="mono" style="font-size:0.74rem; color:var(--signal-cyan); margin:0 0 0.5rem; text-transform:uppercase; letter-spacing:0.08em;">{s.tag}</p>
             <h3 style="margin-bottom:0.6rem;">{s.title}</h3>
             <p style="font-size:0.95rem; color:var(--text-secondary);">{s.text}</p>
+            <span class="btn servizio-btn">{L("Vai al servizio", "See the service")} <span aria-hidden="true">→</span></span>
           </a>
         ))}
       </div>
@@ -183,7 +184,7 @@ const services = [
 
   <section class="section">
     <div class="wrap">
-      <p class="eyebrow">{L("Percorso", "Background")}</p>
+      <p class="eyebrow">{L("Il mio percorso", "My background")}</p>
       <h2 style="margin-bottom:2rem;">{L("Dalla BI all'AI, senza ricominciare da zero", "From BI to AI, without starting over")}</h2>
       <div style="display:grid; gap:0;">
         {[...timeline].reverse().map((item, i) => (
@@ -272,6 +273,11 @@ const services = [
 </Base>
 
 <style>
+  /* Card dei servizi: il pulsante resta in basso, allineato nelle tre card, e si accende al passaggio del mouse. */
+  .servizio { display: flex; flex-direction: column; align-items: flex-start; }
+  .servizio-btn { margin-top: auto; font-size: 0.88rem; padding: 0.55rem 1rem; }
+  .servizio p:last-of-type { margin-bottom: 1.4rem; }
+  .servizio:hover .servizio-btn, .servizio:focus-visible .servizio-btn { border-color: var(--signal-blue); color: var(--signal-cyan); }
   /* Testo largo a sinistra, foto piccola in alto a destra. */
   .hero-griglia { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
   .hero-griglia h1 { max-width: none; font-size: clamp(2.6rem, 6.2vw, 5rem); line-height: 1.04; text-wrap: balance; }

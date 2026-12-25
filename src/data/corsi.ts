@@ -278,7 +278,7 @@ export const aree: AreaCorsi[] = [
         prerequisiti: 'Nozioni di base di informatica.',
         durata: '0,5 giorni',
         descrizione:
-          'Corso per creatori di dashboard per la creazione di semplici cruscotti aziendali.',
+          'Corso per creatori di dashboard per la creazione di semplici cruscotti aziendali tramite lo strumento IBM Cognos Dashboard.',
         target:
           'Creatori di dashboard con poche competenze in informatica.',
         argomenti: [

@@ -76,7 +76,7 @@ const personLd = {
     <div class="wrap">
       <a href={u('/')} class="logo">
         <span class="logo-mark">PN</span>
-        <span class="logo-name">Pietro Noli</span>
+        <span class="logo-name">ing. Pietro Noli</span>
       </a>
       <nav class="site-nav" aria-label={L('Navigazione principale', 'Main navigation')}>
         <ul>
@@ -102,7 +102,7 @@ const personLd = {
       <div class="grid grid--3" style="align-items:start;">
         <div>
           <p style="font-weight:600; margin-bottom:0.5rem;">ing. Pietro Noli</p>
-          <p style="color:var(--text-on-ink-secondary); font-size:0.92rem;">BI & AI Advisor.<br />Microsoft Certified Trainer.<br />{L('Milano (MI), Italia.', 'Milan, Italy.')}</p>
+          <p style="color:var(--text-on-ink-secondary); font-size:0.92rem;">BI & AI Advisor.<br />Microsoft Certified Trainer.<br />{L('Milano\u00a0(MI), Italia.', 'Milan, Italy.')}</p>
         </div>
         <div>
           <p class="eyebrow">{L('Contatti', 'Contact')}</p>
@@ -122,7 +122,7 @@ const personLd = {
           </p>
         </div>
       </div>
-      <p style="color:var(--text-on-ink-secondary); font-size:0.8rem;">© {new Date().getFullYear()} ing. Pietro Noli. {titolare.partitaIva ? `${L('P.IVA', 'VAT no.')} ${titolare.partitaIva}` : L('P.IVA su richiesta', 'VAT number on request')}{titolare.sede ? ` — ${titolare.sede}` : ''}.</p>
+      <p style="color:var(--text-on-ink-secondary); font-size:0.8rem; max-width:none;">© {new Date().getFullYear()} ing. Pietro Noli. {titolare.partitaIva ? `${L('P.IVA', 'VAT no.')} ${titolare.partitaIva}` : L('P.IVA su richiesta', 'VAT number on request')}{titolare.sede ? ` — ${titolare.sede.replace(' (MI)', '\u00a0(MI)')}` : ''}.</p>
     </div>
   </footer>
 </body>

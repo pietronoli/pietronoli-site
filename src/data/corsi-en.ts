@@ -230,7 +230,7 @@ export const aree: AreaCorsi[] = [
         titolo: 'Dashboard',
         prerequisiti: 'Basic IT knowledge.',
         durata: '0.5 days',
-        descrizione: 'Course for dashboard creators on building simple business dashboards.',
+        descrizione: 'Course for dashboard creators on building simple business dashboards with the IBM Cognos Dashboard tool.',
         target: 'Dashboard creators with limited IT skills.',
         argomenti: ['Introduction to Cognos Dashboard', 'Creating a dashboard'],
       },
