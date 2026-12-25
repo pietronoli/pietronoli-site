@@ -44,6 +44,28 @@ const fasi = [
   },
 ];
 
+// Riquadro "Cosa dicono i partecipanti": 185 valutazioni di corsi tra giugno 2024 e giugno 2025
+// (Power BI, Power Automate, Power Apps e IBM Cognos). Commenti anonimi, riportati come sono stati scritti.
+const numeri = [
+  { valore: '185', testo: L('valutazioni raccolte tra giugno 2024 e giugno 2025', 'evaluations collected between June 2024 and June 2025') },
+  { valore: '97%', testo: L('giudica l’istruttore “eccellente” o “buono”', 'rate the trainer “excellent” or “good”') },
+  { valore: '94%', testo: L('ha visto soddisfatte le proprie aspettative, del tutto o abbastanza', 'say the course met their expectations, totally or fairly well') },
+];
+const commenti = [
+  {
+    corso: 'Power BI',
+    testo: L('Trainer molto preparato, coinvolgente e chiaro nell’esposizione. Materiale fornito molto utile.', 'Very knowledgeable trainer, engaging and clear when explaining. The material provided was very useful.'),
+  },
+  {
+    corso: 'Power Automate',
+    testo: L('La preparazione di Pietro e la sua capacità di trasmettere il suo sapere in modo coinvolgente, e perché no divertente!', 'Pietro’s expertise and ability to pass on knowledge in an engaging and, why not, fun way!'),
+  },
+  {
+    corso: 'IBM Cognos Analytics',
+    testo: L('Il training mi ha fornito gli strumenti concettuali e progettuali oltre che tecnici per migliorare nell’utilizzo del prodotto.', 'The training gave me the conceptual and design tools, as well as the technical ones, to get better at using the product.'),
+  },
+];
+
 // Dati strutturati (formato schema.org): descrivono i corsi ai motori di ricerca, non si vedono nella pagina.
 const pagina = new URL(u('/corsi'), Astro.site).href;
 const datiCorsi = {
@@ -161,6 +183,31 @@ const datiCorsi = {
     </div>
   </section>
 
+  <hr class="hairline" />
+
+  <section id="valutazioni" class="section" aria-labelledby="valutazioni-titolo">
+    <div class="wrap" style="max-width:900px;">
+      <h2 id="valutazioni-titolo">{L("Cosa dicono i partecipanti", "What participants say")}</h2>
+      <div class="fasi">
+        {numeri.map((n) => (
+          <div class="panel">
+            <p class="numero">{n.valore}</p>
+            <p>{n.testo}</p>
+          </div>
+        ))}
+      </div>
+      <div class="fasi">
+        {commenti.map((c) => (
+          <figure class="panel commento">
+            <blockquote>{L("«", "“")}{c.testo}{L("»", "”")}</blockquote>
+            <figcaption class="mono">{L("Corso", "Course")} {c.corso}</figcaption>
+          </figure>
+        ))}
+      </div>
+      {lang === 'en' && <p style="margin-top:1rem; color:var(--text-secondary); font-size:0.95rem;">Comments translated from Italian.</p>}
+    </div>
+  </section>
+
   <section class="section--ink section">
     <div class="wrap" style="text-align:center;">
       <h2>{L("Ti serve un corso su misura?", "Need a tailored course?")}</h2>
@@ -216,5 +263,9 @@ const datiCorsi = {
   .fasi { display: grid; gap: 1.2rem; margin-top: 1.6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fasi p { color: var(--text-secondary); margin-top: 0.5rem; max-width: none; }
   @media (max-width: 560px) { .fasi { grid-template-columns: minmax(0, 1fr); } }
+  .fasi .numero { margin: 0; color: var(--signal-blue); font-size: 2.4rem; line-height: 1.1; }
+  .commento { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; margin: 0; }
+  .commento blockquote { margin: 0; color: var(--text-primary); }
+  .commento figcaption { color: var(--signal-cyan); font-size: 0.85rem; }
   @media (max-width: 700px) { .corso-prog ol { columns: 1; } }
 </style>
