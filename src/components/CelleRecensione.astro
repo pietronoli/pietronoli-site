@@ -1,0 +1,164 @@
+---
+// Modulo con cui un ospite lascia una recensione dell'appartamento di Celle Ligure.
+// Pagina nascosta: non è nel menu né nella sitemap e non viene indicizzata; il link lo mandi tu.
+// La recensione ti arriva per email: compare sul sito solo quando la aggiungi a src/data/recensioni.ts.
+import { formspreeId } from '../data/sito';
+
+const { lang = 'it' } = Astro.props as { lang?: 'it' | 'en' };
+const testi = {
+  it: {
+    title: 'Lascia una recensione — Appartamento a Celle Ligure',
+    h1: 'Com’è andato il tuo soggiorno?',
+    intro: 'Grazie per aver soggiornato nell’appartamento di Celle Ligure. Due righe sincere, con i pregi e anche i difetti, aiutano chi sta scegliendo.',
+    back: 'Vai alla pagina dell’appartamento', home: '/celle', other: '/en/celle/recensione', otherLabel: 'English version', otherLang: 'en', privacyHref: '/celle/privacy',
+    nome: 'Nome o iniziali', nomeHint: 'È il nome che comparirà accanto alla recensione.',
+    paese: 'Paese (facoltativo)', periodo: 'Quando hai soggiornato', periodoHint: 'Per esempio: luglio 2026',
+    email: 'Email (facoltativa)', emailHint: 'Non viene pubblicata: serve solo se devo risponderti.',
+    voto: 'Voto', stelle: 'stelle su 5', testo: 'La tua recensione',
+    consPub: 'Acconsento alla pubblicazione sul sito della recensione, con il nome o le iniziali, il Paese, il periodo del soggiorno e il voto.',
+    consA: 'Ho letto l’', consLink: 'informativa sulla privacy', consB: ' e acconsento al trattamento dei miei dati.',
+    invia: 'Invia la recensione', invio: 'Invio in corso…',
+    errore: 'La recensione non è partita. Riprova, oppure scrivimi a ',
+    okH: 'Grazie per la tua recensione!', okP: 'L’ho ricevuta: la leggo e poi la pubblico sulla pagina dell’appartamento.',
+    oggetto: 'Nuova recensione — appartamento di Celle', origine: 'Modulo recensioni (italiano)',
+    vReq: 'Compila questo campo.', vVoto: 'Scegli un voto da 1 a 5.', vCheck: 'Per inviare devi spuntare questa casella.', vEmail: 'Scrivi un indirizzo email completo, ad esempio nome@dominio.it.',
+  },
+  en: {
+    title: 'Leave a review — Apartment in Celle Ligure',
+    h1: 'How was your stay?',
+    intro: 'Thank you for staying in the Celle Ligure apartment. A few honest lines, good points and drawbacks alike, help people who are choosing.',
+    back: 'Go to the apartment page', home: '/en/celle', other: '/celle/recensione', otherLabel: 'Versione italiana', otherLang: 'it', privacyHref: '/en/celle/privacy',
+    nome: 'Name or initials', nomeHint: 'This is the name shown next to the review.',
+    paese: 'Country (optional)', periodo: 'When did you stay', periodoHint: 'For example: July 2026',
+    email: 'Email (optional)', emailHint: 'It is not published: I only use it if I need to reply.',
+    voto: 'Rating', stelle: 'stars out of 5', testo: 'Your review',
+    consPub: 'I agree to my review being published on the website, with name or initials, country, period of stay and rating.',
+    consA: 'I have read the ', consLink: 'privacy notice', consB: ' and I consent to the processing of my data.',
+    invia: 'Send the review', invio: 'Sending…',
+    errore: 'The review was not sent. Please try again, or write to me at ',
+    okH: 'Thank you for your review!', okP: 'I have received it: I will read it and then publish it on the apartment page.',
+    oggetto: 'Nuova recensione — appartamento di Celle (inglese)', origine: 'Modulo recensioni (inglese)',
+    vReq: 'Please fill in this field.', vVoto: 'Choose a rating from 1 to 5.', vCheck: 'Please tick this box to send.', vEmail: 'Enter a full email address, for example name@domain.com.',
+  },
+};
+const T = testi[lang];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{T.title}</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+  <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', function (event) { try { if (localStorage.getItem('va-disable')) return null; } catch (e) {} return event; });</script>
+  <script is:inline defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a href={T.home}>← {T.back}</a>
+    <a href={T.other} hreflang={T.otherLang} lang={T.otherLang}>{T.otherLabel}</a>
+  </header>
+  <main class="wrap">
+    <h1>{T.h1}</h1>
+    <p>{T.intro}</p>
+    <form id="recensione" class="box" action={`https://formspree.io/f/${formspreeId}`} method="POST" data-v-req={T.vReq} data-v-check={T.vCheck} data-v-email={T.vEmail} data-v-voto={T.vVoto}>
+      <input type="hidden" name="_subject" value={T.oggetto} />
+      <input type="hidden" name="origine" value={T.origine} />
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" />
+      <label>{T.nome}<input name="nome" type="text" required autocomplete="name" /><small>{T.nomeHint}</small></label>
+      <label>{T.paese}<input name="paese" type="text" autocomplete="country-name" /></label>
+      <label>{T.periodo}<input name="soggiorno" type="text" required /><small>{T.periodoHint}</small></label>
+      <label>{T.email}<input name="email" type="email" autocomplete="email" pattern="[^@ ]+@[^@ ]+[.][^@ ]{2,}" /><small>{T.emailHint}</small></label>
+      <fieldset>
+        <legend>{T.voto}</legend>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label class="voto"><input type="radio" name="stelle" value={n} required aria-label={`${n} ${T.stelle}`} /><span aria-hidden="true">{n} ★</span></label>
+        ))}
+      </fieldset>
+      <label>{T.testo}<textarea name="recensione" rows="6" required></textarea></label>
+      <label class="consenso"><input type="checkbox" name="consenso_pubblicazione" value="sì" required /><span>{T.consPub}</span></label>
+      <label class="consenso"><input type="checkbox" name="consenso_privacy" value="sì" required /><span>{T.consA}<a href={T.privacyHref} target="_blank" rel="noopener">{T.consLink}</a>{T.consB}</span></label>
+      <button type="submit" data-invio={T.invio}>{T.invia}</button>
+      <p id="errore" class="errore" role="alert" hidden>{T.errore}<a href="mailto:pietro@pietronoli.it">pietro@pietronoli.it</a>.</p>
+    </form>
+    <div id="conferma" class="box" role="status" tabindex="-1" hidden>
+      <h2>{T.okH}</h2>
+      <p>{T.okP}</p>
+    </div>
+  </main>
+</body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'DM Sans', -apple-system, 'Segoe UI', sans-serif; color: #12303b; background: #fbf6ec; line-height: 1.65; font-size: 17px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 1.4rem; }
+  header.wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; padding-top: 1.4rem; font-weight: 600; }
+  a { color: #0e7490; }
+  h1, h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; line-height: 1.15; color: #0b4f66; }
+  h1 { font-size: clamp(2rem, 5vw, 2.6rem); margin: 2rem 0 0.6rem; }
+  h2 { font-size: 1.5rem; margin: 0; }
+  main { padding-bottom: 4rem; }
+  .box { display: grid; gap: 1.1rem; background: #fff; border: 1px solid #cfe5ec; border-radius: 18px; padding: 1.4rem; margin-top: 1.6rem; }
+  .box[hidden], .errore[hidden] { display: none; }
+  label { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.95rem; }
+  input[type=text], input[type=email], textarea { font: inherit; font-weight: 400; color: inherit; width: 100%; padding: 0.7rem 0.8rem; border: 1px solid #b9d3dc; border-radius: 10px; }
+  textarea { resize: vertical; }
+  small { font-weight: 400; color: #52707b; }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  legend { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.4rem; padding: 0; }
+  .voto { display: flex; align-items: center; gap: 0.35rem; border: 1px solid #b9d3dc; border-radius: 999px; padding: 0.35rem 0.8rem; font-weight: 500; cursor: pointer; }
+  .consenso { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 400; font-size: 0.9rem; }
+  .consenso input { margin-top: 0.3rem; flex: none; }
+  button { justify-self: start; font: inherit; font-weight: 700; color: #fff; background: #0e7490; border: 0; border-radius: 999px; padding: 0.85rem 1.6rem; cursor: pointer; }
+  button:disabled { opacity: 0.6; }
+  .errore { margin: 0; color: #9a3412; }
+</style>
+
+<script>
+  const modulo = document.getElementById('recensione') as HTMLFormElement;
+  const conferma = document.getElementById('conferma')!;
+  const errore = document.getElementById('errore')!;
+  const pulsante = modulo.querySelector('button')!;
+  const etichetta = pulsante.textContent;
+  const testi = modulo.dataset;
+  // I messaggi di controllo del browser sono nella sua lingua: li sostituiamo con quelli della pagina.
+  modulo.addEventListener('invalid', (e) => {
+    const campo = e.target as HTMLInputElement;
+    campo.setCustomValidity('');
+    const v = campo.validity;
+    if (v.valueMissing) campo.setCustomValidity(campo.type === 'checkbox' ? testi.vCheck! : campo.type === 'radio' ? testi.vVoto! : testi.vReq!);
+    else if (v.typeMismatch || v.patternMismatch) campo.setCustomValidity(testi.vEmail!);
+  }, true);
+  const pulisci = (e: Event) => {
+    const campo = e.target as HTMLInputElement;
+    // Nel voto l'avviso sta su tutte e cinque le scelte: vanno ripulite insieme.
+    const gruppo = campo.type === 'radio' ? modulo.querySelectorAll<HTMLInputElement>(`input[name="${campo.name}"]`) : [campo];
+    gruppo.forEach((c) => c.setCustomValidity?.(''));
+  };
+  modulo.addEventListener('input', pulisci);
+  modulo.addEventListener('change', pulisci);
+
+  modulo.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (pulsante.disabled) return;
+    errore.hidden = true;
+    pulsante.disabled = true;
+    pulsante.textContent = pulsante.dataset.invio!;
+    try {
+      const risposta = await fetch(modulo.action, { method: 'POST', body: new FormData(modulo), headers: { Accept: 'application/json' } });
+      if (!risposta.ok) throw new Error(`http ${risposta.status}`);
+      modulo.hidden = true;
+      conferma.hidden = false;
+      conferma.focus();
+    } catch {
+      errore.hidden = false;
+      pulsante.disabled = false;
+      pulsante.textContent = etichetta;
+    }
+  });
+</script>

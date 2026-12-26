@@ -42,6 +42,7 @@ const { L, u } = i18n(lang);
         -->
         <form id="richiesta" data-demo={L("Vorrei una dimostrazione di BI Atlas for Cognos Analytics.", "I would like a demo of BI Atlas for Cognos Analytics.")} data-messaggio={L("Vorrei informazioni sul corso «{corso}».", "I would like information about the course “{corso}”.")} action={`https://formspree.io/f/${formspreeId}`} method="POST" class="panel"
           data-oggetto={L("Richiesta dal sito pietronoli.it", "Enquiry from pietronoli.it")}
+          data-v-tel={L("Scrivi solo numeri, spazi e il segno +, ad esempio +39 333 1234567.", "Use only digits, spaces and the + sign, for example +39 333 1234567.")}
           data-v-req={L("Compila questo campo.", "Please fill in this field.")}
           data-v-check={L("Per inviare devi spuntare questa casella.", "Please tick this box to send.")}
           data-v-email={L("Scrivi un indirizzo email completo, ad esempio nome@azienda.it.", "Enter a full email address, for example name@company.com.")}
@@ -61,6 +62,10 @@ const { L, u } = i18n(lang);
           <div>
             <label for="email" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">Email</label>
             <input id="email" name="email" type="email" required autocomplete="email" pattern="[^@ ]+@[^@ ]+[.][^@ ]{2,}" style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
+          </div>
+          <div>
+            <label for="telefono" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Telefono (facoltativo)", "Phone (optional)")}</label>
+            <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+ ]{6,24}" style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
           </div>
           <div>
             <label for="tipo" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Tipo di richiesta", "Type of request")}</label>
@@ -128,7 +133,7 @@ const { L, u } = i18n(lang);
       campo.setCustomValidity('');
       const v = campo.validity;
       if (v.valueMissing) campo.setCustomValidity(campo.type === 'checkbox' ? testi.vCheck! : testi.vReq!);
-      else if (v.typeMismatch || v.patternMismatch) campo.setCustomValidity(testi.vEmail!);
+      else if (v.typeMismatch || v.patternMismatch) campo.setCustomValidity(campo.type === 'tel' ? testi.vTel! : testi.vEmail!);
     }, true);
     const pulisci = (e: Event) => (e.target as HTMLInputElement).setCustomValidity?.('');
     modulo.addEventListener('input', pulisci);
