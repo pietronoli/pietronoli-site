@@ -40,7 +40,7 @@ const { L, u } = i18n(lang);
           Le istruzioni per attivarlo sono nella guida DEPLOY.md, sezione "Attivare il
           modulo di contatto".
         -->
-        <form id="richiesta" data-messaggio={L("Vorrei informazioni sul corso «{corso}».", "I would like information about the course “{corso}”.")} action={`https://formspree.io/f/${formspreeId}`} method="POST" class="panel"
+        <form id="richiesta" data-demo={L("Vorrei una dimostrazione di BI Atlas for Cognos Analytics.", "I would like a demo of BI Atlas for Cognos Analytics.")} data-messaggio={L("Vorrei informazioni sul corso «{corso}».", "I would like information about the course “{corso}”.")} action={`https://formspree.io/f/${formspreeId}`} method="POST" class="panel"
           data-oggetto={L("Richiesta dal sito pietronoli.it", "Enquiry from pietronoli.it")}
           data-v-req={L("Compila questo campo.", "Please fill in this field.")}
           data-v-check={L("Per inviare devi spuntare questa casella.", "Please tick this box to send.")}
@@ -68,6 +68,7 @@ const { L, u } = i18n(lang);
               <option>{L("Progetto AI", "AI project")}</option>
               <option>{L("Consulenza BI", "BI consulting")}</option>
               <option id="tipo-formazione">{L("Formazione", "Training")}</option>
+              <option id="tipo-software">Software</option>
               <option>{L("Altro", "Other")}</option>
             </select>
           </div>
@@ -110,6 +111,13 @@ const { L, u } = i18n(lang);
     (modulo.elements.namedItem('_subject') as HTMLInputElement).value = `${modulo.dataset.oggetto}: ${corso}`;
     (document.getElementById('tipo-formazione') as HTMLOptionElement).selected = true;
     (document.getElementById('messaggio') as HTMLTextAreaElement).value = modulo.dataset.messaggio!.replace('{corso}', () => corso);
+  }
+
+  // Se si arriva da "Chiedi una dimostrazione" (pagina Software).
+  if (new URLSearchParams(location.search).get('prodotto') === 'bi-atlas' && modulo) {
+    (modulo.elements.namedItem('_subject') as HTMLInputElement).value = `${modulo.dataset.oggetto}: demo BI Atlas`;
+    (document.getElementById('tipo-software') as HTMLOptionElement).selected = true;
+    (document.getElementById('messaggio') as HTMLTextAreaElement).value = modulo.dataset.demo!;
   }
 
   if (modulo) {

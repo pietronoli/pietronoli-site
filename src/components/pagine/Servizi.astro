@@ -59,6 +59,7 @@ const areeFormazione = [
 const fasi = [
   {
     titolo: L('1. Assessment', '1. Assessment'),
+    atlas: true,
     voci: [
       L('Valutazione di punti di forza e debolezze', 'Evaluation of strengths and weaknesses'),
       L('Individuazione di anomalie progettuali', 'Detection of design flaws'),
@@ -146,6 +147,11 @@ const fasi = [
             <ul>
               {f.voci.map((v) => <li>{v}</li>)}
             </ul>
+            {f.atlas && (
+              <p style="margin-top:0.9rem; font-size:0.92rem; color:var(--text-secondary);">
+                {L("Per Cognos l’assessment si appoggia a ", "For Cognos the assessment relies on ")}<a href={u('/software')}>BI Atlas</a>{L(", uno strumento che ho sviluppato.", ", a tool I developed.")}
+              </p>
+            )}
           </div>
         ))}
       </div>

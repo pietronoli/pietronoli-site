@@ -180,6 +180,19 @@ const services = [
     </div>
   </section>
 
+  <section class="section" style="padding-top:0;">
+    <div class="wrap">
+      <div class="panel software">
+        <div>
+          <p class="eyebrow">Software</p>
+          <h3>{L("Non solo consulenza: sviluppo anche software per la BI.", "Not only consulting: I also build software for BI.")}</h3>
+          <p style="margin-top:0.6rem; color:var(--text-secondary);">{L("BI Atlas for Cognos Analytics, in arrivo: l’assessment di un ambiente Cognos, in sola lettura.", "BI Atlas for Cognos Analytics, coming soon: a read-only assessment of a Cognos environment.")}</p>
+        </div>
+        <a class="btn" href={u('/software')}>{L("Scopri BI Atlas", "Discover BI Atlas")} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
   <hr class="hairline" />
 
   <section class="section">
@@ -278,6 +291,7 @@ const services = [
   .servizio-btn { margin-top: auto; font-size: 0.88rem; padding: 0.55rem 1rem; }
   .servizio p:last-of-type { margin-bottom: 1.4rem; }
   .servizio:hover .servizio-btn, .servizio:focus-visible .servizio-btn { border-color: var(--signal-blue); color: var(--signal-cyan); }
+  .software { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; justify-content: space-between; }
   /* Testo largo a sinistra, foto piccola in alto a destra. */
   .hero-griglia { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
   .hero-griglia h1 { max-width: none; font-size: clamp(2.6rem, 6.2vw, 5rem); line-height: 1.04; text-wrap: balance; }
