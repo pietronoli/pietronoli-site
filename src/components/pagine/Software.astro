@@ -4,6 +4,7 @@ import { i18n, type Lang } from '../../i18n';
 
 const { lang = 'it' } = Astro.props as { lang?: Lang };
 const { L, u } = i18n(lang);
+const scheda = L('/BI-Atlas-for-Cognos-Analytics-scheda-tecnica-IT.pdf', '/BI-Atlas-for-Cognos-Analytics-datasheet-EN.pdf');
 
 // Le funzioni di BI Atlas, dalla scheda tecnica del prodotto.
 const funzioni = [
@@ -68,7 +69,10 @@ const funzioni = [
       <p class="nota">
         {L("Per Cognos Analytics 11.1 e 12.x, su Windows. L’interfaccia è in italiano e in inglese; i documenti generati sono oggi in italiano.", "For Cognos Analytics 11.1 and 12.x, on Windows. The interface is in Italian and English; generated documents are currently in Italian.")}
       </p>
-      <p style="margin-top:1.4rem;"><a class="btn btn--solid" href={u('/contatti') + '?prodotto=bi-atlas#richiesta'}>{L("Chiedi una dimostrazione", "Request a demo")}</a></p>
+      <p class="azioni">
+        <a class="btn btn--solid" href={u('/contatti') + '?prodotto=bi-atlas#richiesta'}>{L("Chiedi una dimostrazione", "Request a demo")}</a>
+        <a class="btn" href={scheda} download>{L("Scarica la scheda tecnica (PDF)", "Download the datasheet (PDF)")}</a>
+      </p>
     </div>
   </section>
 
@@ -94,6 +98,7 @@ const funzioni = [
   figure { margin: 2rem 0 0; }
   figure img { width: 100%; height: auto; border-radius: var(--radius); }
   figcaption { margin-top: 0.6rem; font-size: 0.85rem; color: var(--text-secondary); }
+  .azioni { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.4rem; max-width: none; }
   .nota { margin-top: 1rem; max-width: none; color: var(--text-secondary); }
   .marchi { margin-top: 2rem; max-width: none; color: var(--text-secondary); font-size: 0.82rem; }
 </style>
