@@ -1,0 +1,50 @@
+---
+// Carosello usato dai commenti dei corsi e dalle recensioni di LinkedIn:
+// tre riquadri visibili (o due, con visibili={2}; meno sugli schermi stretti), frecce ai lati, nessuna barra di scorrimento.
+// I riquadri si passano come contenuto del componente.
+interface Props { etichetta: string; indietro: string; avanti: string; visibili?: 2 | 3 }
+const { etichetta, indietro, avanti, visibili = 3 } = Astro.props;
+---
+<div class:list={['carosello', { 'carosello--due': visibili === 2 }]}>
+  <button type="button" class="carosello-prima" aria-label={indietro}>←</button>
+  <div class="carosello-pista" tabindex="0" role="region" aria-label={etichetta}>
+    <slot />
+  </div>
+  <button type="button" class="carosello-dopo" aria-label={avanti}>→</button>
+</div>
+
+<script>
+  // Le frecce scorrono di tanti riquadri quanti se ne vedono (due o tre su computer).
+  document.querySelectorAll('.carosello').forEach((c) => {
+    const pista = c.querySelector<HTMLElement>('.carosello-pista')!;
+    const prima = c.querySelector<HTMLButtonElement>('.carosello-prima')!;
+    const dopo = c.querySelector<HTMLButtonElement>('.carosello-dopo')!;
+    const passo = () => pista.clientWidth + parseFloat(getComputedStyle(pista).columnGap || '0');
+    // La freccia si spegne quando non c'è altro da quella parte.
+    const stato = () => {
+      prima.disabled = pista.scrollLeft <= 2;
+      dopo.disabled = pista.scrollLeft >= pista.scrollWidth - pista.clientWidth - 2;
+    };
+    prima.addEventListener('click', () => pista.scrollBy({ left: -passo(), behavior: 'smooth' }));
+    dopo.addEventListener('click', () => pista.scrollBy({ left: passo(), behavior: 'smooth' }));
+    pista.addEventListener('scroll', stato, { passive: true });
+    window.addEventListener('resize', stato);
+    stato();
+  });
+</script>
+
+<style>
+  /* Sugli schermi larghi le frecce escono un po' dal testo, così i riquadri restano allineati. */
+  .carosello { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 0.8rem; margin-top: 1.6rem; }
+  @media (min-width: 1240px) { .carosello { margin-left: calc(-44px - 0.8rem); margin-right: calc(-44px - 0.8rem); } }
+  @media (max-width: 560px) { .carosello { gap: 0.4rem; margin-left: -0.8rem; margin-right: -0.8rem; } }
+  button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: linear-gradient(90deg, var(--signal-blue-deep), #2f8fe8); color: #fff; font-size: 1.3rem; font-weight: 600; cursor: pointer; box-shadow: 0 6px 24px rgba(59,123,240,0.45); }
+  button:hover:not(:disabled) { background: linear-gradient(90deg, #4a8bff, #3fa3f5); }
+  button:disabled { opacity: 0.35; box-shadow: none; cursor: default; }
+  .carosello-pista { display: flex; gap: 1.2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .carosello-pista::-webkit-scrollbar { display: none; }
+  .carosello-pista > :global(*) { flex: 0 0 calc((100% - 2.4rem) / 3); scroll-snap-align: start; margin: 0; }
+  .carosello--due .carosello-pista > :global(*) { flex-basis: calc((100% - 1.2rem) / 2); }
+  @media (max-width: 760px) { .carosello-pista > :global(*) { flex-basis: calc((100% - 1.2rem) / 2); } }
+  @media (max-width: 560px) { .carosello-pista > :global(*), .carosello--due .carosello-pista > :global(*) { flex-basis: 100%; } }
+</style>
