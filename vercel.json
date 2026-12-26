@@ -5,5 +5,87 @@
       "**": false,
       "main": true
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/profilo",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/profilo-eng",
+      "destination": "/en",
+      "permanent": true
+    },
+    {
+      "source": "/home-eng",
+      "destination": "/en",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/case-studies",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio-eng",
+      "destination": "/en/case-studies",
+      "permanent": true
+    },
+    {
+      "source": "/servizi-eng",
+      "destination": "/en/servizi",
+      "permanent": true
+    },
+    {
+      "source": "/contatti-eng",
+      "destination": "/en/contatti",
+      "permanent": true
+    },
+    {
+      "source": "/extra",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/extra-eng",
+      "destination": "/en",
+      "permanent": true
+    },
+    {
+      "source": "/questionario-celle",
+      "destination": "/celle/recensione",
+      "permanent": true
+    },
+    {
+      "source": "/file-share",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/members",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blank",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/mille32",
+      "destination": "/contatti",
+      "permanent": false
+    },
+    {
+      "source": "/post/:slug*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/blog/categories/:slug*",
+      "destination": "/blog",
+      "permanent": false
+    }
+  ]
 }
