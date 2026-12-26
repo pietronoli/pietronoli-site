@@ -40,18 +40,27 @@ const { L, u } = i18n(lang);
           Le istruzioni per attivarlo sono nella guida DEPLOY.md, sezione "Attivare il
           modulo di contatto".
         -->
-        <form id="richiesta" data-messaggio={L("Vorrei informazioni sul corso «{corso}».", "I would like information about the course “{corso}”.")} action={`https://formspree.io/f/${formspreeId}`} method="POST" class="panel" style="display:grid; gap:1rem;">
+        <form id="richiesta" data-messaggio={L("Vorrei informazioni sul corso «{corso}».", "I would like information about the course “{corso}”.")} action={`https://formspree.io/f/${formspreeId}`} method="POST" class="panel"
+          data-oggetto={L("Richiesta dal sito pietronoli.it", "Enquiry from pietronoli.it")}
+          data-v-req={L("Compila questo campo.", "Please fill in this field.")}
+          data-v-check={L("Per inviare devi spuntare questa casella.", "Please tick this box to send.")}
+          data-v-email={L("Scrivi un indirizzo email completo, ad esempio nome@azienda.it.", "Enter a full email address, for example name@company.com.")}
+        >
+          <input type="hidden" name="_subject" value={L("Richiesta dal sito pietronoli.it", "Enquiry from pietronoli.it")} />
+          <input type="hidden" name="origine" value={L("Pagina Contatti (italiano)", "Contact page (English)")} />
+          {/* Campo trappola contro lo spam: le persone non lo vedono, i programmi automatici lo compilano. */}
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" />
           <div>
             <label for="nome" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Nome", "Name")}</label>
-            <input id="nome" name="nome" type="text" required style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
+            <input id="nome" name="nome" type="text" required autocomplete="name" style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
           </div>
           <div>
             <label for="azienda" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Azienda", "Company")}</label>
-            <input id="azienda" name="azienda" type="text" style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
+            <input id="azienda" name="azienda" type="text" autocomplete="organization" style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
           </div>
           <div>
             <label for="email" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">Email</label>
-            <input id="email" name="email" type="email" required style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
+            <input id="email" name="email" type="email" required autocomplete="email" pattern="[^@ ]+@[^@ ]+[.][^@ ]{2,}" style="width:100%; padding:0.7rem; border:0.5px solid var(--line); border-radius:var(--radius); font-family:var(--font-body); font-size:0.95rem;" />
           </div>
           <div>
             <label for="tipo" style="display:block; font-size:0.85rem; margin-bottom:0.35rem;">{L("Tipo di richiesta", "Type of request")}</label>
@@ -71,22 +80,75 @@ const { L, u } = i18n(lang);
             <span>{L("Ho letto l’", "I have read the")}<a href={u('/privacy')} target="_blank" rel="noopener">{L("informativa sulla privacy", "privacy notice")}</a> {L("e acconsento al trattamento dei miei dati per ricevere una risposta.", "and I consent to the processing of my data in order to receive a reply.")}</span>
           </label>
           <button type="submit" class="btn btn--solid" style="justify-self:start;">{L("Invia messaggio", "Send message")}</button>
+          <p class="errore" id="errore" role="alert" hidden>{L("Il messaggio non è partito. Riprova, oppure scrivimi a ", "The message was not sent. Please try again, or write to me at ")}<a href="mailto:pietro@pietronoli.it">pietro@pietronoli.it</a>.</p>
         </form>
+        <div class="panel conferma" id="conferma" role="status" tabindex="-1" hidden data-invio={L("Invio in corso…", "Sending…")}>
+          <h2>{L("Grazie, messaggio inviato.", "Thank you, your message has been sent.")}</h2>
+          <p>{L("Ti rispondo io direttamente, di solito entro un giorno lavorativo.", "I will reply personally, usually within one working day.")}</p>
+          <p><a class="btn" href={u('/corsi')}>{L("Guarda i corsi", "See the courses")}</a></p>
+        </div>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  form[id] { scroll-margin-top: 6rem; }
+  form[id] { scroll-margin-top: 6rem; display: grid; gap: 1rem; }
+  form[hidden], .conferma[hidden], .errore[hidden] { display: none; }
+  .errore { margin: 0; color: var(--signal-amber); font-size: 0.9rem; }
+  .conferma { display: grid; gap: 1rem; scroll-margin-top: 6rem; }
+  .conferma h2 { margin: 0; font-size: 1.7rem; }
+  .conferma p { margin: 0; color: var(--text-secondary); }
 </style>
 
 <script>
   // Se si arriva da "Richiedi questo corso", il tipo di richiesta e il messaggio sono già compilati.
   const corso = new URLSearchParams(location.search).get('corso');
-  const modulo = document.getElementById('richiesta');
+  const modulo = document.getElementById('richiesta') as HTMLFormElement | null;
   if (corso && modulo) {
+    // Il nome del corso compare anche nell'oggetto dell'email che ricevo.
+    (modulo.elements.namedItem('_subject') as HTMLInputElement).value = `${modulo.dataset.oggetto}: ${corso}`;
     (document.getElementById('tipo-formazione') as HTMLOptionElement).selected = true;
     (document.getElementById('messaggio') as HTMLTextAreaElement).value = modulo.dataset.messaggio!.replace('{corso}', () => corso);
+  }
+
+  if (modulo) {
+    const testi = modulo.dataset;
+    // I messaggi di controllo del browser sono nella sua lingua: li sostituiamo con quelli della pagina.
+    modulo.addEventListener('invalid', (e) => {
+      const campo = e.target as HTMLInputElement;
+      campo.setCustomValidity('');
+      const v = campo.validity;
+      if (v.valueMissing) campo.setCustomValidity(campo.type === 'checkbox' ? testi.vCheck! : testi.vReq!);
+      else if (v.typeMismatch || v.patternMismatch) campo.setCustomValidity(testi.vEmail!);
+    }, true);
+    const pulisci = (e: Event) => (e.target as HTMLInputElement).setCustomValidity?.('');
+    modulo.addEventListener('input', pulisci);
+    modulo.addEventListener('change', pulisci);
+
+    // Invio senza lasciare la pagina. Senza JavaScript il modulo funziona con l'invio normale.
+    const conferma = document.getElementById('conferma')!;
+    const errore = document.getElementById('errore')!;
+    const pulsante = modulo.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const etichetta = pulsante.textContent;
+    modulo.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (pulsante.disabled) return;
+      errore.hidden = true;
+      pulsante.disabled = true;
+      pulsante.textContent = conferma.dataset.invio!;
+      try {
+        const risposta = await fetch(modulo.action, { method: 'POST', body: new FormData(modulo), headers: { Accept: 'application/json' } });
+        if (!risposta.ok) throw new Error(`http ${risposta.status}`);
+        modulo.hidden = true;
+        conferma.hidden = false;
+        conferma.scrollIntoView({ block: 'center' });
+        conferma.focus({ preventScroll: true });
+      } catch {
+        errore.hidden = false;
+        pulsante.disabled = false;
+        pulsante.textContent = etichetta;
+      }
+    });
   }
 </script>

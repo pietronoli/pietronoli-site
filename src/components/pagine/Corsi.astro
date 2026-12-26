@@ -78,7 +78,7 @@ const datiCorsi = {
       <section id={area.id} class="section">
         <div class="wrap" style="max-width:900px;">
           <h2>{area.nome}</h2>
-          <p style="margin-top:0.8rem; color:var(--text-secondary);">{area.intro}</p>
+          <p style="margin-top:0.8rem; color:var(--text-secondary); max-width:none;">{area.intro}</p>
 
           <div class="corsi-lista">
             {area.corsi.map((c) => (
@@ -135,11 +135,11 @@ const datiCorsi = {
   <section id="materiale" class="section" aria-labelledby="materiale-titolo">
     <div class="wrap" style="max-width:900px;">
       <h2 id="materiale-titolo">{L("Il materiale dei corsi", "Course materials")}</h2>
-      <p style="margin-top:0.8rem; color:var(--text-secondary);">{L("Il materiale dei miei corsi è solitamente il seguente:", "My courses usually include the following material:")}</p>
+      <p style="margin-top:0.8rem; color:var(--text-secondary); max-width:none;">{L("Il materiale dei miei corsi è solitamente il seguente:", "My courses usually include the following material:")}</p>
       <ul class="materiale">
         {materiale.map((voce) => <li>{voce}</li>)}
       </ul>
-      <p style="margin-top:1.4rem; color:var(--text-secondary); font-size:0.95rem;">
+      <p style="margin-top:1.4rem; color:var(--text-secondary); font-size:0.95rem; max-width:none;">
         {L("Resta inteso che il materiale didattico utilizzato durante il corso costituisce opera dell'ingegno dell’istruttore ed è parte del patrimonio professionale dello stesso. Salvo diverso accordo scritto, il materiale non viene ceduto in proprietà al Committente.", "It is understood that the teaching material used during the course is an intellectual work of the instructor and part of their professional assets. Unless otherwise agreed in writing, ownership of the material is not transferred to the Client.")}
       </p>
     </div>
@@ -175,7 +175,7 @@ const datiCorsi = {
   <section id="catalogo" class="section" aria-labelledby="catalogo-titolo">
     <div class="wrap" style="max-width:900px;">
       <h2 id="catalogo-titolo">{L("Il catalogo in PDF", "The catalogue as a PDF")}</h2>
-      <p style="margin-top:0.8rem; color:var(--text-secondary);">{L("Tutti i corsi, con programmi, durata e prerequisiti, in un documento da salvare o inoltrare.", "All the courses, with syllabus, length and prerequisites, in one document to save or forward.")}</p>
+      <p style="margin-top:0.8rem; color:var(--text-secondary); max-width:none;">{L("Tutti i corsi, con programmi, durata e prerequisiti, in un documento da salvare o inoltrare.", "All the courses, with syllabus, length and prerequisites, in one document to save or forward.")}</p>
       <p class="corsi-salti">
         <a class="btn btn--solid" href={catalogo} download>{L("Scarica il catalogo (PDF)", "Download the catalogue (PDF)")}</a>
         <a class="btn" href={catalogo} target="_blank" rel="noopener">{L("Aprilo nel browser", "Open it in the browser")}</a>
@@ -237,7 +237,8 @@ const datiCorsi = {
   .voto a { color: var(--text-secondary); text-decoration: none; }
   .voto a:hover { text-decoration: underline; }
   .voto strong { color: var(--signal-blue); font-size: 1.25rem; font-weight: 500; }
-  .corsi-salti { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.4rem; }
+  .corsi-salti { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-top: 1.4rem; }
+  p.corsi-salti { max-width: none; }
   section[id], details[id] { scroll-margin-top: 6rem; }
   .fasi { display: grid; gap: 1.2rem; margin-top: 1.6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fasi p { color: var(--text-secondary); margin-top: 0.5rem; max-width: none; }
