@@ -32,12 +32,12 @@ export function formazione(lang: Lang) {
     },
   ];
 
-  // Riquadro "Cosa dicono i partecipanti": 185 valutazioni di corsi tra giugno 2024 e giugno 2025
+  // Riquadro "Cosa dicono i partecipanti": 242 valutazioni di corsi tra giugno 2024 e novembre 2026
   // (Power BI, Power Automate, Power Apps e IBM Cognos). Commenti anonimi, riportati come sono stati scritti.
   const numeri = [
-    { valore: '185', testo: L('valutazioni raccolte tra giugno 2024 e giugno 2025', 'evaluations collected between June 2024 and June 2025') },
+    { valore: '242', testo: L('valutazioni raccolte tra giugno 2024 e novembre 2026', 'evaluations collected between June 2024 and November 2026') },
     { valore: '97%', testo: L('giudica l’istruttore “eccellente” o “buono”', 'rate the trainer “excellent” or “good”') },
-    { valore: '94%', testo: L('ha visto soddisfatte le proprie aspettative, del tutto o abbastanza', 'say the course met their expectations, totally or fairly well') },
+    { valore: '95%', testo: L('ha visto soddisfatte le proprie aspettative, del tutto o abbastanza', 'say the course met their expectations, totally or fairly well') },
   ];
   const commenti = [
     {
@@ -51,6 +51,14 @@ export function formazione(lang: Lang) {
     {
       corso: 'IBM Cognos Analytics',
       testo: L('Il training mi ha fornito gli strumenti concettuali e progettuali oltre che tecnici per migliorare nell’utilizzo del prodotto.', 'The training gave me the conceptual and design tools, as well as the technical ones, to get better at using the product.'),
+    },
+    {
+      corso: 'Power BI',
+      testo: L('Il mix giusto tra formazione-esercizi-test, la documentazione, la completezza (per essere un corso base) e il buon clima (che ha reso il corso “leggero”, pur essendo impegnativo).', 'The right mix of teaching, exercises and tests, the documentation, the completeness (for a basic course) and the good atmosphere (which made the course feel “light”, demanding as it was).'),
+    },
+    {
+      corso: 'Power BI',
+      testo: L('Ho apprezzato il buon equilibrio tra la parte teorica e le esercitazioni pratiche, in un ambiente piacevole e collaborativo.', 'I appreciated the good balance between theory and practical exercises, in a pleasant and collaborative environment.'),
     },
   ];
 
