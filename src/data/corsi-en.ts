@@ -84,7 +84,7 @@ export const aree: AreaCorsi[] = [
       {
         titolo: 'Power BI complete (beginner + advanced)',
         prerequisiti: 'Basic IT knowledge. Familiarity with data warehouses, data marts and star schemas is helpful.',
-        durata: '4 days (standard length)',
+        durata: '4 days',
         descrizione:
           'Data modelling, report creation and sharing with Microsoft Power BI: the whole path, from the first project to advanced features.',
         target: targetPowerBI,
@@ -187,7 +187,22 @@ export const aree: AreaCorsi[] = [
           'Cognos Report Studio – Report distribution through bursting',
         ],
       },
-      { titolo: 'Advanced reporting', prerequisiti: 'Reporting fundamentals course or equivalent report authoring experience.', durata: '1 day', argomenti: [] },
+      {
+        titolo: 'Advanced reporting',
+        prerequisiti: 'In-depth knowledge of IBM Cognos Reporting and the ability to build reports of medium complexity on your own.',
+        durata: '1 day',
+        descrizione:
+          'Designing complex, customised reports with “Reporting” (formerly Report Studio): queries, prompts, variables, dynamic layouts, conditional formatting and interactive controls.',
+        target:
+          'IBM Cognos Analytics report authors and developers who want to master Reporting to build complex, optimised, customised and interactive reports.',
+        argomenti: [
+          'Creating queries manually',
+          'Creating relationships between queries',
+          'Creating dimensional reports',
+          'Advanced prompt techniques',
+          'Advanced parameterisation techniques',
+        ],
+      },
       {
         titolo: 'Framework Manager',
         prerequisiti: 'Knowledge of databases, SQL and star schemas. The Reporting fundamentals course is recommended.',
@@ -223,7 +238,7 @@ export const aree: AreaCorsi[] = [
         durata: '0.5 days',
         descrizione:
           'Course for metadata modellers on creating data modules that end users can use to build reports with IBM Cognos Analytics Reporting.',
-        target: 'Metadata modellers with basic IT knowledge.',
+        target: 'Metadata modellers and report authors with basic IT knowledge who want to prepare and combine data on their own to build reports and dashboards.',
         argomenti: ['Introduction to Cognos Data Module and data preparation', 'Creating joins and building a data module'],
       },
       {
@@ -231,7 +246,7 @@ export const aree: AreaCorsi[] = [
         prerequisiti: 'Basic IT knowledge.',
         durata: '0.5 days',
         descrizione: 'Course for dashboard creators on building simple business dashboards with the IBM Cognos Dashboard tool.',
-        target: 'Dashboard creators with limited IT skills.',
+        target: 'Dashboard creators with limited IT skills who want to present company data on their own, with clear, interactive and easy-to-read dashboards.',
         argomenti: ['Introduction to Cognos Dashboard', 'Creating a dashboard'],
       },
       {
@@ -239,7 +254,7 @@ export const aree: AreaCorsi[] = [
         prerequisiti: 'Basic IT knowledge.',
         durata: '0.5 days',
         descrizione: 'Course for end users on Query Studio, to create simple reports and ad-hoc queries.',
-        target: 'End users with limited IT skills.',
+        target: 'End users with limited IT skills who want to query company data on their own and quickly get simple reports, without asking for support.',
         argomenti: ['Introduction', 'Creating reports', 'Data presentation features', 'Advanced features'],
       },
       {

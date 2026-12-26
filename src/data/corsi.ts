@@ -87,7 +87,7 @@ export const aree: AreaCorsi[] = [
       {
         titolo: 'Power BI completo (base + avanzato)',
         prerequisiti: 'Nozioni di base di informatica. È utile conoscere data warehouse, data mart e star schema.',
-        durata: '4 giorni (durata standard)',
+        durata: '4 giorni',
         descrizione:
           'Corso per la modellazione dei dati e la creazione e condivisione di report con Microsoft Power BI: l\'intero percorso, dal primo progetto alle funzionalità avanzate.',
         target: targetPowerBI,
@@ -226,9 +226,19 @@ export const aree: AreaCorsi[] = [
       },
       {
         titolo: 'Reporting avanzato',
-        prerequisiti: 'Corso Reporting base o esperienza equivalente nella creazione di report.',
+        prerequisiti: 'Conoscenza approfondita di IBM Cognos Reporting e capacità di realizzare autonomamente report di media complessità.',
         durata: '1 giorno',
-        argomenti: [],
+        descrizione:
+          'Progettazione di report complessi e personalizzati con “Reporting” (ex Report Studio): query, prompt, variabili, layout dinamici, formattazione condizionale e controlli interattivi.',
+        target:
+          'Creatori di report e sviluppatori IBM Cognos Analytics che vogliono approfondire Reporting per realizzare report complessi, ottimizzati, personalizzati e interattivi.',
+        argomenti: [
+          'Creazione manuale di query',
+          'Creazione di relazioni tra query',
+          'Creazione di report dimensionali',
+          'Tecniche avanzate con i prompt',
+          'Tecniche di parametrizzazione avanzata',
+        ],
       },
       {
         titolo: 'Framework Manager',
@@ -267,7 +277,7 @@ export const aree: AreaCorsi[] = [
         descrizione:
           'Corso per modellatori di metadati per la creazione di moduli di dati utili agli utenti finali per la creazione di report con IBM Cognos Analytics Reporting.',
         target:
-          'Modellatori di metadati con nozioni di base di informatica.',
+          'Modellatori di metadati e creatori di report con nozioni di base di informatica, che desiderano preparare e combinare i dati in autonomia per costruire report e dashboard.',
         argomenti: [
           'Introduzione a Cognos Data Module e preparazione dei dati',
           'Creazione di join e creazione di un data module',
@@ -280,7 +290,7 @@ export const aree: AreaCorsi[] = [
         descrizione:
           'Corso per creatori di dashboard per la creazione di semplici cruscotti aziendali tramite lo strumento IBM Cognos Dashboard.',
         target:
-          'Creatori di dashboard con poche competenze in informatica.',
+          'Creatori di dashboard con poche competenze in informatica, che desiderano presentare in autonomia i dati aziendali con cruscotti chiari, interattivi e facili da consultare.',
         argomenti: [
           'Introduzione a Cognos Dashboard',
           'Creazione di un dashboard',
@@ -293,7 +303,7 @@ export const aree: AreaCorsi[] = [
         descrizione:
           'Corso per utenti finali sull\'uso dello strumento Query Studio per la creazione di report semplici e interrogazioni ad-hoc.',
         target:
-          'Utenti finali con poche competenze in informatica.',
+          'Utenti finali con poche competenze in informatica, che desiderano interrogare i dati aziendali in autonomia e ottenere rapidamente report semplici, senza chiedere supporto.',
         argomenti: [
           'Introduzione',
           'Creazione report',
