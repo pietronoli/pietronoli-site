@@ -1,4 +1,5 @@
 ---
+import CaratteriCelle from './CaratteriCelle.astro';
 // Pagina Celle Ligure — stile vacanza. Pagina autonoma: nessun menu, nessun footer del sito.
 // FOTO: in public/img/celle/
 //   - hero.jpg      -> grande foto in alto
@@ -210,9 +211,7 @@ if (veraRec.length) {
   <meta name="twitter:title" content={t.ogTitle} />
   <meta name="twitter:description" content={t.ogDesc} />
   <meta name="twitter:image" content={`https://www.pietronoli.it/img/celle/${en ? 'anteprima-en.jpg' : 'anteprima.jpg'}`} />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+  <CaratteriCelle />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   {faqLd && <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />}
   <style>
@@ -591,7 +590,7 @@ if (veraRec.length) {
           <h2>{t.panoH}</h2>
         </div>
         <div class="pano" role="img" aria-label={t.panoAria} tabindex="0">
-          <img src={`/img/celle/${lite(panoFile)}`} alt="" decoding="async" />
+          <img src={`/img/celle/${lite(panoFile)}`} alt="" width="2421" height="450" loading="lazy" decoding="async" />
         </div>
         <div class="wrap"><p class="small hint">{t.panoHint}</p></div>
       </section>
@@ -714,7 +713,7 @@ if (veraRec.length) {
             <div class="vid-box" id="video">
               <h3>{t.videoH}</h3>
               <p class="small">{t.videoP}</p>
-              <video class="vid" controls preload="none" playsinline poster="/img/celle/video-poster.jpg" width="1280" height="720" aria-label={t.videoAria}>
+              <video class="vid" controls preload="none" playsinline poster="/img/celle/video-poster.webp" width="1280" height="720" aria-label={t.videoAria}>
                 <source src="/celle/video-celle-ligure.mp4" type="video/mp4" />
               </video>
             </div>

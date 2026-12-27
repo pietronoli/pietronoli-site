@@ -1,4 +1,5 @@
 ---
+import CaratteriSito from '../components/CaratteriSito.astro';
 import '../styles/tokens.css';
 import { titolare } from '../data/sito';
 import { i18n } from '../i18n';
@@ -67,9 +68,7 @@ const personLd = {
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet" />
+  <CaratteriSito />
   <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
   <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   // Se nel browser c'è il segno 'va-disable' (vedi la pagina /escludi-me), la visita non viene contata.
