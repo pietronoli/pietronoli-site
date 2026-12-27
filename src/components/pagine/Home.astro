@@ -17,10 +17,10 @@ const campo = fs.existsSync(campoDir)
   : [];
 
 const stats = [
-  { value: '27', label: L('anni di esperienza in business intelligence', "years of experience in business intelligence") },
-  { value: '260+', label: L('clienti seguiti, in più di 10 nazioni', "clients served, in more than 10 countries") },
-  { value: L('3.500+', '3,500+'), label: L('giornate di consulenza progettuale', "days of project consulting") },
-  { value: L('oltre 420', 'over 420'), label: L('corsi erogati, circa 800 giornate di docenza', "courses delivered, about 800 training days") }
+  { value: '27', href: '#percorso', label: L('anni di esperienza in business intelligence', "years of experience in business intelligence") },
+  { value: '260+', href: u('/case-studies') + '#clienti', label: L('clienti seguiti, in più di 10 nazioni', "clients served, in more than 10 countries") },
+  { value: L('3.500+', '3,500+'), href: u('/case-studies'), label: L('giornate di consulenza progettuale', "days of project consulting") },
+  { value: L('oltre 420', 'over 420'), href: u('/corsi'), label: L('corsi erogati, circa 800 giornate di docenza', "courses delivered, about 800 training days") }
 ];
 
 const timeline = [
@@ -94,7 +94,7 @@ const services = [
         </div>
       </div>
 
-      <div style="position:relative; max-width:340px; width:100%; margin-left:auto;">
+      <div class="hero-foto">
         <div class="portrait">
           {hasPortrait
             ? <img src="/img/pietro.jpg" alt="Pietro Noli, BI & AI Advisor" width="501" height="627" />
@@ -132,12 +132,12 @@ const services = [
 
   <section class="section" style="padding-top:0;">
     <div class="wrap">
-      <div class="panel grid grid--4" style="padding:2rem;">
+      <div class="grid grid--4">
         {stats.map((s) => (
-          <div>
+          <a href={s.href} class="panel numero" style="text-decoration:none; color:inherit;">
             <p class="stat-value">{s.value}</p>
             <p class="stat-label">{s.label}</p>
-          </div>
+          </a>
         ))}
       </div>
     </div>
@@ -186,20 +186,20 @@ const services = [
 
   <section class="section" style="padding-top:0;">
     <div class="wrap">
-      <div class="panel software">
+      <a href={u('/software')} class="panel software" style="text-decoration:none; color:inherit;">
         <div>
           <p class="eyebrow">Software</p>
           <h3>{L("Non solo consulenza: sviluppo anche software per la BI.", "Not only consulting: I also build software for BI.")}</h3>
           <p style="margin-top:0.6rem; color:var(--text-secondary);">{L("BI Atlas for Cognos Analytics, in arrivo: l’assessment di un ambiente Cognos, in sola lettura.", "BI Atlas for Cognos Analytics, coming soon: a read-only assessment of a Cognos environment.")}</p>
         </div>
-        <a class="btn" href={u('/software')}>{L("Scopri BI Atlas", "Discover BI Atlas")} <span aria-hidden="true">→</span></a>
-      </div>
+        <span class="btn">{L("Scopri BI Atlas", "Discover BI Atlas")} <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </section>
 
   <hr class="hairline" />
 
-  <section class="section">
+  <section id="percorso" class="section" style="scroll-margin-top:4rem;">
     <div class="wrap">
       <p class="eyebrow">{L("Il mio percorso", "My background")}</p>
       <h2 style="margin-bottom:2rem;">{L("Dalla BI all'AI, senza ricominciare da zero", "From BI to AI, without starting over")}</h2>
@@ -295,8 +295,11 @@ const services = [
   .servizio { display: flex; flex-direction: column; align-items: flex-start; }
   .servizio-btn { margin-top: auto; font-size: 0.88rem; padding: 0.55rem 1rem; }
   .servizio p:last-of-type { margin-bottom: 1.4rem; }
-  .servizio:hover .servizio-btn, .servizio:focus-visible .servizio-btn { border-color: var(--signal-blue); color: var(--signal-cyan); }
+  .servizio:hover .servizio-btn, .servizio:focus-visible .servizio-btn, .software:hover .btn, .software:focus-visible .btn { border-color: var(--signal-blue); color: var(--signal-cyan); }
   .software { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; justify-content: space-between; }
+  /* Numeri cliccabili: sugli schermi tattili (telefoni e tablet) una freccia dice che si possono toccare. */
+  .numero { display: flex; flex-direction: column; }
+  @media (hover: none) { .numero::after { content: '→'; align-self: flex-end; margin-top: auto; color: var(--signal-blue); font-size: 1.2rem; line-height: 1; } }
   /* Credenziali scritte sotto la foto, senza coprirla. */
   .credenziali { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.8rem; max-width: none; text-align: center; font-size: 0.9rem; color: var(--text-secondary); }
   .credenziali a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -304,5 +307,6 @@ const services = [
   /* Testo largo a sinistra, foto piccola in alto a destra. */
   .hero-griglia { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
   .hero-griglia h1 { max-width: none; font-size: clamp(2.6rem, 6.2vw, 5rem); line-height: 1.04; text-wrap: balance; }
-  @media (max-width: 860px) { .hero-griglia { grid-template-columns: minmax(0, 1fr); } }
+  .hero-foto { position: relative; max-width: 340px; width: 100%; margin-left: auto; }
+  @media (max-width: 860px) { .hero-griglia { grid-template-columns: minmax(0, 1fr); } .hero-foto { margin-right: auto; } }
 </style>
