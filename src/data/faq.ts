@@ -8,6 +8,16 @@ export type Faq = { it: { d: string; r: string }; en: { d: string; r: string } }
 export const faq: Faq[] = [
   {
     it: {
+      d: "A che piano è l'appartamento? C'è l'ascensore?",
+      r: "L'appartamento è al terzo e ultimo piano e non c'è l'ascensore: tienilo presente se tu o qualcuno degli ospiti ha difficoltà con le scale."
+    },
+    en: {
+      d: 'Which floor is the apartment on? Is there a lift?',
+      r: 'The apartment is on the third and top floor and there is no lift: please bear this in mind if you or any of your guests find stairs difficult.'
+    }
+  },
+  {
+    it: {
       d: 'Si accettano animali domestici?',
       r: 'Sì, si accettano animali di piccola taglia, purché non arrechino disturbo ai vicini con deiezioni, odori sgradevoli o rumori molesti.'
     },

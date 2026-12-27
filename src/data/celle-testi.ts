@@ -33,7 +33,7 @@ export const L = {
     ],
     introH: 'Una vacanza a due passi dalla spiaggia',
     intro:
-      'Grazioso trilocale di 72 mq, a 300 metri dal mare, in zona tranquilla. 6 posti letto, riscaldamento autonomo, due posti auto coperti, vista mare e sgabuzzino. Arredato e completo di tutto il necessario.',
+      'Grazioso trilocale di 72 mq, a 300 metri dal mare, in zona tranquilla. 6 posti letto, riscaldamento autonomo, due posti auto coperti, vista mare e sgabuzzino. Arredato e completo di tutto il necessario. Si trova al terzo e ultimo piano, senza ascensore.',
     address: 'Condominio "Sol Levante II" — Via Trentun, n° 41, Piani di Celle — 17015 Celle Ligure (SV)',
     tourH: 'Entra in casa prima di arrivare',
     tourP:
@@ -238,7 +238,7 @@ export const L = {
     ],
     introH: 'A holiday a short walk from the beach',
     intro:
-      'A lovely three-room apartment of 72 sq m, 300 metres from the sea, in a quiet area. It sleeps 6 and has independent heating, two covered parking spaces, a sea view and a storage closet. Furnished and fully equipped.',
+      'A lovely three-room apartment of 72 sq m, 300 metres from the sea, in a quiet area. It sleeps 6 and has independent heating, two covered parking spaces, a sea view and a storage closet. Furnished and fully equipped. It is on the third and top floor, with no lift.',
     address: 'Condominium "Sol Levante II" — Via Trentun, no. 41, Piani di Celle — 17015 Celle Ligure (SV), Italy',
     tourH: 'Step inside before you arrive',
     tourP:

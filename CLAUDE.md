@@ -8,8 +8,11 @@ Prima di ogni modifica importante lavora su un ramo separato, non direttamente s
 Dopo ogni modifica esegui npm run build e controlla che finisca senza errori.
 Cose da non fare
 Non cancellare né sovrascrivere src/data/sito.ts: contiene la partita IVA, la sede e l'ID del modulo Formspree reali.
-Non pubblicare le tre recensioni di esempio della pagina Celle (hanno vera:false): si pubblicano solo recensioni reali, con consenso e vera:true.
-La pagina /celle è indicizzabile ma non deve essere linkata dal resto del sito. /materiali-corsi e /escludi-me sono nascoste.
+Non pubblicare recensioni inventate o di esempio sulla pagina Celle: si pubblicano solo recensioni reali, con consenso e vera:true.
+La pagina /celle è indicizzabile ma non deve essere linkata dal resto del sito. /materiali-corsi, /escludi-me e /celle/recensione sono nascoste.
 Stato e cose in sospeso
 Titoli in Instrument Serif; attestati in public/img/certificazioni/ (il nome del file deve coincidere con lo slug in certificazioni.astro).
-Da fare: video delle interviste (src/data/videos.ts), catalogo corsi, conferma prezzi 2028 febbraio-maggio, anno in cui è diventato docente ufficiale Cognos (2000 o 2001), spostamento del dominio www.pietronoli.it (non toccare MX, TXT e autodiscover su Aruba), rinnovo attestato MCT dopo il 31 dicembre 2026
+Il sito è online su www.pietronoli.it dal 27 dicembre 2026 (piano Vercel Pro). DNS su Aruba: non toccare MX, TXT, autodiscover e il record di verifica di Google.
+I reindirizzamenti dagli indirizzi del vecchio sito Wix sono in vercel.json. La copia del vecchio sito è in C:\Miei progetti\vecchio-sito-wix.
+Dopo aver modificato i corsi o src/data/formazione.ts esegui npm run catalogo e includi i due PDF nel commit.
+Da fare: codice CITRA e CIN nella pagina Celle; disdetta di Wix e poi eliminazione del record CNAME m su Aruba; controllo di Google Search Console; rinnovo attestato MCT dopo il 31 dicembre 2026; decidere la pagina degli uffici di Viale dei Mille 32; datori di lavoro 1995-2005 nella cronologia; BI Atlas (verifica del nome, prova della richiesta di dimostrazione, collegamento al suo sito).
