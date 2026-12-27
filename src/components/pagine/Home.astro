@@ -120,9 +120,11 @@ const services = [
             </g>
           </svg>
         </div>
-        <span class="chip float" style="left:-18px; top:42px;"><i></i> Microsoft Certified Trainer</span>
-        <span class="chip float" style="right:-14px; bottom:96px; animation-delay:1.5s;"><i></i> {L("14 certificazioni", "14 certifications")}</span>
-        <span class="chip float" style="left:24px; bottom:-14px; animation-delay:3s;"><i></i> IT / EN</span>
+        <p class="credenziali">
+          <span>Microsoft Certified Trainer</span>
+          <span><a href={u('/certificazioni')}>{L("14 certificazioni", "14 certifications")}</a></span>
+          <span>{L("Consulenza e corsi in italiano e in inglese", "Consulting and training in Italian and English")}</span>
+        </p>
       </div>
     </div>
   </section>
@@ -293,6 +295,10 @@ const services = [
   .servizio p:last-of-type { margin-bottom: 1.4rem; }
   .servizio:hover .servizio-btn, .servizio:focus-visible .servizio-btn { border-color: var(--signal-blue); color: var(--signal-cyan); }
   .software { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; justify-content: space-between; }
+  /* Credenziali scritte sotto la foto, senza coprirla. */
+  .credenziali { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.8rem; max-width: none; text-align: center; font-size: 0.9rem; color: var(--text-secondary); }
+  .credenziali a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .credenziali a:hover { color: var(--signal-cyan); }
   /* Testo largo a sinistra, foto piccola in alto a destra. */
   .hero-griglia { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
   .hero-griglia h1 { max-width: none; font-size: clamp(2.6rem, 6.2vw, 5rem); line-height: 1.04; text-wrap: balance; }
