@@ -13,6 +13,6 @@ La pagina /celle è indicizzabile ma non deve essere linkata dal resto del sito.
 Stato e cose in sospeso
 Titoli in Instrument Serif; attestati in public/img/certificazioni/ (il nome del file deve coincidere con lo slug in certificazioni.astro).
 Il sito è online su www.pietronoli.it dal 27 dicembre 2026 (piano Vercel Pro). DNS su Aruba: non toccare MX, TXT, autodiscover e il record di verifica di Google.
-I reindirizzamenti dagli indirizzi del vecchio sito Wix sono in vercel.json. La copia del vecchio sito è in C:\Miei progetti\vecchio-sito-wix.
+I reindirizzamenti dagli indirizzi del vecchio sito Wix sono in vercel.json. La copia del vecchio sito è in Dropbox: Documenti/Pietro/Mio sito web/Mio nuovo sito web (Wix)/2026-12-27 - Intero contenuto vecchio sito Wix.
 Dopo aver modificato i corsi o src/data/formazione.ts esegui npm run catalogo e includi i due PDF nel commit.
 Da fare: codice CITRA e CIN nella pagina Celle; disdetta di Wix e poi eliminazione del record CNAME m su Aruba; controllo di Google Search Console; rinnovo attestato MCT dopo il 31 dicembre 2026; decidere la pagina degli uffici di Viale dei Mille 32; BI Atlas (verifica del nome, collegamento al suo sito).
