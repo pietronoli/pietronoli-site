@@ -1,0 +1,25 @@
+---
+// Effetto "faretto": un alone sfumato segue il puntatore del mouse e schiarisce appena lo sfondo.
+// Solo con un mouse vero; resta spento su telefoni, tablet e per chi ha chiesto meno animazioni.
+---
+<div id="faretto" aria-hidden="true"></div>
+<style is:inline>
+  #faretto { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+    background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgba(91,155,255,0.14), rgba(91,155,255,0.065) 40%, transparent 72%); }
+  #faretto.acceso { opacity: 1; }
+  @media print { #faretto { display: none; } }
+</style>
+<script is:inline>
+  (function () {
+    var f = document.getElementById('faretto');
+    if (!f || !window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var x = 0, y = 0, attesa = false;
+    function disegna() { attesa = false; f.style.setProperty('--x', x + 'px'); f.style.setProperty('--y', y + 'px'); f.classList.add('acceso'); }
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      x = e.clientX; y = e.clientY;
+      if (!attesa) { attesa = true; requestAnimationFrame(disegna); }
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', function () { f.classList.remove('acceso'); });
+  })();
+</script>
