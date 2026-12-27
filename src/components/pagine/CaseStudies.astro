@@ -32,7 +32,15 @@ const cases = [
     result: L("Più di 200 giornate di lavoro, da novembre 2023 a luglio 2025.", "More than 200 working days, from November 2023 to July 2025.")
   },
   {
-    client: 'Aon',
+    client: 'Deroma S.p.A.',
+    logo: 'deroma',
+    sector: L("Produzione di vasi per piante e giardino", "Manufacture of plant and garden pots"),
+    problem: L("Dati aziendali da consolidare in un'unica base, per costruirci sopra la reportistica.", "Company data to be consolidated into a single source on which to build reporting."),
+    solution: L("Disegno e realizzazione del data warehouse, modellazione relazionale e dimensionale, ambiente di reportistica IBM Cognos Analytics con oltre 60 report e formazione, a Vicenza e da remoto.", "Designed and built the data warehouse, relational and dimensional modelling, an IBM Cognos Analytics reporting environment with more than 60 reports, and training, in Vicenza and remotely."),
+    result: L("Più di 150 giornate di lavoro, da luglio 2022 a luglio 2023.", "More than 150 working days, from July 2022 to July 2023.")
+  },
+  {
+    client: 'Aon S.p.A.',
     logo: 'aon',
     sector: L("Brokeraggio assicurativo e consulenza sui rischi", "Insurance broking and risk consulting"),
     problem: L("Reportistica sui dati aziendali per un'ampia platea di utenti, da costruire e mantenere nel tempo.", "Reporting on company data for a large user base, to be built and maintained over time."),
@@ -46,6 +54,22 @@ const cases = [
     problem: L('Dati aziendali di billing, budget, stock, ordini, consegne e marketing dispersi su fonti separate.', "Billing, budget, stock, order, delivery and marketing data scattered across separate sources."),
     solution: L('Creazione di un ambiente di system integration & reporting con data warehouse e Cognos BI 8, integrato con Cognos Planning.', "Built a system integration & reporting environment with a data warehouse and Cognos BI 8, integrated with Cognos Planning."),
     result: L("Più di 100 giornate di lavoro, da settembre 2006 a ottobre 2007.", "More than 100 working days, from September 2006 to October 2007.")
+  },
+  {
+    client: 'VF Corporation S.a.g.l.',
+    logo: 'vf-corporation',
+    sector: L("Abbigliamento e calzature", "Clothing and footwear"),
+    problem: L("Formare gli utenti chiave di diversi Paesi europei sugli strumenti IBM Cognos e realizzare report complessi.", "Train key users in several European countries on the IBM Cognos tools and build complex reports."),
+    solution: L("Formazione in inglese per 240 utenti chiave in Svizzera, Olanda, Belgio e Regno Unito e realizzazione di report dimensionali complessi, da Lugano.", "Training in English for 240 key users in Switzerland, the Netherlands, Belgium and the United Kingdom, and complex dimensional reports, based in Lugano."),
+    result: L("Più di 90 giornate di lavoro, da settembre 2014 a gennaio 2019.", "More than 90 working days, from September 2014 to January 2019.")
+  },
+  {
+    client: 'SEA S.p.A.',
+    logo: 'sea-aeroporti-di-milano',
+    sector: L("Gestione aeroportuale", "Airport management"),
+    problem: L("Gestione del budget delle retribuzioni delle risorse umane.", "Management of the human resources salary budget."),
+    solution: L("Analisi e implementazione della reportistica con IBM Cognos BI (Report Studio, Framework Manager, PowerPlay e Transformer) su Microsoft SQL Server, a Milano.", "Analysis and implementation of reporting with IBM Cognos BI (Report Studio, Framework Manager, PowerPlay and Transformer) on Microsoft SQL Server, in Milan."),
+    result: L("Più di 90 giornate di lavoro, da ottobre 2009 a dicembre 2011.", "More than 90 working days, from October 2009 to December 2011.")
   }
 ];
 
@@ -124,6 +148,13 @@ const partner = [
   "The Information Lab",
 ];
 
+// Forma societaria da mostrare accanto al nome. Il nome "base" resta la chiave per logo e settore.
+// Chi non è in elenco compare senza sigla (studio associato, marchio o forma non ancora verificata).
+const formaClienti: Record<string, string> = {"Abbott":"S.r.l.","Aon":"S.p.A.","Astra Zeneca":"S.p.A.","Banca Popolare di Novara":"S.c.a r.l.","Boehringer Ingelheim":"S.p.A.","Brunello Cucinelli":"S.p.A.","BTicino":"S.p.A.","Bulgari":"S.p.A.","Daimler-Chrysler":"S.p.A.","DiTech":"S.p.A.","Enel":"S.p.A.","Ermenegildo Zegna":"S.p.A.","Generali":"S.p.A.","IBM":"S.p.A.","Loro Piana":"S.p.A.","Manfrotto":"S.p.A.","Miele":"S.r.l.","Monte dei Paschi di Siena":"S.p.A.","Novartis":"S.p.A.","Océ":"S.p.A.","Olympus":"S.r.l.","Parmalat":"S.p.A.","Pedrollo":"S.p.A.","Samsung":"S.p.A.","Sanford Brands":"S.r.l.","SEA Aeroporti di Milano":"S.p.A.","SIA":"S.p.A.","Sogei":"S.p.A.","Spontex":"S.p.A.","VF Corporation":"S.a.g.l."};
+const formaPartner: Record<string, string> = {"Altea":"S.p.A.","CSP":"S.c.a r.l.","Fast Lane":"Italia S.r.l.","Gaalf":"S.r.l.","LC Service":"S.r.l.","Prow":"S.r.l.","Accenture":"S.p.A.","Aizoon":"S.r.l.","Altran":"S.p.A.","Avnet":"S.r.l.","Brain Force":"S.p.A.","Cegeka":"S.p.A.","Codd&Date":"S.r.l.","Cognos":"S.p.A.","DigitMode":"S.r.l.","EduTeam":"S.r.l.","Engineering":"S.p.A.","Exprivia":"S.p.A.","H.T. High Technology":"S.r.l.","IBM":"S.p.A.","Mediamente Consulting":"S.r.l.","Miriade":"S.r.l.","Quid Informatica":"S.p.A.","Reply":"S.p.A.","SB Italia":"S.r.l.","Sopra Group":"S.p.A.","TD Synnex":"S.r.l.","The Information Lab":"S.r.l."};
+const nomiInteri: Record<string, string> = {"Bicon":"Bicon3 S.r.l.","McDonald's":"McDonald's Italia S.r.l.","Alterbit":"AlterBit S.r.l.","Overnet Education":"OverNet Solutions S.r.l.","Ariston Thermo Group":"Ariston Thermo S.p.A.","UniCredit Group":"UniCredit S.p.A.","Vitec Group":"Vitec Group Italia S.p.A.","Nicma Informatica Srl":"Nicma Informatica S.r.l."};
+const ragione = (nome: string, forme: Record<string, string>) => nomiInteri[nome] ?? (forme[nome] ? `${nome} ${forme[nome]}` : nome);
+
 // Il logo di ogni nome sta in public/img/loghi/: il nome del file si ricava dal nome
 // (minuscole, senza accenti, spazi e simboli sostituiti da un trattino, estensione .png).
 // Loghi in formato diverso da .png, e nomi di cui non ho il logo (al suo posto compaiono le iniziali).
@@ -192,7 +223,7 @@ const settoriPartner: Record<string, [string, string]> = {
   "Engineering": ["Software e servizi informatici", "Software and IT services"],
   "Exprivia": ["Servizi e soluzioni informatiche", "IT services and solutions"],
   "Fast Lane": ["Formazione informatica", "IT training"],
-  "Gaalf": ["Studio associato di consulenza", "Associated consulting firm"],
+  "Gaalf": ["Società di consulenza", "Consulting firm"],
   "H.T. High Technology": ["Soluzioni informatiche", "IT solutions"],
   "Horsa Abic S.r.l.": ["Soluzioni e consulenza informatica", "IT solutions and consulting"],
   "IBM": ["Informatica e consulenza", "Information technology and consulting"],
@@ -285,7 +316,7 @@ const recensioni = [
       <h2 style="margin-bottom:0.8rem;">{L("Con chi ho lavorato", "Who I have worked with")}</h2>
       <p style="color:var(--text-secondary); margin-bottom:1.8rem;">{L("Alcuni degli oltre 260 clienti che ho seguito, dal 1999 a oggi.", "Some of the more than 260 clients I have served since 1999.")}</p>
       <ul class="nomi">
-        {clienti.map((x) => <li><span class="logo-box">{senzaLogo.includes(x) ? <b aria-hidden="true">{iniziali(x)}</b> : <img src={logo(x)} alt="" loading="lazy" decoding="async" />}</span><span class="nome-testo">{x}<small>{L(...settori[x])}</small></span></li>)}
+        {clienti.map((x) => <li><span class="logo-box">{senzaLogo.includes(x) ? <b aria-hidden="true">{iniziali(x)}</b> : <img src={logo(x)} alt="" loading="lazy" decoding="async" />}</span><span class="nome-testo">{ragione(x, formaClienti)}<small>{L(...settori[x])}</small></span></li>)}
       </ul>
     </div>
   </section>
@@ -298,7 +329,7 @@ const recensioni = [
       <h2 style="margin-bottom:0.8rem;">{L("Le società che mi hanno scelto", "The companies that chose me")}</h2>
       <p style="color:var(--text-secondary); margin-bottom:1.8rem;">{L("Alcune delle oltre 75 società partner per conto delle quali ho lavorato sui loro clienti.", "Some of the more than 75 partner companies on whose behalf I have worked with their clients.")}</p>
       <ul class="nomi">
-        {partner.map((x) => <li><span class="logo-box">{senzaLogo.includes(x) ? <b aria-hidden="true">{iniziali(x)}</b> : <img src={logo(x)} alt="" loading="lazy" decoding="async" />}</span><span class="nome-testo">{x}<small>{L(...settoriPartner[x])}</small></span></li>)}
+        {partner.map((x) => <li><span class="logo-box">{senzaLogo.includes(x) ? <b aria-hidden="true">{iniziali(x)}</b> : <img src={logo(x)} alt="" loading="lazy" decoding="async" />}</span><span class="nome-testo">{ragione(x, formaPartner)}<small>{L(...settoriPartner[x])}</small></span></li>)}
       </ul>
     </div>
   </section>
