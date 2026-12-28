@@ -48,6 +48,7 @@ export const recensioni: Recensione[] = [
     paeseEn: 'Italy',
     soggiorno: 'novembre 2024 – gennaio 2025, novembre 2025 – febbraio 2026, novembre 2026 – febbraio 2027',
     soggiornoEn: 'November 2024 – January 2025, November 2025 – February 2026, November 2026 – February 2027',
+    stelle: 5,
     it: 'Nell\'appartamento di Celle Ligure mi trovo molto bene infatti ci sono stato parecchie volte e conto di tornarci altrettante. I punti di forza sono la tranquillità, lo spazio sia interno che esterno con i due balconi che permettono una vista praticamente a 360 gradi e il buon rapporto qualità prezzo.',
     en: 'I am very comfortable in the apartment in Celle Ligure: I have stayed there many times and expect to come back just as often. Its strengths are the peace and quiet, the space both inside and outside, with two balconies giving an almost 360-degree view, and good value for money.',
     vera: true
