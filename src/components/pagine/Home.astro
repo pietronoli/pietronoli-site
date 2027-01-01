@@ -85,8 +85,11 @@ const services = [
       <div>
         <p class="eyebrow">{L("Milano — BI & AI Advisor", "Milan — BI & AI Advisor")}</p>
         <h1>{L('27 anni di business intelligence.', '27 years of business intelligence.')}<br /><span class="grad">{L("Oggi guido l'adozione dell'AI in azienda.", "Today I lead AI adoption in companies.")}</span></h1>
-        <p style="margin-top:1.4rem; color:var(--text-secondary); font-size:1.12rem;">
-          {L("Ingegnere informatico, docente ufficiale IBM per i corsi Cognos in Italia dal 2007 al 2013, oggi Microsoft Certified Trainer. Porto in ogni progetto AI la stessa disciplina con cui per 27 anni ho reso affidabili i numeri delle aziende.", "Computer engineer, official IBM instructor for Cognos courses in Italy from 2007 to 2013, today a Microsoft Certified Trainer. I bring to every AI project the same discipline I have used for 27 years to make companies' numbers trustworthy.")}
+        <p style="margin-top:1.4rem; color:var(--text-secondary); font-size:1.42rem;">
+          {L("Affianco le aziende nella valorizzazione dei propri dati attraverso una Business Intelligence potenziata dall'intelligenza artificiale, trasformando il patrimonio informativo aziendale in soluzioni concrete per migliorare le decisioni, automatizzare i processi e generare nuovo valore.", "I help companies get the most out of their data through Business Intelligence enhanced by artificial intelligence, turning their information assets into concrete solutions that improve decisions, automate processes and create new value.")}
+        </p>
+        <p class="hero-qualifiche">
+          {L("Ingegnere informatico · Microsoft Certified Trainer · Già docente ufficiale IBM per la formazione Cognos in Italia (2007–2013).", "Computer engineer · Microsoft Certified Trainer · Former official IBM instructor for Cognos training in Italy (2007–2013).")}
         </p>
         <div style="display:flex; gap:1rem; margin-top:2.2rem; flex-wrap:wrap;">
           <a class="btn btn--solid" href={u('/contatti')}>{L("Prenota una call", "Book a call")}</a>
@@ -308,5 +311,8 @@ const services = [
   .hero-griglia { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
   .hero-griglia h1 { max-width: none; font-size: clamp(2.6rem, 6.2vw, 5rem); line-height: 1.04; text-wrap: balance; }
   .hero-foto { position: relative; max-width: 340px; width: 100%; margin-left: auto; }
+  /* Qualifiche su una sola riga dove lo spazio lo permette; sugli schermi stretti vanno a capo. */
+  .hero-qualifiche { margin-top: 0.9rem; color: var(--text-secondary); font-size: 0.95rem; }
+  @media (min-width: 1100px) { .hero-qualifiche { max-width: none; white-space: nowrap; } }
   @media (max-width: 860px) { .hero-griglia { grid-template-columns: minmax(0, 1fr); } .hero-foto { margin-right: auto; } }
 </style>
