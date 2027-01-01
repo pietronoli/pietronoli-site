@@ -3,12 +3,13 @@ import Base from '../../layouts/Base.astro';
 import fs from 'node:fs';
 import path from 'node:path';
 import { i18n, type Lang } from '../../i18n';
+import { certificazioni } from '../../data/certificazioni';
 
 const { lang = 'it' } = Astro.props as { lang?: Lang };
 const { L, u } = i18n(lang);
 
 // COME AGGIUNGERE UN ATTESTATO O UN LINK DI VERIFICA
-// 1. Immagine dell'attestato: caricala in public/img/certificazioni/ con il nome indicato in 'slug'
+// 1. Immagine dell'attestato: caricala in public/img/certificazioni/ con il nome indicato in 'slug' (elenco in src/data/certificazioni.ts)
 //    (per esempio ai-103.jpg, anche .png o .webp). Il pulsante "Vedi attestato" compare da solo.
 // 2. Link di verifica online: incolla l'indirizzo nel campo 'verify' della certificazione.
 // Se non c'è né l'uno né l'altro, accanto alla certificazione non compare nessun pulsante.
@@ -21,22 +22,7 @@ const findImg = (slug: string) => {
   return f ? `/img/certificazioni/${f}` : '';
 };
 
-const certs = [
-  { slug: 'ai-103', verify: 'https://learn.microsoft.com/it-it/users/pietronoli/credentials/c354e76c62ca4bac', date: L('19 settembre 2026', "19 September 2026"), name: 'Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103)', issuer: 'Microsoft', area: L('Applicazioni e agenti di intelligenza artificiale su Azure', "AI applications and agents on Azure") },
-  { slug: 'ai-900', verify: 'https://learn.microsoft.com/it-it/users/pietronoli/credentials/8dd05d4e09b0118c', date: L('16 gennaio 2026', "16 January 2026"), name: 'Microsoft Certified: Azure AI Fundamentals (AI-900)', issuer: 'Microsoft', area: L('Fondamenti di intelligenza artificiale e servizi Azure AI', "Fundamentals of artificial intelligence and Azure AI services") },
-  { slug: 'mct', verify: '', date: L('12 gennaio 2024', "12 January 2024"), name: 'Microsoft Certified Trainer', issuer: 'Microsoft', area: L('Istruttore Microsoft certificato', "Certified Microsoft instructor") },
-  { slug: 'pl-300', verify: 'https://learn.microsoft.com/it-it/users/pietronoli/credentials/70005a3c7bc4e36b', date: L('22 settembre 2023', "22 September 2023"), name: 'Microsoft Certified: Power BI Data Analyst Associate (PL-300)', issuer: 'Microsoft', area: L('Analisi dei dati e creazione di report con Power BI', "Data analysis and report building with Power BI") },
-  { slug: 'tableau-tda-c01', verify: 'https://www.credly.com/badges/4b0847a0-a502-4e49-bc5a-83a2bfceea9e', date: L('22 luglio 2022', "22 July 2022"), name: 'Tableau Certified Data Analyst (TDA-C01)', issuer: 'Tableau Software LLC', area: L('Analisi dei dati e visualizzazioni con Tableau', "Data analysis and visualisation with Tableau") },
-  { slug: 'tableau-tds-c01', verify: 'https://www.credly.com/badges/f07f2cd2-5101-48a7-b821-8e4a740870a3', date: L('8 luglio 2022', "8 July 2022"), name: 'Tableau Desktop Specialist (TDS-C01)', issuer: 'Tableau Software LLC', area: L('Tableau Desktop: connessione ai dati e analisi', "Tableau Desktop: data connection and analysis") },
-  { slug: 'scrum-fundamentals', verify: '', date: L('9 settembre 2021', "9 September 2021"), name: 'Scrum Fundamentals', issuer: 'SCRUM study (VM Edu Inc.)', area: L('Metodo agile per lo sviluppo del software', "Agile method for software development") },
-  { slug: 'cognos-bi-administrator', verify: '', date: L('19 novembre 2010', "19 November 2010"), name: 'IBM Cognos BI Administrator', issuer: 'IBM S.p.A.', area: L('Amministrazione e sicurezza di un server Cognos 8 BI', "Administration and security of a Cognos 8 BI server") },
-  { slug: 'cognos-tm1-developer', verify: '', date: L('16 novembre 2009', "16 November 2009"), name: 'IBM Cognos TM1 Developer', issuer: 'IBM S.p.A.', area: L('Cubi e dimensioni con Cognos TM1', "Cubes and dimensions with Cognos TM1") },
-  { slug: 'cognos-8-bi-olap-developer', verify: '', date: L('16 novembre 2009', "16 November 2009"), name: 'IBM Cognos 8 BI OLAP Developer', issuer: 'IBM S.p.A.', area: L('Modelli e cubi OLAP con Cognos Transformer', "OLAP models and cubes with Cognos Transformer") },
-  { slug: 'cognos-8-bi-multidimensional-author', verify: '', date: L('16 novembre 2009', "16 November 2009"), name: 'IBM Cognos 8 BI Multidimensional Author', issuer: 'IBM S.p.A.', area: L('Report su dati dimensionali', "Reporting on dimensional data") },
-  { slug: 'cognos-8-bi-modeler', verify: '', date: L('27 dicembre 2007', "27 December 2007"), name: 'Cognos 8 BI Modeler', issuer: 'Cognos S.p.A.', area: L('Modelli di metadati e cubi OLAP', "Metadata models and OLAP cubes") },
-  { slug: 'cognos-8-bi-author', verify: '', date: L('27 dicembre 2007', "27 December 2007"), name: 'Cognos 8 BI Author', issuer: 'Cognos S.p.A.', area: L('Report e dashboard con Cognos 8 BI', "Reports and dashboards with Cognos 8 BI") },
-  { slug: 'cognos-qualified-bi-administrator-v7', verify: '', date: L('15 aprile 2003', "15 April 2003"), name: 'Cognos Qualified Business Intelligence Administrator, version 7', issuer: 'Cognos S.p.A.', area: L('PowerPlay, Impromptu, Transformer e Access Manager', "PowerPlay, Impromptu, Transformer and Access Manager") }
-];
+const certs = certificazioni(L);
 const rows = certs.map((c) => ({ ...c, img: findImg(c.slug) }));
 ---
 

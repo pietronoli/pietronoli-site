@@ -1,4 +1,5 @@
 ---
+import { PERSONA } from '../../data/dati-strutturati';
 import Base from '../../layouts/Base.astro';
 import Carosello from '../Carosello.astro';
 import { aree as areeIt } from '../../data/corsi';
@@ -40,7 +41,7 @@ const datiCorsi = {
       url: `${pagina}#${ancora(c.titolo)}`,
       inLanguage: ['it', 'en'],
       coursePrerequisites: c.prerequisiti,
-      provider: { '@type': 'Person', name: 'Pietro Noli', url: new URL(u('/'), Astro.site).href },
+      provider: { '@type': 'Person', '@id': PERSONA, name: 'Pietro Noli', url: new URL(u('/'), Astro.site).href },
     },
   })),
 };

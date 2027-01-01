@@ -3,6 +3,7 @@ import CaratteriSito from '../components/CaratteriSito.astro';
 import '../styles/tokens.css';
 import { titolare } from '../data/sito';
 import { i18n } from '../i18n';
+import { datiStrutturati } from '../data/dati-strutturati';
 
 interface Props {
   title: string;
@@ -30,19 +31,6 @@ const nav = [
   { href: u('/contatti'), label: L('Contatti', 'Contact') }
 ];
 
-const personLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Pietro Noli',
-  jobTitle: 'BI & AI Advisor, Microsoft Certified Trainer',
-  url: 'https://www.pietronoli.it',
-  sameAs: ['https://www.linkedin.com/in/pietronoli'],
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Milano',
-    addressCountry: 'IT'
-  }
-};
 ---
 
 <!doctype html>
@@ -69,7 +57,7 @@ const personLd = {
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <CaratteriSito />
-  <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+  <script type="application/ld+json" set:html={datiStrutturati(lang)} />
   <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   // Se nel browser c'è il segno 'va-disable' (vedi la pagina /escludi-me), la visita non viene contata.
   window.va('beforeSend', function (event) { try { if (localStorage.getItem('va-disable')) return null; } catch (e) {} return event; });</script>
