@@ -84,6 +84,45 @@ const fasi = [
     ],
   },
 ];
+// Le quattro card dei percorsi di consulenza.
+const percorsi = [
+  {
+    icona: '<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="11.5" cy="11.5" r="3.5"/><path d="m14 14 2.5 2.5"/>',
+    titolo: 'Assessment & Advisory',
+    breve: L("Analisi, valutazione e definizione delle strategie evolutive.", "Analysis, evaluation and definition of evolution strategies."),
+    testo: L("Analisi e valutazione dei sistemi di Business Intelligence, Data Warehouse e patrimonio informativo aziendale. Individuazione di criticità, opportunità di miglioramento e definizione di un percorso evolutivo, anche attraverso l'intelligenza artificiale.", "Analysis and evaluation of Business Intelligence systems, data warehouses and company information assets. Identification of critical issues and opportunities for improvement, and definition of an evolution path, also through artificial intelligence."),
+    motto: L("Dall'analisi dello stato attuale alla strategia di evoluzione.", "From the analysis of the current state to the evolution strategy."),
+    azione: L('Analizzare e pianificare', 'Analyse and plan'),
+    href: u('/contatti'),
+  },
+  {
+    icona: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/>',
+    titolo: L('Progettazione & Development', 'Design & Development'),
+    breve: L("Progettazione, sviluppo e implementazione di soluzioni.", "Design, development and implementation of solutions."),
+    testo: L("Progettazione, sviluppo e implementazione di soluzioni di Business Intelligence, Data Warehousing e intelligenza artificiale. Modernizzazione delle piattaforme, migrazioni tecnologiche, integrazione dei dati e realizzazione di applicazioni intelligenti.", "Design, development and implementation of Business Intelligence, data warehousing and artificial intelligence solutions. Platform modernisation, technology migrations, data integration and intelligent applications."),
+    motto: L("Dalla progettazione alla realizzazione delle soluzioni.", "From design to delivery of the solutions."),
+    azione: L('Progettare e realizzare', 'Design and build'),
+    href: u('/contatti'),
+  },
+  {
+    icona: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.500-2 5-5 2 2-5z"/>',
+    titolo: 'Fractional BI & AI Advisor',
+    breve: L("Affiancamento strategico e tecnologico continuativo.", "Ongoing strategic and technological support."),
+    testo: L("Affiancamento continuativo alle aziende nelle decisioni strategiche e tecnologiche relative alla Business Intelligence, alla gestione dei dati e all'adozione dell'intelligenza artificiale, per guidare l'innovazione e generare valore concreto.", "Ongoing support for companies in strategic and technological decisions on Business Intelligence, data management and the adoption of artificial intelligence, to drive innovation and create concrete value."),
+    motto: L("Un interlocutore esperto al fianco dell'azienda.", "An experienced partner at the company's side."),
+    azione: L('Guidare nel tempo', 'Guide over time'),
+    href: u('/contatti'),
+  },
+  {
+    icona: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V17c3.500 2.500 8.500 2.500 12 0v-5.500"/>',
+    titolo: L('Formazione & Training', 'Training'),
+    breve: L("Percorsi formativi tecnici e professionali per team aziendali.", "Technical and professional training for company teams."),
+    testo: L("Progettazione ed erogazione di percorsi formativi professionali su Power BI, IBM Cognos Analytics, Data Warehousing e intelligenza artificiale, rivolti a utenti, sviluppatori, specialisti BI e team aziendali.", "Design and delivery of professional training on Power BI, IBM Cognos Analytics, data warehousing and artificial intelligence, for users, developers, BI specialists and company teams."),
+    motto: L("Trasferire competenze e accelerare l'autonomia dei team.", "Transfer skills and help teams become autonomous faster."),
+    azione: L('Formare e trasferire competenze', 'Train and transfer skills'),
+    href: u('/corsi'),
+  },
+];
 ---
 
 <Base
@@ -188,6 +227,33 @@ const fasi = [
     </div>
   </section>
 
+  <hr class="hairline" />
+
+  <section id="percorsi" class="section">
+    <div class="wrap">
+      <p class="eyebrow">{L("Percorsi di consulenza BI & AI", "BI & AI consulting paths")}</p>
+      <h2>{L("Come posso supportare la tua azienda", "How I can support your company")}</h2>
+      <p class="percorsi-intro">
+        {L("Dalla valutazione iniziale alla definizione della strategia, fino alla sperimentazione di soluzioni concrete: accompagno le aziende nel percorso di evoluzione dei propri sistemi informativi attraverso Business Intelligence e intelligenza artificiale.", "From the initial evaluation to the definition of the strategy, through to testing concrete solutions: I guide companies in the evolution of their information systems through Business Intelligence and artificial intelligence.")}
+      </p>
+      <div class="percorsi">
+        {percorsi.map((p, i) => (
+          <div class="panel percorso">
+            <div class="percorso-testa">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={p.icona} />
+              <span class="percorso-numero">{'0' + (i + 1)}</span>
+              <h3>{p.titolo}</h3>
+            </div>
+            <p class="percorso-breve">{p.breve}</p>
+            <p>{p.testo}</p>
+            <p class="percorso-motto">{p.motto}</p>
+            <a class="percorso-azione" href={p.href}>{p.azione} →</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section class="section--ink section">
     <div class="wrap" style="text-align:center;">
       <h2>{L("Non sai da quale servizio partire?", "Not sure which service to start with?")}</h2>
@@ -204,4 +270,17 @@ const fasi = [
   .testata p:not(.eyebrow) { max-width: none; }
   .fasi ul { margin: 0.8rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; color: var(--text-secondary); }
   @media (max-width: 560px) { .fasi { grid-template-columns: minmax(0, 1fr); } }
+  /* Percorsi di consulenza: quattro card su due righe. */
+  .percorsi-intro { margin-top: 1rem; max-width: none; color: var(--text-secondary); font-size: 1.1rem; }
+  .percorsi { display: grid; gap: 1.2rem; margin-top: 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .percorso { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+  .percorso svg { color: var(--signal-cyan); flex: none; }
+  .percorso-testa { display: flex; align-items: center; gap: 0.8rem; }
+  .percorso h3 { font-size: 1.75rem; }
+  .percorso p { max-width: none; color: var(--text-secondary); }
+  .percorso .percorso-breve { color: var(--text-primary); }
+  .percorso-numero { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-secondary); }
+  .percorso .percorso-motto { margin-top: auto; padding-top: 0.8rem; align-self: stretch; border-top: 1px solid var(--line-strong); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .percorso-azione { font-size: 0.9rem; font-weight: 600; text-transform: uppercase; color: var(--signal-cyan); }
+  @media (max-width: 700px) { .percorsi { grid-template-columns: minmax(0, 1fr); } }
 </style>
