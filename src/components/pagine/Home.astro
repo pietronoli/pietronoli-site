@@ -88,7 +88,7 @@ const services = [
         <p style="margin-top:1.4rem; color:var(--text-secondary); font-size:1.34rem;">
           {L("Affianco le aziende nella valorizzazione dei propri dati attraverso una Business Intelligence potenziata dall'intelligenza artificiale, trasformando il patrimonio informativo aziendale in soluzioni concrete per migliorare le decisioni, automatizzare i processi e generare nuovo valore.", "I help companies get the most out of their data through Business Intelligence enhanced by artificial intelligence, turning their information assets into concrete solutions that improve decisions, automate processes and create new value.")}
         </p>
-        <p class="hero-qualifiche">
+        <p class="hero-qualifiche" style={`--em-riga:${L("56.4", "53.8")}`}>
           {L("Ingegnere informatico · Microsoft Certified Trainer · Già docente ufficiale IBM per la formazione Cognos in Italia (2007–2013).", "Computer engineer · Microsoft Certified Trainer · Former official IBM instructor for Cognos training in Italy (2007–2013).")}
         </p>
         <div style="display:flex; gap:1rem; margin-top:2.2rem; flex-wrap:wrap;">
@@ -313,6 +313,6 @@ const services = [
   .hero-foto { position: relative; max-width: 340px; width: 100%; margin-left: auto; }
   /* Qualifiche su una sola riga dove lo spazio lo permette; sugli schermi stretti vanno a capo. */
   .hero-qualifiche { margin-top: 0.9rem; color: var(--text-secondary); font-size: 0.95rem; }
-  @media (min-width: 1100px) { .hero-qualifiche { max-width: none; white-space: nowrap; } }
+  @media (min-width: 861px) { .hero-griglia { container-type: inline-size; } .hero-qualifiche { max-width: none; white-space: nowrap; font-size: min(17px, calc(100cqw / var(--em-riga))); } }
   @media (max-width: 860px) { .hero-griglia { grid-template-columns: minmax(0, 1fr); } .hero-foto { margin-right: auto; } }
 </style>
