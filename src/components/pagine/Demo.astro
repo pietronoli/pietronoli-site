@@ -266,9 +266,14 @@ const guida = [
 
   // Cascata: ogni colonna parte dove finisce la precedente; l'ultima è la variazione totale.
   function cascata(punti: Punto[], q: Query) {
-    const largo = q$<HTMLElement>('.grafico').clientWidth || 320;
-    const stretto = largo < 520;
-    const A = 300, sx = stretto ? 74 : 86, dx = 4, su = 24, giu = 30;
+    const spazio = q$<HTMLElement>('.grafico').clientWidth || 320;
+    const stretto = spazio < 520;
+    const sx = stretto ? 74 : 86, dx = 4, su = 24;
+    // Con molte voci il grafico scorre in orizzontale e i nomi si scrivono inclinati.
+    const largo = Math.max(spazio, sx + dx + (punti.length + 1) * 26);
+    const inclinati = punti.length > 6;
+    const giu = inclinati ? Math.min(150, 24 + Math.max(...punti.map((p) => p.nome.length)) * 4.6) : 30;
+    const A = 270 + giu;
     let somma = 0;
     const colonne = punti.map((p) => ({ nome: p.nome, da: somma, a: (somma += p.valore), delta: p.valore, totale: false }));
     colonne.push({ nome: L('Totale', 'Total'), da: 0, a: somma, delta: somma, totale: true });
@@ -287,9 +292,11 @@ const guida = [
       const alto = y(Math.max(c.da, c.a));
       const r = svg('rect', { x: x(i) - spessore / 2, y: alto, width: spessore, height: Math.max(2, Math.abs(y(c.a) - y(c.da))), rx: 2, class: c.totale ? 'colonna totale' : c.delta < 0 ? 'colonna negativa' : 'colonna' });
       r.append(svg('title', {}, `${c.nome}: ${formato(c.delta, q)}`));
-      s.append(r, svg('text', { x: x(i), y: A - 8, 'text-anchor': 'middle', ...(stretto ? { style: 'font-size:9px' } : {}) }, c.nome));
+      s.append(r, inclinati
+        ? svg('text', { x: x(i), y: A - giu + 14, 'text-anchor': 'end', transform: `rotate(-45 ${x(i)} ${A - giu + 14})` }, c.nome)
+        : svg('text', { x: x(i), y: A - 8, 'text-anchor': 'middle', ...(stretto ? { style: 'font-size:9px' } : {}) }, c.nome));
       // Con poco spazio i valori si leggono nella tabella.
-      if (!stretto) s.append(svg('text', { x: x(i), y: alto - 6, 'text-anchor': 'middle' }, formato(c.delta, q, true)));
+      if (posto >= 75) s.append(svg('text', { x: x(i), y: alto - 6, 'text-anchor': 'middle' }, formato(c.delta, q, true)));
       if (i < colonne.length - 1) s.append(svg('line', { x1: x(i) + spessore / 2, x2: x(i + 1) - spessore / 2, y1: y(c.a), y2: y(c.a), class: 'cursore' }));
     });
     const cornice = el('div', 'linee');

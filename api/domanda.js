@@ -44,7 +44,7 @@ Come compilare i campi:
 - grafico: solo se la domanda nomina un tipo di grafico ("a torta", "a ciambella" o "ad anello", "istogramma" = colonne, "a barre", "a linee", "a dispersione" o "scatter"); altrimenti null.
 - misura2: solo per mettere a confronto due misure sulle stesse voci (grafico a dispersione, "relazione fra fatturato e margine"); per è le voci (se non indicato "prodotto") e top resta null.
 - per = "paese": dettaglio per Paese (Italia nel suo insieme, Germania, Francia, Spagna).
-- confronto = "contributo": quanto ogni voce ha contribuito, in valore, alla variazione rispetto all'anno prima ("chi ha spinto la crescita", "da dove viene l'aumento", grafico a cascata); per è "paese" se non indicato.
+- confronto = "contributo": quanto ogni voce ha contribuito, in valore, alla variazione rispetto all'anno prima ("chi ha spinto la crescita", "da dove viene l'aumento", grafico a cascata); per è "paese" se non indicato. Il pronome "chi" non indica i clienti: "chi ha spinto la crescita?" ha per = "paese". Usa per = "cliente" solo se la domanda nomina i clienti.
 - top: quanti elementi mostrare. Con per = "prodotto" usa 10 se non è indicato. Per "quale è il migliore" usa 5.
 - ordine: "basso" se si chiedono i peggiori o i valori più bassi.
 - confronto: "andamento" per l'andamento mese per mese rispetto all'anno prima; "crescita" per variazioni percentuali. Il confronto è sempre con l'anno precedente: anno è il più recente dei due (2026 se non indicato, 2025 per confrontare 2025 e 2024). Confronti fra anni non consecutivi non sono disponibili: capita false.
