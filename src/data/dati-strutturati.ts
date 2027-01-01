@@ -67,7 +67,7 @@ export function datiStrutturati(lang: Lang) {
     founder: { '@id': PERSONA },
     employee: { '@id': PERSONA },
     knowsAbout: competenze,
-    availableLanguage: ['it', 'en'],
+    contactPoint: { '@type': 'ContactPoint', contactType: L('informazioni e preventivi', 'enquiries and quotes'), telephone: '+393355659346', email: titolare.email, availableLanguage: ['it', 'en'] },
   };
 
   // Il «<» viene protetto perché il testo finisce dentro un tag <script>.
