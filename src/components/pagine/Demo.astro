@@ -25,7 +25,8 @@ const guida = [
       <a class="indietro" href={u('/servizi')}>← {L("Torna ai servizi", "Back to services")}</a>
       <p class="eyebrow">Demo</p>
       <h1>Conversational BI</h1>
-      <p class="demo-intro">{L("Fai una domanda sulle vendite di un produttore alimentare di pasta, sughi, olio, aceto e snack: ricevi la risposta, i numeri e il grafico. L'azienda e i dati sono inventati.", "Ask a question about the sales of a food manufacturer making pasta, sauces, oil, vinegar and snacks: you get the answer, the figures and a chart. The company and the data are fictitious.")}</p>
+      <p class="sottotitolo">{L("Interroga i dati aziendali in linguaggio naturale, senza conoscere SQL o strumenti di reporting.", "Query your company data in plain language, with no need to know SQL or reporting tools.")}</p>
+      <p class="demo-intro">{L("Prova con le vendite di un produttore alimentare di pasta, sughi, olio, aceto e snack: ricevi la risposta, i numeri e il grafico. L'azienda e i dati sono inventati.", "Try it on the sales of a food manufacturer making pasta, sauces, oil, vinegar and snacks: you get the answer, the figures and a chart. The company and the data are fictitious.")}</p>
 
       <details class="guida apribile" open>
         <summary><h2>{L("Che cosa puoi chiedere", "What you can ask")}</h2></summary>
@@ -495,6 +496,8 @@ const guida = [
   .demo .indietro + .eyebrow { margin-top: 0; }
   .demo-intro, .demo .nota { max-width: none; margin-top: 1rem; color: var(--text-secondary); }
   .demo .nota { font-size: 0.9rem; }
+  .demo .sottotitolo { max-width: none; margin-top: 0.6rem; font-size: 1.35rem; line-height: 1.4; color: var(--text-primary); }
+  @media (max-width: 600px) { .demo .sottotitolo { font-size: 1.15rem; } }
   .demo .apribile { margin-top: 1.8rem; }
   .apribile summary { cursor: pointer; color: var(--signal-cyan); }
   .demo .apribile summary h2 { display: inline; margin-left: 0.3rem; font-size: 1.4rem; color: var(--text-primary); }
