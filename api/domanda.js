@@ -12,7 +12,7 @@ const campi = {
   capita: { type: 'boolean' },
   misura: { type: 'string', enum: ['fatturato', 'margine', 'marginePerc', 'quantita'] },
   anno: { type: 'integer', enum: [0, 2024, 2025, 2026] },
-  per: scelta(['regione', 'cliente', 'famiglia', 'prodotto', 'mese', 'anno']),
+  per: scelta(['regione', 'cliente', 'famiglia', 'prodotto', 'mese', 'anno', 'paese']),
   regione: scelta(['Italia', 'Estero', ...REGIONI]),
   famiglia: scelta(FAMIGLIE),
   cliente: scelta(CLIENTI),
@@ -20,7 +20,9 @@ const campi = {
   prodotto: { anyOf: [{ type: 'string' }, { type: 'null' }] },
   ordine: scelta(['alto', 'basso']),
   top: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
-  confronto: scelta(['andamento', 'crescita']),
+  confronto: scelta(['andamento', 'crescita', 'contributo']),
+  misura2: scelta(['fatturato', 'margine', 'marginePerc', 'quantita']),
+  grafico: scelta(['barre', 'colonne', 'linee', 'torta', 'ciambella', 'dispersione', 'cascata']),
 };
 const schema = { type: 'object', properties: campi, required: Object.keys(campi), additionalProperties: false };
 
@@ -39,6 +41,10 @@ Come compilare i campi:
 - regione: "Italia" anche quando si chiede un'analisi per regione italiana (per = "regione").
 - per: il raggruppamento richiesto; null se si chiede un solo totale.
 - prodotto: solo se si parla di un articolo o di una variante. Scrivi le parole italiane che devono comparire nel nome del prodotto, senza parole in più (per esempio "pesto genovese bio", "spaghetti integrali").
+- grafico: solo se la domanda nomina un tipo di grafico ("a torta", "a ciambella" o "ad anello", "istogramma" = colonne, "a barre", "a linee", "a dispersione" o "scatter"); altrimenti null.
+- misura2: solo per mettere a confronto due misure sulle stesse voci (grafico a dispersione, "relazione fra fatturato e margine"); per è le voci (se non indicato "prodotto") e top resta null.
+- per = "paese": dettaglio per Paese (Italia nel suo insieme, Germania, Francia, Spagna).
+- confronto = "contributo": quanto ogni voce ha contribuito, in valore, alla variazione rispetto all'anno prima ("chi ha spinto la crescita", "da dove viene l'aumento", grafico a cascata); per è "paese" se non indicato.
 - top: quanti elementi mostrare. Con per = "prodotto" usa 10 se non è indicato. Per "quale è il migliore" usa 5.
 - ordine: "basso" se si chiedono i peggiori o i valori più bassi.
 - confronto: "andamento" per l'andamento mese per mese rispetto all'anno prima; "crescita" per variazioni percentuali. Il confronto è sempre con l'anno precedente: anno è il più recente dei due (2026 se non indicato, 2025 per confrontare 2025 e 2024). Confronti fra anni non consecutivi non sono disponibili: capita false.
@@ -72,6 +78,15 @@ export function componi(r) {
   if (r.mese && r.per !== 'mese') q.mese = r.mese - 1;
   if (r.prodotto) q.prodotto = String(r.prodotto).slice(0, 80);
   if (r.ordine) q.ordine = r.ordine;
+  if (r.grafico) q.grafico = r.grafico;
+  if (r.misura2 && r.misura2 !== r.misura && !r.confronto && q.per !== 'mese' && q.per !== 'anno') {
+    q.misura2 = r.misura2;
+    q.per = q.per || 'prodotto';
+  }
+  if (q.confronto === 'contributo') {
+    if (q.misura === 'marginePerc') q.confronto = 'crescita'; // le percentuali non si sommano
+    q.per = q.per || 'paese';
+  }
   if (r.top) q.top = Math.min(Math.max(r.top, 1), 20);
   if (q.per === 'anno') q.anno = 0;
   // Con tutti gli anni insieme non c'è un «anno precedente».

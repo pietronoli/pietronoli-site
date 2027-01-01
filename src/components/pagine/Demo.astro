@@ -12,7 +12,7 @@ const guida = [
   [L('Prodotti', 'Products'), L(`${numeroProdotti} prodotti in cinque linee: pasta, sughi, olio, aceto e snack.`, `${numeroProdotti} products in five lines: pasta, sauces, oil, vinegar and snacks.`)],
   [L('Clienti', 'Customers'), L(`${numeroClienti} supermercati, grossisti e distributori.`, `${numeroClienti} supermarkets, wholesalers and distributors.`)],
   [L('Misure', 'Measures'), L('Fatturato, margine, margine % e quantità vendute (in confezioni).', 'Revenue, margin, margin % and quantities sold (in packs).')],
-  [L('Analisi', 'Analyses'), L('Totali, classifiche (migliori e peggiori), andamento mese per mese e crescita rispetto all\'anno precedente.', 'Totals, rankings (best and worst), monthly trend and growth compared with the previous year.')],
+  [L('Analisi', 'Analyses'), L('Totali, classifiche (migliori e peggiori), andamento nel tempo, crescita rispetto all\'anno precedente e confronto fra due misure. Grafici a barre, colonne, linee, torta, ciambella, a dispersione e a cascata.', 'Totals, rankings (best and worst), trends over time, growth compared with the previous year and two measures side by side. Bar, column, line, pie, doughnut, scatter and waterfall charts.')],
 ];
 ---
 <Base
@@ -22,6 +22,7 @@ const guida = [
 >
   <section class="section">
     <div class="wrap demo">
+      <a class="indietro" href={u('/servizi')}>← {L("Torna ai servizi", "Back to services")}</a>
       <p class="eyebrow">Demo</p>
       <h1>Conversational BI</h1>
       <p class="demo-intro">{L("Fai una domanda sulle vendite di un produttore alimentare di pasta, sughi, olio, aceto e snack: ricevi la risposta, i numeri e il grafico. L'azienda e i dati sono inventati.", "Ask a question about the sales of a food manufacturer making pasta, sauces, oil, vinegar and snacks: you get the answer, the figures and a chart. The company and the data are fictitious.")}</p>
@@ -83,7 +84,7 @@ const guida = [
 </Base>
 
 <script>
-  import { esempi, esegui, type Lang, type Query } from '../../lib/demo-vendite';
+  import { esempi, esegui, type Lang, type Query, type Grafico } from '../../lib/demo-vendite';
 
   const box = document.querySelector<HTMLElement>('[data-demo]')!;
   const lang = box.dataset.lang as Lang;
@@ -94,6 +95,7 @@ const guida = [
   const num = (v: number, cifre = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: cifre, minimumFractionDigits: cifre, useGrouping: 'always' as any }).format(v);
   function formato(v: number, q: Query, breve = false) {
     if (q.confronto === 'crescita') return (v > 0 ? '+' : '') + num(v, 1) + '%';
+    if (q.confronto === 'contributo') return (v > 0 ? '+' : v < 0 ? '-' : '') + formato(Math.abs(v), { misura: q.misura, anno: q.anno }, breve);
     if (q.misura === 'marginePerc') return num(v, 1) + '%';
     const euro = q.misura !== 'quantita';
     if (breve && Math.abs(v) >= 1e6) return (euro ? '€ ' : '') + num(v / 1e6, 2) + L(' mln', 'M');
@@ -137,7 +139,7 @@ const guida = [
     return base * ([1, 2, 5].find((n) => n * base >= grezzo) ?? 10);
   }
 
-  type Punto = { nome: string; valore: number; prima?: number };
+  type Punto = { nome: string; valore: number; prima?: number; secondo?: number };
   // Grafico cartesiano: colonne oppure linee, con una serie o due (anno scelto e anno precedente).
   function cartesiano(punti: Punto[], q: Query, tipo: 'colonne' | 'linee') {
     const doppio = q.confronto === 'andamento';
@@ -206,9 +208,98 @@ const guida = [
     return cornice;
   }
 
-  // Ciambella: le parti di un totale. Sei fette per le parti più grandi; tutte le altre insieme in «Altri».
+  // Un numero da solo, con la variazione sull'anno precedente.
+  function numero(totale: number, variazione: number | undefined, q: Query) {
+    const cornice = el('div', 'numero');
+    cornice.append(el('span', 'grande', formato(totale, q)));
+    if (variazione !== undefined) {
+      cornice.append(el('span', variazione < 0 ? 'delta giu' : 'delta', `${variazione < 0 ? '▼' : '▲'} ${variazione > 0 ? '+' : ''}${num(variazione, 1)}% ${L('rispetto al', 'compared with')} ${q.anno - 1}`));
+    }
+    return cornice;
+  }
+
+  // Dispersione: ogni punto è una voce, con una misura in orizzontale e l'altra in verticale.
+  function dispersione(punti: Punto[], q: Query, nomi: [string, string]) {
+    const seconda: Query = { misura: q.misura2!, anno: q.anno };
+    const largo = q$<HTMLElement>('.grafico').clientWidth || 320;
+    const A = 340, sx = 74, dx = 14, su = 30, giu = 46;
+    const passoX = passoAsse(Math.max(...punti.map((p) => p.valore)));
+    const tettoX = Math.ceil(Math.max(...punti.map((p) => p.valore)) / passoX) * passoX;
+    const minY = Math.min(...punti.map((p) => p.secondo!)), maxY = Math.max(...punti.map((p) => p.secondo!));
+    const passoY = passoAsse(maxY - minY || maxY);
+    const fondoY = Math.floor(minY / passoY) * passoY;
+    const tettoY = Math.max(Math.ceil(maxY / passoY) * passoY, fondoY + passoY);
+    const x = (v: number) => sx + (v / tettoX) * (largo - sx - dx);
+    const y = (v: number) => su + ((tettoY - v) / (tettoY - fondoY)) * (A - su - giu);
+    const s = svg('svg', { viewBox: `0 0 ${largo} ${A}`, width: largo, height: A, role: 'img', 'aria-label': q$('.frase').textContent ?? '' });
+    for (let v = fondoY; v <= tettoY + passoY / 2; v += passoY) {
+      s.append(svg('line', { x1: sx, x2: largo - dx, y1: y(v), y2: y(v), class: 'guida' }), svg('text', { x: sx - 8, y: y(v) + 4, 'text-anchor': 'end' }, formato(v, seconda, true)));
+    }
+    const salto = largo < 520 ? 2 : 1;
+    for (let i = 0; i * passoX <= tettoX + passoX / 2; i += salto) {
+      s.append(svg('text', { x: x(i * passoX), y: A - giu + 18, 'text-anchor': !i ? 'start' : x(i * passoX) > largo - 40 ? 'end' : 'middle' }, formato(i * passoX, q, true)));
+    }
+    s.append(svg('text', { x: 0, y: 12 }, '↑ ' + nomi[1]), svg('text', { x: largo - dx, y: A - 6, 'text-anchor': 'end' }, nomi[0] + ' →'));
+    for (const p of punti) s.append(svg('circle', { cx: x(p.valore), cy: y(p.secondo!), r: 4, class: 'nuvola' }));
+    const scelto = svg('circle', { r: 7, class: 'scelto', visibility: 'hidden' });
+    s.append(scelto);
+    const cornice = el('div', 'linee');
+    const fumetto = el('div', 'fumetto');
+    fumetto.hidden = true;
+    const mostra = (ev: PointerEvent) => {
+      const r = s.getBoundingClientRect();
+      const px = ((ev.clientX - r.left) / r.width) * largo, py = ((ev.clientY - r.top) / r.height) * A;
+      // Il punto più vicino al puntatore.
+      const distanza = (p: Punto) => (x(p.valore) - px) ** 2 + (y(p.secondo!) - py) ** 2;
+      const p = punti.reduce((m, c) => (distanza(c) < distanza(m) ? c : m));
+      scelto.setAttribute('cx', String(x(p.valore))); scelto.setAttribute('cy', String(y(p.secondo!))); scelto.setAttribute('visibility', 'visible');
+      fumetto.replaceChildren(el('strong', '', p.nome), el('span', '', `${nomi[0]}: ${formato(p.valore, q)}`), el('span', '', `${nomi[1]}: ${formato(p.secondo!, seconda)}`));
+      fumetto.style.left = Math.min(Math.max(x(p.valore), 110), largo - 110) + 'px';
+      fumetto.hidden = false;
+    };
+    s.addEventListener('pointermove', mostra as EventListener);
+    s.addEventListener('pointerdown', mostra as EventListener);
+    s.addEventListener('pointerleave', () => { fumetto.hidden = true; scelto.setAttribute('visibility', 'hidden'); });
+    cornice.append(s, fumetto);
+    return cornice;
+  }
+
+  // Cascata: ogni colonna parte dove finisce la precedente; l'ultima è la variazione totale.
+  function cascata(punti: Punto[], q: Query) {
+    const largo = q$<HTMLElement>('.grafico').clientWidth || 320;
+    const stretto = largo < 520;
+    const A = 300, sx = stretto ? 74 : 86, dx = 4, su = 24, giu = 30;
+    let somma = 0;
+    const colonne = punti.map((p) => ({ nome: p.nome, da: somma, a: (somma += p.valore), delta: p.valore, totale: false }));
+    colonne.push({ nome: L('Totale', 'Total'), da: 0, a: somma, delta: somma, totale: true });
+    const estremi = [0, ...colonne.flatMap((c) => [c.da, c.a])];
+    const passo = passoAsse(Math.max(...estremi) - Math.min(...estremi));
+    const tetto = Math.ceil(Math.max(...estremi) / passo) * passo, fondo = Math.floor(Math.min(...estremi) / passo) * passo;
+    const posto = (largo - sx - dx) / colonne.length;
+    const x = (i: number) => sx + posto * (i + 0.5);
+    const y = (v: number) => su + ((tetto - v) / (tetto - fondo)) * (A - su - giu);
+    const s = svg('svg', { viewBox: `0 0 ${largo} ${A}`, width: largo, height: A, role: 'img', 'aria-label': q$('.frase').textContent ?? '' });
+    for (let v = fondo; v <= tetto + passo / 2; v += passo) {
+      s.append(svg('line', { x1: sx, x2: largo - dx, y1: y(v), y2: y(v), class: 'guida' }), svg('text', { x: sx - 8, y: y(v) + 4, 'text-anchor': 'end' }, formato(v, q, true)));
+    }
+    const spessore = Math.min(64, posto * 0.7);
+    colonne.forEach((c, i) => {
+      const alto = y(Math.max(c.da, c.a));
+      const r = svg('rect', { x: x(i) - spessore / 2, y: alto, width: spessore, height: Math.max(2, Math.abs(y(c.a) - y(c.da))), rx: 2, class: c.totale ? 'colonna totale' : c.delta < 0 ? 'colonna negativa' : 'colonna' });
+      r.append(svg('title', {}, `${c.nome}: ${formato(c.delta, q)}`));
+      s.append(r, svg('text', { x: x(i), y: A - 8, 'text-anchor': 'middle', ...(stretto ? { style: 'font-size:9px' } : {}) }, c.nome));
+      // Con poco spazio i valori si leggono nella tabella.
+      if (!stretto) s.append(svg('text', { x: x(i), y: alto - 6, 'text-anchor': 'middle' }, formato(c.delta, q, true)));
+      if (i < colonne.length - 1) s.append(svg('line', { x1: x(i) + spessore / 2, x2: x(i + 1) - spessore / 2, y1: y(c.a), y2: y(c.a), class: 'cursore' }));
+    });
+    const cornice = el('div', 'linee');
+    cornice.append(s);
+    return cornice;
+  }
+
+  // Torta o ciambella: le parti di un totale. Sei fette per le parti più grandi; tutte le altre insieme in «Altri».
   const colori = ['#3b7bf0', '#c9822a', '#00a888', '#9887ef', '#d28e05', '#e24d8b'];
-  function torta(punti: Punto[], q: Query) {
+  function torta(punti: Punto[], q: Query, buco: number) {
     const ordinati = [...punti].sort((x, y) => y.valore - x.valore);
     const fette = ordinati.slice(0, colori.length).map((p, i) => ({ ...p, colore: colori[i] }));
     const resto = ordinati.slice(fette.length);
@@ -222,7 +313,7 @@ const guida = [
       const punto = (t: number, r: number) => `${r * Math.sin(2 * Math.PI * t)} ${-r * Math.cos(2 * Math.PI * t)}`;
       const grande = fine - inizio > 0.5 ? 1 : 0;
       const quota = num((f.valore / totale) * 100, 1) + '%';
-      const fetta = svg('path', { d: `M${punto(inizio, 96)}A96 96 0 ${grande} 1 ${punto(fine, 96)}L${punto(fine, 56)}A56 56 0 ${grande} 0 ${punto(inizio, 56)}Z`, fill: f.colore, class: 'fetta' });
+      const fetta = svg('path', { d: `M${punto(inizio, 96)}A96 96 0 ${grande} 1 ${punto(fine, 96)}` + (buco ? `L${punto(fine, buco)}A${buco} ${buco} 0 ${grande} 0 ${punto(inizio, buco)}Z` : 'L0 0Z'), fill: f.colore, class: 'fetta' });
       fetta.append(svg('title', {}, `${f.nome}: ${formato(f.valore, q)} (${quota})`));
       s.append(fetta);
       const voce = el('li');
@@ -238,33 +329,37 @@ const guida = [
   }
 
   // Quali grafici hanno senso per questa risposta; il primo è quello proposto.
-  type Tipo = 'barre' | 'colonne' | 'linee' | 'torta';
-  const nomiTipi: Record<Tipo, string> = { barre: L('Barre', 'Bars'), colonne: L('Colonne', 'Columns'), linee: L('Linee', 'Lines'), torta: L('Torta', 'Pie') };
-  function tipiPrevisti(q: Query, punti: Punto[]): Tipo[] {
+  const nomiTipi: Record<Grafico, string> = { barre: L('Barre', 'Bars'), colonne: L('Colonne', 'Columns'), linee: L('Linee', 'Lines'), torta: L('Torta', 'Pie'), ciambella: L('Ciambella', 'Doughnut'), dispersione: L('Dispersione', 'Scatter'), cascata: L('Cascata', 'Waterfall') };
+  function tipiPrevisti(q: Query, punti: Punto[]): Grafico[] {
+    if (q.misura2 && q.per) return ['dispersione'];
+    if (q.confronto === 'contributo') return ['cascata', 'barre'];
     if (!q.per || punti.length < 2) return q.per ? ['barre'] : [];
     if (q.confronto === 'andamento') return ['linee', 'colonne'];
     if (q.per === 'mese' || q.per === 'anno') return ['barre', 'colonne', 'linee'];
     // La torta solo per quantità che si sommano, su tutte le voci (non «i primi 10»).
     const parti = !q.confronto && !q.top && q.misura !== 'marginePerc' && punti.every((p) => p.valore > 0);
-    return parti ? ['barre', 'colonne', 'torta'] : ['barre', 'colonne'];
+    return parti ? ['barre', 'colonne', 'torta', 'ciambella'] : ['barre', 'colonne'];
   }
-  let preferito: Tipo | undefined;
-  function disegna(punti: Punto[], q: Query) {
+  let preferito: Grafico | undefined;
+  function disegna(punti: Punto[], q: Query, nomi: [string, string]) {
     const previsti = tipiPrevisti(q, punti);
-    const scelto = preferito && previsti.includes(preferito) ? preferito : previsti[0];
+    // Prima il click dell'utente, poi il grafico chiesto dalla domanda, poi quello proposto.
+    const scelto = [preferito, q.grafico].find((t) => t && previsti.includes(t)) ?? previsti[0];
     const scelta = q$<HTMLElement>('.tipi');
     scelta.hidden = previsti.length < 2;
     scelta.replaceChildren(...previsti.map((t) => {
       const b = el('button', '', nomiTipi[t]) as HTMLButtonElement;
       b.type = 'button';
       b.setAttribute('aria-pressed', String(t === scelto));
-      b.addEventListener('click', () => { preferito = t; disegna(punti, q); q$<HTMLButtonElement>('.tipi [aria-pressed="true"]').focus(); });
+      b.addEventListener('click', () => { preferito = t; disegna(punti, q, nomi); q$<HTMLButtonElement>('.tipi [aria-pressed="true"]').focus(); });
       return b;
     }));
-    q$('.grafico').replaceChildren(...(!scelto ? [] : [scelto === 'barre' ? barre(punti, q) : scelto === 'torta' ? torta(punti, q) : cartesiano(punti, q, scelto)]));
+    if (!scelto) return q$('.grafico').replaceChildren();
+    q$('.grafico').replaceChildren(scelto === 'barre' ? barre(punti, q) : scelto === 'torta' ? torta(punti, q, 0) : scelto === 'ciambella' ? torta(punti, q, 56)
+      : scelto === 'dispersione' ? dispersione(punti, q, nomi) : scelto === 'cascata' ? cascata(punti, q) : cartesiano(punti, q, scelto));
   }
 
-  let attuale: Query = esempi[1].query;
+  let attuale: Query = esempi[3].query;
   function evidenzia(i: number) {
     document.querySelectorAll<HTMLButtonElement>('[data-esempio]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.esempio) === i)));
   }
@@ -291,7 +386,17 @@ const guida = [
     const rispetto = L(`rispetto al ${q.anno - 1}`, `compared with ${q.anno - 1}`);
     let frase: string;
     if (!q.per || q.confronto === 'andamento') frase = `${r.soggetto}: ${formato(r.totale, base, !!q.per)}` + (r.totalePrima ? `, ${conSegno(variazione)} ${rispetto}.` : '.');
+    else if (q.confronto === 'contributo') {
+      const totale = r.totale - (r.totalePrima ?? 0);
+      const migliore = r.punti.reduce((m, c) => (c.valore > m.valore ? c : m)), peggiore = r.punti.reduce((m, c) => (c.valore < m.valore ? c : m));
+      frase = `${r.soggetto}: ${formato(totale, q, true)} ${rispetto}. ` + L(`Il contributo più alto è di ${migliore.nome} (${formato(migliore.valore, q, true)}), il più basso di ${peggiore.nome} (${formato(peggiore.valore, q, true)}).`, `Largest contribution: ${migliore.nome} (${formato(migliore.valore, q, true)}); smallest: ${peggiore.nome} (${formato(peggiore.valore, q, true)}).`);
+    }
     else if (q.confronto === 'crescita') frase = `${r.soggetto} ${rispetto}. ` + L(`In testa ${r.punti[0].nome} con ${formato(r.punti[0].valore, q)}; in coda ${r.punti.at(-1)!.nome} con ${formato(r.punti.at(-1)!.valore, q)}.`, `${r.punti[0].nome} leads with ${formato(r.punti[0].valore, q)}; ${r.punti.at(-1)!.nome} is last with ${formato(r.punti.at(-1)!.valore, q)}.`);
+    else if (q.misura2) {
+      const alto = (f: (p: (typeof r.punti)[number]) => number) => r.punti.reduce((m, c) => (f(c) > f(m) ? c : m));
+      const a = alto((p) => p.valore), b = alto((p) => p.secondo!);
+      frase = `${r.soggetto}. ` + L(`Ogni punto è una voce. Più in alto per ${r.misura.toLowerCase()}: ${a.nome}; per ${r.misura2.toLowerCase()}: ${b.nome}.`, `Each dot is one item. Highest ${r.misura.toLowerCase()}: ${a.nome}; highest ${r.misura2.toLowerCase()}: ${b.nome}.`);
+    }
     else {
       // Per i mesi l'elenco è in ordine di calendario: il migliore va cercato.
       const p = (q.per === 'mese' || q.per === 'anno') && !q.top ? [...r.punti].sort((x, y) => (q.ordine === 'basso' ? x.valore - y.valore : y.valore - x.valore))[0] : r.punti[0];
@@ -304,13 +409,14 @@ const guida = [
     legenda.hidden = q.confronto !== 'andamento';
     legenda.replaceChildren(el('span', 'voce', String(q.anno)), el('span', 'voce prima', String(q.anno - 1)));
 
-    disegna(r.punti, q);
+    disegna(r.punti, q, [r.misura, r.misura2]);
+    if (!q.per) q$('.grafico').replaceChildren(numero(r.totale, r.variazione, base));
 
     const tabella = q$<HTMLDetailsElement>('.tabella');
     tabella.hidden = !q.per;
     const andamento = q.confronto === 'andamento';
-    const intestazione = andamento ? ['', String(q.anno), String(q.anno - 1)] : ['', q.confronto === 'crescita' ? L('Variazione', 'Change') : r.misura];
-    const righe = [intestazione, ...r.punti.map((p) => (andamento ? [p.nome, formato(p.valore, q), formato(p.prima!, q)] : [p.nome, formato(p.valore, q)]))];
+    const intestazione = q.misura2 ? ['', r.misura, r.misura2] : andamento ? ['', String(q.anno), String(q.anno - 1)] : ['', q.confronto === 'crescita' || q.confronto === 'contributo' ? L('Variazione', 'Change') : r.misura];
+    const righe = [intestazione, ...r.punti.map((p) => (q.misura2 ? [p.nome, formato(p.valore, q), formato(p.secondo!, { misura: q.misura2, anno: q.anno })] : andamento ? [p.nome, formato(p.valore, q), formato(p.prima!, q)] : [p.nome, formato(p.valore, q)]))];
     q$('table').replaceChildren(...righe.map((celle, n) => {
       const tr = el('tr');
       tr.append(...celle.map((c) => el(n ? 'td' : 'th', '', c)));
@@ -321,6 +427,7 @@ const guida = [
   document.querySelectorAll<HTMLButtonElement>('[data-esempio]').forEach((b) => b.addEventListener('click', () => {
     const i = Number(b.dataset.esempio);
     evidenzia(i);
+    preferito = undefined; // ogni esempio si apre con il suo grafico
     mostraRisposta(esempi[i].query);
   }));
 
@@ -360,6 +467,7 @@ const guida = [
       if (risposta.status === 429) return avvisa(L('Hai fatto molte domande in poco tempo: riprova fra qualche minuto.', 'Too many questions in a short time: please try again in a few minutes.'));
       if (!risposta.ok) throw new Error(String(risposta.status));
       if (!dati.query) return avvisa(L('Non posso rispondere con i dati di questa demo. L\'azienda vende pasta, sughi, olio, aceto e snack in Italia, Germania, Francia e Spagna; i dati vanno dal 2024 al 2026.', 'I cannot answer with the data in this demo. The company sells pasta, sauces, oil, vinegar and snacks in Italy, Germany, France and Spain; the data covers 2024 to 2026.') + esempio);
+      if (dati.query.grafico) preferito = undefined;
       mostraRisposta(dati.query as Query);
     } catch {
       avvisa(L('Le domande libere non sono disponibili in questo momento: usa gli esempi qui sopra.', 'Free questions are not available right now: please use the examples above.'));
@@ -369,12 +477,15 @@ const guida = [
   });
 
   window.addEventListener('resize', () => { if (q$('.grafico').childElementCount) mostraRisposta(attuale); });
-  evidenzia(1);
+  evidenzia(3);
   mostraRisposta(attuale);
 </script>
 
 <style is:global>
   .demo { max-width: 900px; }
+  .demo .indietro { display: inline-block; margin-bottom: 1.4rem; font-size: 0.9rem; color: var(--text-primary); text-decoration: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0.4rem 1rem; }
+  .demo .indietro:hover, .demo .indietro:focus-visible { border-color: var(--signal-blue); }
+  .demo .indietro + .eyebrow { margin-top: 0; }
   .demo-intro, .demo .nota { max-width: none; margin-top: 1rem; color: var(--text-secondary); }
   .demo .nota { font-size: 0.9rem; }
   .demo .apribile { margin-top: 1.8rem; }
@@ -427,9 +538,16 @@ const guida = [
   .demo .linee { position: relative; overflow-x: auto; overflow-y: hidden; }
   .linee svg { display: block; touch-action: pan-x pan-y; }
   .linee .punto { fill: #3b7bf0; }
+  .linee .nuvola { fill: #3b7bf0; fill-opacity: 0.75; stroke: var(--surface); stroke-width: 1; }
+  .linee .scelto { fill: none; stroke: var(--signal-cyan); stroke-width: 2; }
+  .demo .numero { display: grid; justify-items: center; gap: 0.4rem; padding: 1.5rem 0; border: 1px solid var(--line); border-radius: 12px; }
+  .numero .grande { font-size: clamp(2.4rem, 8vw, 4rem); font-weight: 600; line-height: 1.1; }
+  .numero .delta { font-size: 1rem; color: #3b7bf0; }
+  .numero .delta.giu { color: #d9534f; }
   .linee .colonna { fill: #3b7bf0; }
   .linee .colonna.prima { fill: #c9822a; }
   .linee .colonna.negativa { fill: #d9534f; }
+  .linee .colonna.totale { fill: #64748b; }
   .demo .torta { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
   .torta svg { width: 220px; max-width: 100%; margin: 0 auto; }
   .torta .fetta { stroke: var(--surface); stroke-width: 2; }
