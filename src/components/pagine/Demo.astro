@@ -17,8 +17,8 @@ const guida = [
 ---
 <Base
   lang={lang}
-  title={L("Demo Conversational BI — Pietro Noli", "Conversational BI demo — Pietro Noli")}
-  description={L("Una demo di Conversational BI: domande in linguaggio naturale sulle vendite di un produttore di fantasia, con numeri e grafici.", "A Conversational BI demo: natural-language questions on the sales of a fictitious manufacturer, with figures and charts.")}
+  title={L("Demo Conversational BI: interroga i dati con l'AI – Pietro Noli", "Conversational BI demo: query your data with AI – Pietro Noli")}
+  description={L("Prova la demo di Conversational BI: interroga dati di vendita con l'intelligenza artificiale e ottieni risposte, numeri e grafici.", "Try the Conversational BI demo: query sales data with artificial intelligence and get answers, figures and charts.")}
 >
   <section class="section">
     <div class="wrap demo">
@@ -78,7 +78,9 @@ const guida = [
 
       <div class="invito">
         <h2>{L("Vuoi farlo sui tuoi dati?", "Want to do this on your own data?")}</h2>
+        <p>{L("Possiamo progettare una soluzione di Conversational BI integrata con i tuoi sistemi informativi, valorizzando i dati e i modelli di Business Intelligence già esistenti.", "We can design a Conversational BI solution integrated with your information systems, making the most of your existing data and Business Intelligence models.")}</p>
         <a class="btn btn--solid" href={u('/contatti')}>{L("Parliamone", "Let's talk")}</a>
+        <p class="collegamenti"><a href={u('/servizi#ai-enablement')}>{L("Servizi di AI per la Business Intelligence", "AI services for Business Intelligence")}</a> · <a href={u('/')}>{L("Chi è Pietro Noli", "About Pietro Noli")}</a></p>
       </div>
     </div>
   </section>
@@ -580,5 +582,7 @@ const guida = [
   .demo th, .demo td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--line); text-align: right; }
   .demo th:first-child, .demo td:first-child { text-align: left; }
   .invito { margin-top: 3rem; text-align: center; }
+  .invito p { margin: 1rem auto 0; max-width: 56ch; color: var(--text-secondary); }
   .invito .btn { margin-top: 1.2rem; }
+  .invito .collegamenti { margin-top: 1.4rem; font-size: 0.9rem; }
 </style>
