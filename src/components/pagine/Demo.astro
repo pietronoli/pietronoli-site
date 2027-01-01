@@ -1,0 +1,456 @@
+---
+import Base from '../../layouts/Base.astro';
+import { esempi, numeroProdotti, numeroClienti } from '../../lib/demo-vendite';
+import { i18n, type Lang } from '../../i18n';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L, u } = i18n(lang);
+// Che cosa si può chiedere: deve restare allineato ai dati in demo-vendite.ts.
+const guida = [
+  [L('Periodo', 'Period'), L('Anni 2024, 2025 e 2026, insieme o separati, anche per singolo mese.', 'Years 2024, 2025 and 2026, together or separately, also by single month.')],
+  [L('Geografia', 'Geography'), L('Le 20 regioni italiane e, per l\'estero, Germania, Francia e Spagna.', 'The 20 Italian regions and, abroad, Germany, France and Spain.')],
+  [L('Prodotti', 'Products'), L(`${numeroProdotti} prodotti in cinque linee: pasta, sughi, olio, aceto e snack.`, `${numeroProdotti} products in five lines: pasta, sauces, oil, vinegar and snacks.`)],
+  [L('Clienti', 'Customers'), L(`${numeroClienti} supermercati, grossisti e distributori.`, `${numeroClienti} supermarkets, wholesalers and distributors.`)],
+  [L('Misure', 'Measures'), L('Fatturato, margine, margine % e quantità vendute (in confezioni).', 'Revenue, margin, margin % and quantities sold (in packs).')],
+  [L('Analisi', 'Analyses'), L('Totali, classifiche (migliori e peggiori), andamento mese per mese e crescita rispetto all\'anno precedente.', 'Totals, rankings (best and worst), monthly trend and growth compared with the previous year.')],
+];
+---
+<Base
+  lang={lang}
+  title={L("Demo Conversational BI — Pietro Noli", "Conversational BI demo — Pietro Noli")}
+  description={L("Una demo di Conversational BI: domande in linguaggio naturale sulle vendite di un produttore di fantasia, con numeri e grafici.", "A Conversational BI demo: natural-language questions on the sales of a fictitious manufacturer, with figures and charts.")}
+>
+  <section class="section">
+    <div class="wrap demo">
+      <p class="eyebrow">Demo</p>
+      <h1>Conversational BI</h1>
+      <p class="demo-intro">{L("Fai una domanda sulle vendite di un produttore alimentare di pasta, sughi, olio, aceto e snack: ricevi la risposta, i numeri e il grafico. L'azienda e i dati sono inventati.", "Ask a question about the sales of a food manufacturer making pasta, sauces, oil, vinegar and snacks: you get the answer, the figures and a chart. The company and the data are fictitious.")}</p>
+
+      <details class="guida apribile" open>
+        <summary><h2>{L("Che cosa puoi chiedere", "What you can ask")}</h2></summary>
+        <dl>
+          {guida.map(([voce, testo]) => (
+            <div>
+              <dt>{voce}</dt>
+              <dd>{testo}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+
+      <form class="chiedi" data-chiedi>
+        <label for="domanda-libera">{L("La tua domanda", "Your question")}</label>
+        <div class="chiedi-riga">
+          <input id="domanda-libera" name="domanda" type="text" maxlength="200" required autocomplete="off" placeholder={L("Es. quanto ha venduto il pesto in Francia nel 2026?", "E.g. how much pesto did we sell in France in 2026?")} />
+          <button type="submit" class="btn btn--solid">{L("Chiedi", "Ask")}</button>
+        </div>
+        <p class="avviso">{L("La domanda viene inviata a un servizio di AI (Anthropic) per essere interpretata: non scrivere dati personali. ", "Your question is sent to an AI service (Anthropic) to be interpreted: do not enter personal data. ")}<a href={u('/privacy')}>{L("Informativa privacy", "Privacy notice")}</a></p>
+        <p class="contatore" data-contatore aria-live="polite" hidden></p>
+      </form>
+
+      <details class="esempi apribile" open>
+        <summary><h2>{L("Oppure prova un esempio", "Or try an example")}</h2></summary>
+      <div class="domande" role="group" aria-label={L("Domande di esempio", "Sample questions")}>
+        {esempi.map((e, i) => (
+          <button type="button" class="domanda" data-esempio={i} aria-pressed="false">{e.domanda[lang === 'en' ? 1 : 0]}</button>
+        ))}
+      </div>
+      </details>
+
+      <div class="panel risposta" data-demo data-lang={lang} aria-live="polite">
+        <div class="testa">
+          <p class="capito"></p>
+          <div class="tipi" role="group" aria-label={L("Tipo di grafico", "Chart type")} hidden></div>
+        </div>
+        <p class="frase"></p>
+        <div class="legenda" hidden></div>
+        <div class="grafico"></div>
+        <details class="tabella" hidden>
+          <summary>{L("Mostra i numeri in tabella", "Show the figures as a table")}</summary>
+          <div class="tabella-scorre"><table></table></div>
+        </details>
+        <noscript><p>{L("Per usare la demo serve JavaScript.", "The demo needs JavaScript.")}</p></noscript>
+      </div>
+
+      <p class="nota">{L("L'AI interpreta la domanda; i numeri li calcola il codice sui dati. Su dati reali il lavoro più importante viene prima: un modello dati con definizioni chiare, dati di qualità e permessi di accesso.", "The AI interprets the question; the figures are computed by code from the data. On real data the most important work comes first: a data model with clear definitions, good-quality data and access permissions.")}</p>
+
+      <div class="invito">
+        <h2>{L("Vuoi farlo sui tuoi dati?", "Want to do this on your own data?")}</h2>
+        <a class="btn btn--solid" href={u('/contatti')}>{L("Parliamone", "Let's talk")}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { esempi, esegui, type Lang, type Query } from '../../lib/demo-vendite';
+
+  const box = document.querySelector<HTMLElement>('[data-demo]')!;
+  const lang = box.dataset.lang as Lang;
+  const L = (it: string, en: string) => (lang === 'en' ? en : it);
+  const locale = lang === 'en' ? 'en-GB' : 'it-IT';
+  const q$ = <T extends Element>(s: string) => box.querySelector<T>(s)!;
+
+  const num = (v: number, cifre = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: cifre, minimumFractionDigits: cifre, useGrouping: 'always' as any }).format(v);
+  function formato(v: number, q: Query, breve = false) {
+    if (q.confronto === 'crescita') return (v > 0 ? '+' : '') + num(v, 1) + '%';
+    if (q.misura === 'marginePerc') return num(v, 1) + '%';
+    const euro = q.misura !== 'quantita';
+    if (breve && Math.abs(v) >= 1e6) return (euro ? '€ ' : '') + num(v / 1e6, 2) + L(' mln', 'M');
+    if (breve && Math.abs(v) >= 1e4) return (euro ? '€ ' : '') + num(v / 1e3) + L(' mila', 'k');
+    return (euro ? '€ ' : '') + num(v);
+  }
+  const el = (tag: string, classe = '', testo = '') => {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (testo) e.textContent = testo;
+    return e;
+  };
+
+  function barre(punti: { nome: string; valore: number }[], q: Query) {
+    const max = Math.max(...punti.map((p) => Math.abs(p.valore)));
+    const conNegativi = punti.some((p) => p.valore < 0);
+    const lista = el('ul', conNegativi ? 'barre doppie' : 'barre');
+    for (const p of punti) {
+      const riga = el('li');
+      const pista = el('span', 'pista');
+      const barra = el('span', p.valore < 0 ? 'barra negativa' : 'barra');
+      barra.style.width = (Math.abs(p.valore) / max) * (conNegativi ? 50 : 100) + '%';
+      pista.append(barra);
+      riga.title = `${p.nome}: ${formato(p.valore, q)}`;
+      riga.append(el('span', 'nome', p.nome), pista, el('span', 'cifra', formato(p.valore, q, true)));
+      lista.append(riga);
+    }
+    return lista;
+  }
+
+  const svg = (tag: string, attr: Record<string, string | number> = {}, testo = '') => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attr)) e.setAttribute(k, String(v));
+    if (testo) e.textContent = testo;
+    return e;
+  };
+  // Passo «tondo» (1, 2 o 5) fra le righe della griglia: al massimo circa sei righe.
+  function passoAsse(ampiezza: number) {
+    const grezzo = ampiezza / 5;
+    const base = Math.pow(10, Math.floor(Math.log10(grezzo)));
+    return base * ([1, 2, 5].find((n) => n * base >= grezzo) ?? 10);
+  }
+
+  type Punto = { nome: string; valore: number; prima?: number };
+  // Grafico cartesiano: colonne oppure linee, con una serie o due (anno scelto e anno precedente).
+  function cartesiano(punti: Punto[], q: Query, tipo: 'colonne' | 'linee') {
+    const doppio = q.confronto === 'andamento';
+    const spazio = q$<HTMLElement>('.grafico').clientWidth || 320;
+    const sx = spazio < 420 ? 74 : 86, dx = spazio < 420 ? 4 : 16, su = 12;
+    // Sotto i 17 punti per voce il grafico scorre in orizzontale.
+    const largo = Math.max(spazio, sx + dx + punti.length * 17);
+    const posto = (largo - sx - dx) / punti.length;
+    // Se i nomi non stanno affiancati, si scrivono inclinati.
+    // I nomi brevi (i mesi) restano diritti, uno sì e uno no se lo spazio è poco.
+    const inclinati = punti.some((p) => p.nome.length > 3 && p.nome.length * 7 > posto);
+    const lunghezza = Math.max(...punti.map((p) => p.nome.length));
+    const giu = inclinati ? Math.min(150, 24 + lunghezza * 4.6) : 28;
+    const A = 232 + giu;
+    const valori = punti.flatMap((p) => (doppio ? [p.valore, p.prima!] : [p.valore]));
+    const passo = passoAsse(Math.max(0, ...valori) - Math.min(0, ...valori));
+    const tetto = Math.ceil(Math.max(0, ...valori) / passo) * passo;
+    const fondo = Math.floor(Math.min(0, ...valori) / passo) * passo;
+    const x = (i: number) => sx + posto * (i + 0.5);
+    const y = (v: number) => su + ((tetto - v) / (tetto - fondo)) * (A - su - giu);
+    const s = svg('svg', { viewBox: `0 0 ${largo} ${A}`, width: largo, height: A, role: 'img', 'aria-label': q$('.frase').textContent ?? '' });
+    for (let v = fondo; v <= tetto + passo / 2; v += passo) {
+      s.append(svg('line', { x1: sx, x2: largo - dx, y1: y(v), y2: y(v), class: 'guida' }), svg('text', { x: sx - 8, y: y(v) + 4, 'text-anchor': 'end' }, formato(v, q, true)));
+    }
+    punti.forEach((p, i) => {
+      if (!inclinati && posto < 24 && i % 2) return;
+      s.append(inclinati
+        ? svg('text', { x: x(i), y: A - giu + 14, 'text-anchor': 'end', transform: `rotate(-45 ${x(i)} ${A - giu + 14})` }, p.nome)
+        : svg('text', { x: x(i), y: A - 8, 'text-anchor': 'middle' }, p.nome));
+    });
+    const cursore = svg('line', { y1: su, y2: A - giu, class: 'cursore', visibility: 'hidden' });
+    if (tipo === 'linee') {
+      const traccia = (f: (p: Punto) => number, classe: string) =>
+        s.append(svg('polyline', { points: punti.map((p, i) => `${x(i)},${y(f(p))}`).join(' '), class: classe }));
+      if (doppio) traccia((p) => p.prima!, 'linea prima');
+      traccia((p) => p.valore, 'linea');
+      if (!doppio) punti.forEach((p, i) => s.append(svg('circle', { cx: x(i), cy: y(p.valore), r: 4, class: 'punto' })));
+    } else {
+      const spessore = Math.min(32, (posto * 0.72) / (doppio ? 2 : 1));
+      const colonna = (da: number, v: number, classe: string) =>
+        s.append(svg('rect', { x: da, y: Math.min(y(v), y(0)), width: Math.max(2, spessore - 2), height: Math.max(1, Math.abs(y(v) - y(0))), rx: 2, class: classe }));
+      punti.forEach((p, i) => {
+        if (doppio) { colonna(x(i) - spessore, p.prima!, 'colonna prima'); colonna(x(i), p.valore, 'colonna'); }
+        else colonna(x(i) - spessore / 2, p.valore, p.valore < 0 ? 'colonna negativa' : 'colonna');
+      });
+    }
+    s.append(cursore);
+    const cornice = el('div', 'linee');
+    const fumetto = el('div', 'fumetto');
+    fumetto.hidden = true;
+    const mostra = (ev: PointerEvent) => {
+      const r = s.getBoundingClientRect();
+      const px = ((ev.clientX - r.left) / r.width) * largo;
+      const i = Math.max(0, Math.min(punti.length - 1, Math.floor((px - sx) / posto)));
+      cursore.setAttribute('x1', String(x(i))); cursore.setAttribute('x2', String(x(i))); cursore.setAttribute('visibility', 'visible');
+      fumetto.replaceChildren(el('strong', '', punti[i].nome), ...(doppio
+        ? [el('span', '', `${q.anno}: ${formato(punti[i].valore, q)}`), el('span', '', `${q.anno - 1}: ${formato(punti[i].prima!, q)}`)]
+        : [el('span', '', formato(punti[i].valore, q))]));
+      fumetto.style.left = Math.min(Math.max(x(i), 90), largo - 90) + 'px';
+      fumetto.hidden = false;
+    };
+    s.addEventListener('pointermove', mostra as EventListener);
+    s.addEventListener('pointerdown', mostra as EventListener);
+    s.addEventListener('pointerleave', () => { fumetto.hidden = true; cursore.setAttribute('visibility', 'hidden'); });
+    cornice.append(s, fumetto);
+    return cornice;
+  }
+
+  // Ciambella: le parti di un totale. Sei fette per le parti più grandi; tutte le altre insieme in «Altri».
+  const colori = ['#3b7bf0', '#c9822a', '#00a888', '#9887ef', '#d28e05', '#e24d8b'];
+  function torta(punti: Punto[], q: Query) {
+    const ordinati = [...punti].sort((x, y) => y.valore - x.valore);
+    const fette = ordinati.slice(0, colori.length).map((p, i) => ({ ...p, colore: colori[i] }));
+    const resto = ordinati.slice(fette.length);
+    if (resto.length) fette.push({ nome: L(`Altri (${resto.length})`, `Others (${resto.length})`), valore: resto.reduce((t, p) => t + p.valore, 0), colore: '#64748b' });
+    const totale = fette.reduce((t, p) => t + p.valore, 0);
+    const s = svg('svg', { viewBox: '-100 -100 200 200', role: 'img', 'aria-label': q$('.frase').textContent ?? '' });
+    const lista = el('ul', 'voci');
+    let inizio = 0;
+    for (const f of fette) {
+      const fine = inizio + f.valore / totale;
+      const punto = (t: number, r: number) => `${r * Math.sin(2 * Math.PI * t)} ${-r * Math.cos(2 * Math.PI * t)}`;
+      const grande = fine - inizio > 0.5 ? 1 : 0;
+      const quota = num((f.valore / totale) * 100, 1) + '%';
+      const fetta = svg('path', { d: `M${punto(inizio, 96)}A96 96 0 ${grande} 1 ${punto(fine, 96)}L${punto(fine, 56)}A56 56 0 ${grande} 0 ${punto(inizio, 56)}Z`, fill: f.colore, class: 'fetta' });
+      fetta.append(svg('title', {}, `${f.nome}: ${formato(f.valore, q)} (${quota})`));
+      s.append(fetta);
+      const voce = el('li');
+      const segno = el('span', 'segno');
+      segno.style.background = f.colore;
+      voce.append(segno, el('span', 'nome', f.nome), el('span', 'cifra', formato(f.valore, q, true)), el('span', 'cifra', quota));
+      lista.append(voce);
+      inizio = fine;
+    }
+    const cornice = el('div', 'torta');
+    cornice.append(s, lista);
+    return cornice;
+  }
+
+  // Quali grafici hanno senso per questa risposta; il primo è quello proposto.
+  type Tipo = 'barre' | 'colonne' | 'linee' | 'torta';
+  const nomiTipi: Record<Tipo, string> = { barre: L('Barre', 'Bars'), colonne: L('Colonne', 'Columns'), linee: L('Linee', 'Lines'), torta: L('Torta', 'Pie') };
+  function tipiPrevisti(q: Query, punti: Punto[]): Tipo[] {
+    if (!q.per || punti.length < 2) return q.per ? ['barre'] : [];
+    if (q.confronto === 'andamento') return ['linee', 'colonne'];
+    if (q.per === 'mese' || q.per === 'anno') return ['barre', 'colonne', 'linee'];
+    // La torta solo per quantità che si sommano, su tutte le voci (non «i primi 10»).
+    const parti = !q.confronto && !q.top && q.misura !== 'marginePerc' && punti.every((p) => p.valore > 0);
+    return parti ? ['barre', 'colonne', 'torta'] : ['barre', 'colonne'];
+  }
+  let preferito: Tipo | undefined;
+  function disegna(punti: Punto[], q: Query) {
+    const previsti = tipiPrevisti(q, punti);
+    const scelto = preferito && previsti.includes(preferito) ? preferito : previsti[0];
+    const scelta = q$<HTMLElement>('.tipi');
+    scelta.hidden = previsti.length < 2;
+    scelta.replaceChildren(...previsti.map((t) => {
+      const b = el('button', '', nomiTipi[t]) as HTMLButtonElement;
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(t === scelto));
+      b.addEventListener('click', () => { preferito = t; disegna(punti, q); q$<HTMLButtonElement>('.tipi [aria-pressed="true"]').focus(); });
+      return b;
+    }));
+    q$('.grafico').replaceChildren(...(!scelto ? [] : [scelto === 'barre' ? barre(punti, q) : scelto === 'torta' ? torta(punti, q) : cartesiano(punti, q, scelto)]));
+  }
+
+  let attuale: Query = esempi[1].query;
+  function evidenzia(i: number) {
+    document.querySelectorAll<HTMLButtonElement>('[data-esempio]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.esempio) === i)));
+  }
+  // Messaggio senza numeri: domanda non capita, nessun dato o servizio non disponibile.
+  function avvisa(testo: string) {
+    q$('.capito').textContent = '';
+    q$('.frase').textContent = testo;
+    q$<HTMLElement>('.legenda').hidden = true;
+    q$<HTMLElement>('.tabella').hidden = true;
+    q$<HTMLElement>('.tipi').hidden = true;
+    q$('.grafico').replaceChildren();
+  }
+
+  function mostraRisposta(q: Query) {
+    attuale = q;
+    const r = esegui(q, lang);
+    q$('.capito').textContent = L('Ho interpretato la domanda così: ', 'I read your question as: ') + r.interpretazione;
+
+    const variazione = r.totalePrima ? (r.totale / r.totalePrima - 1) * 100 : 0;
+    const conSegno = (v: number) => (v > 0 ? '+' : '') + num(v, 1) + '%';
+    const base: Query = { misura: q.misura, anno: q.anno }; 
+    if (r.vuoto) return avvisa(L('Non ho trovato vendite che corrispondano alla domanda.', 'I found no sales matching your question.') + ' (' + r.interpretazione + ')');
+    // Ogni risposta ripete che cosa è stato chiesto, così si vede che la domanda è stata capita.
+    const rispetto = L(`rispetto al ${q.anno - 1}`, `compared with ${q.anno - 1}`);
+    let frase: string;
+    if (!q.per || q.confronto === 'andamento') frase = `${r.soggetto}: ${formato(r.totale, base, !!q.per)}` + (r.totalePrima ? `, ${conSegno(variazione)} ${rispetto}.` : '.');
+    else if (q.confronto === 'crescita') frase = `${r.soggetto} ${rispetto}. ` + L(`In testa ${r.punti[0].nome} con ${formato(r.punti[0].valore, q)}; in coda ${r.punti.at(-1)!.nome} con ${formato(r.punti.at(-1)!.valore, q)}.`, `${r.punti[0].nome} leads with ${formato(r.punti[0].valore, q)}; ${r.punti.at(-1)!.nome} is last with ${formato(r.punti.at(-1)!.valore, q)}.`);
+    else {
+      // Per i mesi l'elenco è in ordine di calendario: il migliore va cercato.
+      const p = (q.per === 'mese' || q.per === 'anno') && !q.top ? [...r.punti].sort((x, y) => (q.ordine === 'basso' ? x.valore - y.valore : y.valore - x.valore))[0] : r.punti[0];
+      const dove = q.ordine === 'basso' ? L("all'ultimo posto", 'in last place') : L('al primo posto', 'in first place');
+      frase = `${r.soggetto}, ${dove}: ${p.nome}, ${L('con', 'with')} ${formato(p.valore, q, true)}.`;
+    }
+    q$('.frase').textContent = frase;
+
+    const legenda = q$<HTMLElement>('.legenda');
+    legenda.hidden = q.confronto !== 'andamento';
+    legenda.replaceChildren(el('span', 'voce', String(q.anno)), el('span', 'voce prima', String(q.anno - 1)));
+
+    disegna(r.punti, q);
+
+    const tabella = q$<HTMLDetailsElement>('.tabella');
+    tabella.hidden = !q.per;
+    const andamento = q.confronto === 'andamento';
+    const intestazione = andamento ? ['', String(q.anno), String(q.anno - 1)] : ['', q.confronto === 'crescita' ? L('Variazione', 'Change') : r.misura];
+    const righe = [intestazione, ...r.punti.map((p) => (andamento ? [p.nome, formato(p.valore, q), formato(p.prima!, q)] : [p.nome, formato(p.valore, q)]))];
+    q$('table').replaceChildren(...righe.map((celle, n) => {
+      const tr = el('tr');
+      tr.append(...celle.map((c) => el(n ? 'td' : 'th', '', c)));
+      return tr;
+    }));
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-esempio]').forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.esempio);
+    evidenzia(i);
+    mostraRisposta(esempi[i].query);
+  }));
+
+  const modulo = document.querySelector<HTMLFormElement>('[data-chiedi]')!;
+  // Contatore delle domande libere ancora disponibili (gli esempi non contano).
+  const contatore = document.querySelector<HTMLElement>('[data-contatore]')!;
+  let attesaContatore = 0;
+  function aggiornaContatore(d: { rimaste?: number; massimo?: number; secondi?: number }) {
+    if (typeof d.rimaste !== 'number') return;
+    const minuti = Math.ceil((d.secondi ?? 0) / 60);
+    contatore.textContent = L(`Domande libere disponibili: ${d.rimaste} di ${d.massimo}.`, `Free questions available: ${d.rimaste} of ${d.massimo}.`)
+      + (d.rimaste ? '' : L(` La prossima fra circa ${minuti} min.`, ` Next one in about ${minuti} min.`));
+    contatore.hidden = false;
+    window.clearTimeout(attesaContatore);
+    if (!d.rimaste) attesaContatore = window.setTimeout(leggiContatore, (d.secondi ?? 60) * 1000 + 500);
+  }
+  async function leggiContatore() {
+    try {
+      const risposta = await fetch('/api/domanda');
+      if (risposta.ok) aggiornaContatore(await risposta.json());
+    } catch { /* senza funzione sul server il contatore resta nascosto */ }
+  }
+  leggiContatore();
+  modulo.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const domanda = modulo.querySelector('input')!.value.trim();
+    const pulsante = modulo.querySelector('button')!;
+    if (!domanda || pulsante.disabled) return;
+    pulsante.disabled = true;
+    evidenzia(-1);
+    avvisa(L('Sto interpretando la domanda…', 'Reading your question…'));
+    const esempio = L(' Prova per esempio: «Fatturato per regione italiana nel 2026».', ' Try for example: "Revenue by Italian region in 2026".');
+    try {
+      const risposta = await fetch('/api/domanda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domanda }) });
+      const dati = await risposta.json().catch(() => ({}));
+      aggiornaContatore(dati);
+      if (risposta.status === 429) return avvisa(L('Hai fatto molte domande in poco tempo: riprova fra qualche minuto.', 'Too many questions in a short time: please try again in a few minutes.'));
+      if (!risposta.ok) throw new Error(String(risposta.status));
+      if (!dati.query) return avvisa(L('Non posso rispondere con i dati di questa demo. L\'azienda vende pasta, sughi, olio, aceto e snack in Italia, Germania, Francia e Spagna; i dati vanno dal 2024 al 2026.', 'I cannot answer with the data in this demo. The company sells pasta, sauces, oil, vinegar and snacks in Italy, Germany, France and Spain; the data covers 2024 to 2026.') + esempio);
+      mostraRisposta(dati.query as Query);
+    } catch {
+      avvisa(L('Le domande libere non sono disponibili in questo momento: usa gli esempi qui sopra.', 'Free questions are not available right now: please use the examples above.'));
+    } finally {
+      pulsante.disabled = false;
+    }
+  });
+
+  window.addEventListener('resize', () => { if (q$('.grafico').childElementCount) mostraRisposta(attuale); });
+  evidenzia(1);
+  mostraRisposta(attuale);
+</script>
+
+<style is:global>
+  .demo { max-width: 900px; }
+  .demo-intro, .demo .nota { max-width: none; margin-top: 1rem; color: var(--text-secondary); }
+  .demo .nota { font-size: 0.9rem; }
+  .demo .apribile { margin-top: 1.8rem; }
+  .apribile summary { cursor: pointer; color: var(--signal-cyan); }
+  .demo .apribile summary h2 { display: inline; margin-left: 0.3rem; font-size: 1.4rem; color: var(--text-primary); }
+  .apribile[open] summary { margin-bottom: 0.6rem; }
+  .guida dl { margin: 0; border-top: 1px solid var(--line); }
+  .guida dl > div { display: grid; grid-template-columns: 5.8rem minmax(0, 1fr); gap: 0.1rem 0.6rem; padding: 0.22rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; line-height: 1.4; }
+  .guida dt { font-weight: 600; color: var(--signal-cyan); }
+  .guida dd { margin: 0; color: var(--text-secondary); }
+  @media (max-width: 600px) { .guida dl > div { grid-template-columns: minmax(0, 1fr); } }
+  .chiedi { margin-top: 1.8rem; }
+  .demo .risposta { margin-top: 1.2rem; }
+  .chiedi label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+  .chiedi-riga { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .chiedi input { flex: 1 1 18rem; min-width: 0; font: inherit; color: var(--text-primary); background: var(--surface); border: 2px solid var(--signal-blue); border-radius: 10px; padding: 0.7rem 0.9rem; }
+  .chiedi input:focus { outline: 2px solid var(--signal-cyan); outline-offset: 2px; }
+  .chiedi button:disabled { opacity: 0.6; cursor: progress; }
+  .demo .avviso { max-width: none; margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); }
+  .demo .contatore { max-width: none; margin-top: 0.3rem; font-size: 0.85rem; color: var(--signal-cyan); }
+  .demo .contatore[hidden] { display: none; }
+  .domande { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1.2rem; }
+  .domanda { font: inherit; font-size: 0.9rem; text-align: left; color: var(--text-primary); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; padding: 0.5rem 1rem; cursor: pointer; }
+  .domanda:hover, .domanda:focus-visible { border-color: var(--signal-blue); }
+  .domanda[aria-pressed="true"] { border-color: var(--signal-cyan); background: var(--surface-2); }
+  .demo .risposta p { max-width: none; }
+  .demo .testa { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.6rem 1rem; }
+  .demo .testa .capito { flex: 1 1 16rem; margin: 0; }
+  .demo .tipi { display: flex; margin-left: auto; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; }
+  .demo .tipi[hidden] { display: none; }
+  .tipi button { font: inherit; font-size: 0.8rem; color: var(--text-secondary); background: transparent; border: 0; padding: 0.35rem 0.8rem; cursor: pointer; }
+  .tipi button[aria-pressed="true"] { color: var(--text-primary); background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--signal-cyan); }
+  .tipi button:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: -2px; }
+  .demo .capito { font-size: 0.85rem; color: var(--text-secondary); }
+  .demo .frase { margin: 0.9rem 0 1.2rem; font-size: 1.25rem; }
+  .demo .legenda { display: flex; gap: 1.2rem; margin-bottom: 0.6rem; font-size: 0.85rem; color: var(--text-secondary); }
+  .demo .legenda[hidden] { display: none; }
+  .legenda .voce::before { content: ''; display: inline-block; width: 16px; height: 3px; margin-right: 0.4rem; vertical-align: middle; background: #3b7bf0; }
+  .legenda .voce.prima::before { background: #c9822a; }
+  .demo .barre { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .barre li { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 6.5rem; gap: 0.8rem; align-items: center; font-size: 0.9rem; }
+  .barre .pista { position: relative; height: 18px; }
+  .barre .barra { position: absolute; left: 0; top: 0; bottom: 0; background: #3b7bf0; border-radius: 0 4px 4px 0; }
+  .barre li:hover .barra { filter: brightness(1.2); }
+  .barre.doppie .barra { left: 50%; }
+  .barre.doppie .barra.negativa { left: auto; right: 50%; background: #d9534f; border-radius: 4px 0 0 4px; }
+  .barre.doppie .pista::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--text-secondary); }
+  .barre .cifra { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  @media (max-width: 600px) { .barre li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.8rem; } .barre .pista { grid-column: 1 / -1; grid-row: 2; } }
+  .demo .linee { position: relative; overflow-x: auto; overflow-y: hidden; }
+  .linee svg { display: block; touch-action: pan-x pan-y; }
+  .linee .punto { fill: #3b7bf0; }
+  .linee .colonna { fill: #3b7bf0; }
+  .linee .colonna.prima { fill: #c9822a; }
+  .linee .colonna.negativa { fill: #d9534f; }
+  .demo .torta { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+  .torta svg { width: 220px; max-width: 100%; margin: 0 auto; }
+  .torta .fetta { stroke: var(--surface); stroke-width: 2; }
+  .torta .fetta:hover { filter: brightness(1.2); }
+  .demo .torta .voci { flex: 1 1 18rem; list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .voci li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 3.8rem; gap: 0.6rem; align-items: center; font-size: 0.9rem; }
+  .voci .segno { width: 12px; height: 12px; border-radius: 3px; }
+  .voci .cifra { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  .linee text { fill: var(--text-secondary); font-size: 12px; font-family: var(--font-body); }
+  .linee .guida { stroke: var(--line); }
+  .linee .cursore { stroke: var(--text-secondary); stroke-dasharray: 3 3; }
+  .linee .linea { fill: none; stroke: #3b7bf0; stroke-width: 2; stroke-linejoin: round; }
+  .linee .linea.prima { stroke: #c9822a; }
+  .linee .fumetto { position: absolute; top: 0; transform: translateX(-50%); display: grid; padding: 0.4rem 0.7rem; font-size: 0.8rem; white-space: nowrap; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 8px; pointer-events: none; }
+  .linee .fumetto[hidden] { display: none; }
+  .demo .tabella { margin-top: 1.2rem; font-size: 0.9rem; }
+  .demo .tabella summary { cursor: pointer; color: var(--signal-cyan); }
+  .tabella-scorre { overflow-x: auto; }
+  .demo table { width: 100%; margin-top: 0.8rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .demo th, .demo td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--line); text-align: right; }
+  .demo th:first-child, .demo td:first-child { text-align: left; }
+  .invito { margin-top: 3rem; text-align: center; }
+  .invito .btn { margin-top: 1.2rem; }
+</style>
