@@ -26,8 +26,26 @@ export const aree: AreaCorsi[] = [
   {
     id: 'microsoft-ai',
     nome: 'Microsoft AI',
-    intro: 'From the basic concepts of artificial intelligence to building applications and agents on Microsoft Azure.',
+    intro: 'From using Microsoft Copilot in everyday work and the basic concepts of artificial intelligence to building applications and agents on Microsoft Azure.',
     corsi: [
+      {
+        titolo: 'MS-4018 — Draft, analyze, and present with Copilot',
+        prerequisiti: 'Basic knowledge of Microsoft 365.',
+        durata: '1 day',
+        descrizione:
+          'How to use Microsoft Copilot and agents to complete real-world work across Microsoft 365 apps: drafting content, analysing data, preparing for meetings and managing communication.',
+        target:
+          'Business users who want to use Copilot to work more efficiently with Word, Excel, PowerPoint, Outlook and Teams.',
+        argomenti: [
+          'Introduction to Microsoft 365 Copilot',
+          'Unlock productivity and unleash creativity with Microsoft Copilot Chat',
+          'Build effective presentations with AI (PowerPoint)',
+          'Draft impactful documents using AI (Word)',
+          'Make your meetings more productive with AI (Teams)',
+          'Uncover new data insights with AI (Excel)',
+          'From inbox to impact (Outlook)',
+        ],
+      },
       {
         titolo: 'AI-901 — Artificial Intelligence Fundamentals with Azure AI',
         prerequisiti: 'Basic IT knowledge. Some Python programming and basic cloud concepts are helpful.',
@@ -37,7 +55,7 @@ export const aree: AreaCorsi[] = [
         target:
           'People at the start of a technical path in AI (students, IT generalists, developers) who want a grounding in Azure AI services before moving on to more advanced courses.',
         esame: 'AI-901 (Microsoft Azure AI Fundamentals)',
-        notaDocente: 'I have passed the AI-900 exam.',
+        notaDocente: 'I have passed the AI-900 exam (the previous version of the current AI-901).',
         argomenti: [
           'Fundamental concepts of artificial intelligence',
           'Machine Learning',

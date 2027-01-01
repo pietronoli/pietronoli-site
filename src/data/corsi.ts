@@ -29,8 +29,26 @@ export const aree: AreaCorsi[] = [
   {
     id: 'microsoft-ai',
     nome: 'Microsoft AI',
-    intro: 'Dai concetti di base dell\'intelligenza artificiale allo sviluppo di applicazioni e agenti su Microsoft Azure.',
+    intro: 'Dall\'uso di Microsoft Copilot nel lavoro quotidiano e dai concetti di base dell\'intelligenza artificiale fino allo sviluppo di applicazioni e agenti su Microsoft Azure.',
     corsi: [
+      {
+        titolo: 'MS-4018 — Redigere, analizzare e presentare con Copilot',
+        prerequisiti: 'Conoscenza di base di Microsoft 365.',
+        durata: '1 giorno',
+        descrizione:
+          'Come usare Microsoft Copilot e gli agenti per completare attività di lavoro reali nelle app di Microsoft 365: stesura di contenuti, analisi dei dati, preparazione delle riunioni e gestione delle comunicazioni.',
+        target:
+          'Utenti aziendali che vogliono usare Copilot per lavorare in modo più efficiente con Word, Excel, PowerPoint, Outlook e Teams.',
+        argomenti: [
+          'Introduzione a Microsoft 365 Copilot',
+          'Sbloccare la produttività e liberare la creatività con Microsoft Copilot Chat',
+          'Creare presentazioni efficaci con l\'IA (PowerPoint)',
+          'Redigere documenti di grande impatto con l\'IA (Word)',
+          'Rendere le riunioni più produttive con l\'IA (Teams)',
+          'Scoprire nuove informazioni dettagliate sui dati con l\'IA (Excel)',
+          'Dalla posta in arrivo all\'impatto (Outlook)',
+        ],
+      },
       {
         titolo: 'AI-901 — Fondamenti di Intelligenza Artificiale con Azure AI',
         prerequisiti: 'Nozioni di base di informatica. Sono utili i primi elementi di programmazione in Python e i concetti di base del cloud.',
@@ -40,7 +58,7 @@ export const aree: AreaCorsi[] = [
         target:
           'Chi è all\'inizio di un percorso tecnico nell\'AI (studenti, IT generalisti, sviluppatori) e vuole una base sui servizi AI di Azure prima di approfondire corsi più avanzati.',
         esame: 'AI-901 (Microsoft Azure AI Fundamentals)',
-        notaDocente: 'Ho superato l\'esame AI-900.',
+        notaDocente: 'Ho superato l\'esame AI-900 (la versione precedente dell\'attuale AI-901).',
         argomenti: [
           'Concetti fondamentali di intelligenza artificiale',
           'Machine Learning',
