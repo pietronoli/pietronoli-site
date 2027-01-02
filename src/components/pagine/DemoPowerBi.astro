@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import { i18n, type Lang } from '../../i18n';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L, u } = i18n(lang);
+
+// Report pubblicato con «Pubblica sul web»: contiene solo dati inventati ed è visibile a chiunque abbia il link.
+const report = 'https://app.powerbi.com/view?r=eyJrIjoiNTljMjdhZDQtYjc2Yy00MjA1LTkwMzEtZTRjODNmYTZmYTAyIiwidCI6ImIzNzhmMTQ1LTcyM2UtNGQzZi04ZDc0LTBjOGMyYTRiOTI1ZiIsImMiOjl9';
+
+const prova = [
+  L('Cambia il periodo con le linguette YTD (dall’inizio dell’anno), QTD (dall’inizio del trimestre) e MTD (dall’inizio del mese).', 'Change the period with the YTD (year to date), QTD (quarter to date) and MTD (month to date) tabs.'),
+  L('Passa all’analisi e ai grafici con i due pulsanti in alto a sinistra.', 'Open the analysis and chart pages with the two buttons at the top left.'),
+  L('In «Analisi vendite» confronta gli anni, guarda i primi 10 e apri la scheda «Geografia» con le mappe.', 'In “Analisi vendite” (sales analysis) compare years, see the top 10 and open the “Geografia” (geography) tab with its maps.'),
+  L('Filtra i dati con l’imbuto in alto a destra.', 'Filter the data with the funnel at the top right.'),
+];
+---
+
+<Base
+  lang={lang}
+  title={L('Demo Power BI: report di analisi delle vendite – Pietro Noli', 'Power BI demo: sales analysis report – Pietro Noli')}
+  description={L('Un report Power BI interattivo sulle vendite di prodotti alimentari: fatturato, quantità ordinate e consegnate, clienti, agenti e mappe. Azienda e dati inventati.', 'An interactive Power BI report on food product sales: revenue, ordered and delivered quantities, customers, sales agents and maps. Fictitious company and data.')}
+>
+  <section class="section">
+    <div class="wrap pbi">
+      <a class="indietro" href={u('/servizi')}>← {L('Torna ai servizi', 'Back to services')}</a>
+      <p class="eyebrow">Demo</p>
+      <h1>{L('Report Power BI delle vendite', 'Power BI sales report')}</h1>
+      <p class="intro">{L('Le vendite di un’azienda alimentare in un report interattivo: quantità ordinate e consegnate, fatturato e prezzo medio, con il confronto rispetto all’anno precedente, le analisi per cliente, prodotto e agente e le mappe. L’azienda, i clienti, gli agenti e i numeri sono inventati; il report simula la situazione al 9 dicembre 2027.', 'The sales of a food company in an interactive report: ordered and delivered quantities, revenue and average price, compared with the previous year, with analyses by customer, product and sales agent, plus maps. The company, customers, agents and figures are fictitious; the report simulates the situation as of 9 December 2027. The report labels are in Italian.')}</p>
+
+      <div class="cornice" data-cornice>
+        <img src="/img/demo/power-bi-vendite.png" width="1440" height="900" alt={L('Anteprima del report: quantità ordinate e consegnate, percentuale di evasione, fatturato e prezzo medio con i relativi indicatori.', 'Report preview: ordered and delivered quantities, fulfilment rate, revenue and average price with their gauges.')} />
+        <a class="btn btn--solid apri" href={report} target="_blank" rel="noopener" data-carica>{L('Apri il report interattivo', 'Open the interactive report')}</a>
+      </div>
+      <p class="nota">
+        {L('Il report è ospitato da Microsoft e si carica solo quando premi il pulsante. Sul telefono conviene aprirlo ', 'The report is hosted by Microsoft and loads only when you press the button. On a phone it is better to open it ')}<a href={report} target="_blank" rel="noopener">{L('a tutto schermo', 'full screen')}</a>{L(', tenendo lo schermo in orizzontale.', ', holding the phone sideways.')}
+        <a href={u('/privacy')}>{L('Informativa privacy', 'Privacy notice')}</a>
+      </p>
+
+      <h2>{L('Che cosa puoi provare', 'What you can try')}</h2>
+      <ul>
+        {prova.map((v) => <li>{v}</li>)}
+      </ul>
+
+      <p class="azioni">
+        <a class="btn btn--solid" href={u('/contatti')}>{L('Vuoi un report così sui tuoi dati? Scrivimi', 'Want a report like this on your data? Get in touch')}</a>
+        <a class="btn" href={u('/demo')}>{L('Prova anche la demo di Conversational BI', 'Try the Conversational BI demo too')}</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Al primo clic il report viene caricato nella pagina; senza JavaScript il pulsante lo apre in una nuova scheda.
+  document.querySelector('[data-carica]')?.addEventListener('click', (e) => {
+    const link = e.currentTarget as HTMLAnchorElement;
+    const cornice = link.closest('[data-cornice]');
+    if (!cornice || window.innerWidth < 700) return;
+    e.preventDefault();
+    const f = document.createElement('iframe');
+    f.src = link.href;
+    f.title = document.querySelector('h1')?.textContent ?? 'Power BI';
+    f.allowFullscreen = true;
+    cornice.replaceChildren(f);
+    cornice.classList.add('attivo');
+    f.focus();
+  });
+</script>
+
+<style is:global>
+  .pbi .indietro { display: inline-block; margin-bottom: 1.4rem; font-size: 0.9rem; color: var(--text-primary); text-decoration: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0.4rem 1rem; }
+  .pbi .indietro:hover, .pbi .indietro:focus-visible { border-color: var(--signal-blue); }
+  .pbi .indietro + .eyebrow { margin-top: 0; }
+  .pbi .intro { margin-top: 1rem; max-width: none; color: var(--text-secondary); font-size: 1.1rem; }
+  .pbi .cornice { position: relative; margin-top: 2rem; aspect-ratio: 600 / 373.5; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: #fff; }
+  .pbi .cornice img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .pbi .cornice .apri { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); }
+  .pbi .cornice iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .pbi .nota { margin-top: 0.8rem; max-width: none; font-size: 0.85rem; color: var(--text-secondary); }
+  .pbi h2 { margin: 2.5rem 0 0.8rem; font-size: 1.5rem; }
+  .pbi ul { color: var(--text-secondary); padding-left: 1.2rem; }
+  .pbi li { margin-bottom: 0.4rem; }
+  .pbi .azioni { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; max-width: none; }
+</style>
