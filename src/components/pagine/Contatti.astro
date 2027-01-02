@@ -17,9 +17,10 @@ const { L, u } = i18n(lang);
       <div>
         <p class="eyebrow">{L("Contatti", "Contact")}</p>
         <h1 style="margin-bottom:1rem;">{L("Parliamo del tuo progetto.", "Let's talk about your project.")}</h1>
-        <p style="color:var(--text-secondary); margin-bottom:2rem;">
+        <p style="color:var(--text-secondary); margin-bottom:1rem;">
           {L("Compila il modulo con due righe di contesto: ti rispondo io direttamente, di solito entro un giorno lavorativo.", "Fill in the form with a few lines of context: I will reply personally, usually within one working day.")}
         </p>
+        <p style="margin-bottom:2rem;">{L("Hai un dubbio prima di scrivermi? ", "Have a question before writing? ")}<a href={u('/faq')}>{L("Leggi le domande frequenti", "Read the FAQ")} →</a></p>
 
         <div class="panel">
           <p class="eyebrow">{L("Contatto diretto", "Direct contact")}</p>

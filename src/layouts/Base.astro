@@ -108,11 +108,12 @@ const nav = [
         </div>
         <div>
           <p class="eyebrow">{L('Sito', 'Website')}</p>
-          <p style="font-size:0.92rem;">
-            <a href={u('/servizi')} style="text-decoration:none;">{L('Servizi', 'Services')}</a><br />
-            <a href={u('/corsi')} style="text-decoration:none;">{L('Corsi', 'Courses')}</a><br />
-            <a href={u('/software')} style="text-decoration:none;">Software</a><br />
-            <a href={u('/contatti')} style="text-decoration:none;">{L('Contatti', 'Contact')}</a><br />
+          <p style="font-size:0.92rem; display:grid; grid-template-rows:repeat(3, auto); grid-auto-flow:column; justify-content:start; column-gap:1.8rem;">
+            <a href={u('/servizi')} style="text-decoration:none;">{L('Servizi', 'Services')}</a>
+            <a href={u('/corsi')} style="text-decoration:none;">{L('Corsi', 'Courses')}</a>
+            <a href={u('/software')} style="text-decoration:none;">Software</a>
+            <a href={u('/contatti')} style="text-decoration:none;">{L('Contatti', 'Contact')}</a>
+            <a href={u('/faq')} style="text-decoration:none;">{L('Domande frequenti', 'FAQ')}</a>
             <a href={u('/privacy')} style="text-decoration:none;">{L('Informativa sulla privacy', 'Privacy notice')}</a>
           </p>
         </div>

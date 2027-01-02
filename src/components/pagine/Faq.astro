@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { faqSito } from '../../data/faq-sito';
+import { i18n, type Lang } from '../../i18n';
+
+const { lang = 'it' } = Astro.props as { lang?: Lang };
+const { L, u } = i18n(lang);
+const gruppi = faqSito(lang);
+
+// Dati strutturati (schema.org): descrivono domande e risposte ai motori di ricerca.
+const datiFaq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: gruppi.flatMap((g) => g.voci).map((v) => ({ '@type': 'Question', name: v.d, acceptedAnswer: { '@type': 'Answer', text: v.r } })),
+};
+---
+
+<Base
+  lang={lang}
+  title={L('Domande frequenti su consulenza BI, AI e corsi – Pietro Noli', 'FAQ on BI consulting, AI and courses – Pietro Noli')}
+  description={L('Risposte alle domande più comuni su consulenza Business Intelligence, intelligenza artificiale, Conversational BI e corsi Power BI, AI e IBM Cognos.', 'Answers to common questions on Business Intelligence consulting, artificial intelligence, Conversational BI and Power BI, AI and IBM Cognos courses.')}
+>
+  <section class="section">
+    <div class="wrap faq" style="max-width:760px;">
+      <a class="indietro" href={u('/')}>← {L('Torna indietro', 'Go back')}</a>
+      <p class="eyebrow">FAQ</p>
+      <h1>{L('Domande frequenti', 'Frequently asked questions')}</h1>
+
+      {gruppi.map((g) => (
+        <>
+          <h2>{g.titolo}</h2>
+          {g.voci.map((v) => (
+            <details>
+              <summary>{v.d}</summary>
+              <p>{v.r}</p>
+              {v.link && <p><a href={v.link.href}>{v.link.testo} →</a></p>}
+            </details>
+          ))}
+        </>
+      ))}
+
+      <p style="margin-top:2.5rem; text-align:center;"><a class="btn btn--solid" href={u('/contatti')}>{L('Hai un’altra domanda? Scrivimi', 'Another question? Get in touch')}</a></p>
+    </div>
+  </section>
+  <script type="application/ld+json" set:html={JSON.stringify(datiFaq)} />
+</Base>
+
+<script>
+  // Torna alla pagina da cui si è arrivati; se si è arrivati da fuori (motore di ricerca, link diretto), porta alla home.
+  document.querySelector('.indietro')?.addEventListener('click', (e) => {
+    if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+</script>
+
+<style>
+  .faq .indietro { display: inline-block; margin-bottom: 1.4rem; font-size: 0.9rem; color: var(--text-primary); text-decoration: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0.4rem 1rem; }
+  .faq .indietro:hover, .faq .indietro:focus-visible { border-color: var(--signal-blue); }
+  .faq .indietro + .eyebrow { margin-top: 0; }
+  .faq h2 { margin: 2.5rem 0 0.6rem; font-size: 1.7rem; }
+  .faq details { border-top: 1px solid var(--line-strong); }
+  .faq details:last-of-type { border-bottom: 1px solid var(--line-strong); }
+  .faq summary { cursor: pointer; padding: 0.9rem 0; font-weight: 600; }
+  .faq summary::marker { color: var(--signal-cyan); }
+  .faq details p { margin: 0 0 0.9rem; max-width: none; color: var(--text-secondary); }
+  .faq details a { color: var(--signal-cyan); }
+</style>
