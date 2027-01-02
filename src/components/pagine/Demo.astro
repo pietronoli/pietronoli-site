@@ -46,7 +46,7 @@ const guida = [
           <input id="domanda-libera" name="domanda" type="text" maxlength="200" required autocomplete="off" placeholder={L("Es. quanto ha venduto il pesto in Francia nel 2026?", "E.g. how much pesto did we sell in France in 2026?")} />
           <button type="submit" class="btn btn--solid">{L("Chiedi", "Ask")}</button>
         </div>
-        <p class="avviso">{L("La domanda viene inviata a un servizio di AI (Anthropic) per essere interpretata: non scrivere dati personali. ", "Your question is sent to an AI service (Anthropic) to be interpreted: do not enter personal data. ")}<a href={u('/privacy')}>{L("Informativa privacy", "Privacy notice")}</a></p>
+        <p class="avviso">{L("La domanda viene inviata a un servizio di AI (Anthropic) per essere interpretata e mi viene segnalata via email: non scrivere dati personali. ", "Your question is sent to an AI service (Anthropic) to be interpreted and is forwarded to me by email: do not enter personal data. ")}<a href={u('/privacy')}>{L("Informativa privacy", "Privacy notice")}</a></p>
         <p class="contatore" data-contatore aria-live="polite" hidden></p>
       </form>
 

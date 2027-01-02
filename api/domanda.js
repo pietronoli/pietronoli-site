@@ -1,6 +1,7 @@
 // Funzione eseguita da Vercel: trasforma una domanda in linguaggio naturale in un'interrogazione
 // sui dati della demo. L'AI NON calcola e non riceve i numeri: sceglie solo misura, filtri e raggruppamento.
 // Serve la variabile ANTHROPIC_API_KEY (su Vercel; in locale nel file .env, che non va su GitHub).
+// Con RESEND_API_KEY ogni domanda viene anche segnalata via email (servizio Resend).
 import Anthropic from '@anthropic-ai/sdk';
 import { FAMIGLIE, REGIONI, CLIENTI, ARTICOLI } from '../src/lib/demo-elenchi.js';
 
@@ -106,6 +107,24 @@ export function componi(r) {
   return q;
 }
 
+// Email di avviso: solo domanda ed esito, niente indirizzo IP. Se non parte, il visitatore non se ne accorge.
+const AVVISA_A = process.env.NOTIFICHE_A || 'pietro@pietronoli.it';
+const AVVISA_DA = process.env.NOTIFICHE_DA || 'Demo pietronoli.it <demo@notifiche.pietronoli.it>';
+async function notifica(domanda, esito) {
+  if (!process.env.RESEND_API_KEY) return;
+  try {
+    const risposta = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: AVVISA_DA, to: AVVISA_A, subject: 'Demo Conversational BI: nuova domanda', text: `Domanda: ${domanda}\nEsito: ${esito}\n` }),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!risposta.ok) console.error('notifica:', risposta.status, await risposta.text());
+  } catch (errore) {
+    console.error('notifica:', errore.message);
+  }
+}
+
 export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0];
   // GET: la pagina chiede quante domande restano, senza consumarne.
@@ -131,12 +150,18 @@ export default async function handler(req, res) {
       output_config: { effort: 'low', format: { type: 'json_schema', schema } },
       ...(conRiserva ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
     });
-    if (risposta.stop_reason === 'refusal') return res.status(200).json({ query: null, ...disponibili(ip) });
+    if (risposta.stop_reason === 'refusal') {
+      await notifica(domanda, 'rifiutata dall\'AI');
+      return res.status(200).json({ query: null, ...disponibili(ip) });
+    }
     if (risposta.stop_reason !== 'end_turn') throw new Error('risposta incompleta: ' + risposta.stop_reason);
     const testo = risposta.content.find((b) => b.type === 'text')?.text;
-    return res.status(200).json({ query: componi(JSON.parse(testo)), ...disponibili(ip) });
+    const query = componi(JSON.parse(testo));
+    await notifica(domanda, query ? 'capita ' + JSON.stringify(query) : 'non capita');
+    return res.status(200).json({ query, ...disponibili(ip) });
   } catch (errore) {
     console.error('domanda:', errore instanceof Anthropic.APIError ? `${errore.status} ${errore.message}` : errore.message);
+    await notifica(domanda, 'errore del servizio');
     return res.status(502).json({ errore: 'servizio', ...disponibili(ip) });
   }
 }

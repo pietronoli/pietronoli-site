@@ -6,7 +6,7 @@ const apiLocale = {
   name: 'api-locale',
   configureServer(server) {
     const env = loadEnv('development', process.cwd(), '');
-    for (const k of ['ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'DEMO_MODEL']) if (env[k]) process.env[k] = env[k];
+    for (const k of ['ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'DEMO_MODEL', 'RESEND_API_KEY', 'NOTIFICHE_A', 'NOTIFICHE_DA']) if (env[k]) process.env[k] = env[k];
     server.middlewares.use('/api/domanda', async (req, res) => {
       let testo = '';
       for await (const pezzo of req) testo += pezzo;
