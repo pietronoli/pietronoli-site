@@ -7,12 +7,13 @@ const { lang = 'it' } = Astro.props as { lang?: Lang };
 const { L, u } = i18n(lang);
 // Che cosa si può chiedere: deve restare allineato ai dati in demo-vendite.ts.
 const guida = [
-  [L('Periodo', 'Period'), L('Anni 2024, 2025 e 2026, insieme o separati, anche per singolo mese.', 'Years 2024, 2025 and 2026, together or separately, also by single month.')],
+  [L('Periodo', 'Period'), L('Anni 2024, 2025 e 2026, insieme o separati, anche per trimestre o per singolo mese.', 'Years 2024, 2025 and 2026, together or separately, also by quarter or single month.')],
   [L('Geografia', 'Geography'), L('Le 20 regioni italiane e, per l\'estero, Germania, Francia e Spagna.', 'The 20 Italian regions and, abroad, Germany, France and Spain.')],
   [L('Prodotti', 'Products'), L(`${numeroProdotti} prodotti in cinque linee: pasta, sughi, olio, aceto e snack.`, `${numeroProdotti} products in five lines: pasta, sauces, oil, vinegar and snacks.`)],
   [L('Clienti', 'Customers'), L(`${numeroClienti} supermercati, grossisti e distributori.`, `${numeroClienti} supermarkets, wholesalers and distributors.`)],
   [L('Misure', 'Measures'), L('Fatturato, margine, margine % e quantità vendute (in confezioni).', 'Revenue, margin, margin % and quantities sold (in packs).')],
-  [L('Analisi', 'Analyses'), L('Totali, classifiche (migliori e peggiori), andamento nel tempo, crescita rispetto all\'anno precedente e confronto fra due misure. Grafici a barre, colonne, linee, torta, ciambella, a dispersione e a cascata.', 'Totals, rankings (best and worst), trends over time, growth compared with the previous year and two measures side by side. Bar, column, line, pie, doughnut, scatter and waterfall charts.')],
+  [L('Grafici', 'Charts'), L('A barre, a colonne, a linee, ad area, a torta, a ciambella, a dispersione e a cascata.', 'Bar, column, line, area, pie, doughnut, scatter and waterfall charts.')],
+  [L('Analisi', 'Analyses'), L('Totali, classifiche (migliori e peggiori), andamento nel tempo, crescita rispetto all\'anno precedente e confronto fra due misure.', 'Totals, rankings (best and worst), trends over time, growth compared with the previous year and two measures side by side.')],
 ];
 ---
 <Base
@@ -142,8 +143,8 @@ const guida = [
   }
 
   type Punto = { nome: string; valore: number; prima?: number; secondo?: number };
-  // Grafico cartesiano: colonne oppure linee, con una serie o due (anno scelto e anno precedente).
-  function cartesiano(punti: Punto[], q: Query, tipo: 'colonne' | 'linee') {
+  // Grafico cartesiano: colonne, linee o area (linee con il fondo colorato), con una serie o due (anno scelto e anno precedente).
+  function cartesiano(punti: Punto[], q: Query, tipo: 'colonne' | 'linee' | 'area') {
     const doppio = q.confronto === 'andamento';
     const spazio = q$<HTMLElement>('.grafico').clientWidth || 320;
     const sx = spazio < 420 ? 74 : 86, dx = spazio < 420 ? 4 : 16, su = 12;
@@ -173,9 +174,16 @@ const guida = [
         : svg('text', { x: x(i), y: A - 8, 'text-anchor': 'middle' }, p.nome));
     });
     const cursore = svg('line', { y1: su, y2: A - giu, class: 'cursore', visibility: 'hidden' });
-    if (tipo === 'linee') {
+    if (tipo !== 'colonne') {
       const traccia = (f: (p: Punto) => number, classe: string) =>
         s.append(svg('polyline', { points: punti.map((p, i) => `${x(i)},${y(f(p))}`).join(' '), class: classe }));
+      // Il fondo colorato parte dalla linea dello zero; le aree stanno sotto a tutte le linee.
+      const riempi = (f: (p: Punto) => number, classe: string) =>
+        s.append(svg('polygon', { points: `${x(0)},${y(0)} ` + punti.map((p, i) => `${x(i)},${y(f(p))}`).join(' ') + ` ${x(punti.length - 1)},${y(0)}`, class: classe }));
+      if (tipo === 'area') {
+        if (doppio) riempi((p) => p.prima!, 'area prima');
+        riempi((p) => p.valore, 'area');
+      }
       if (doppio) traccia((p) => p.prima!, 'linea prima');
       traccia((p) => p.valore, 'linea');
       if (!doppio) punti.forEach((p, i) => s.append(svg('circle', { cx: x(i), cy: y(p.valore), r: 4, class: 'punto' })));
@@ -338,13 +346,13 @@ const guida = [
   }
 
   // Quali grafici hanno senso per questa risposta; il primo è quello proposto.
-  const nomiTipi: Record<Grafico, string> = { barre: L('Barre', 'Bars'), colonne: L('Colonne', 'Columns'), linee: L('Linee', 'Lines'), torta: L('Torta', 'Pie'), ciambella: L('Ciambella', 'Doughnut'), dispersione: L('Dispersione', 'Scatter'), cascata: L('Cascata', 'Waterfall') };
+  const nomiTipi: Record<Grafico, string> = { barre: L('Barre', 'Bars'), colonne: L('Colonne', 'Columns'), linee: L('Linee', 'Lines'), area: L('Area', 'Area'), torta: L('Torta', 'Pie'), ciambella: L('Ciambella', 'Doughnut'), dispersione: L('Dispersione', 'Scatter'), cascata: L('Cascata', 'Waterfall') };
   function tipiPrevisti(q: Query, punti: Punto[]): Grafico[] {
     if (q.misura2 && q.per) return ['dispersione'];
     if (q.confronto === 'contributo') return ['cascata', 'barre'];
     if (!q.per || punti.length < 2) return q.per ? ['barre'] : [];
-    if (q.confronto === 'andamento') return ['linee', 'colonne'];
-    if (q.per === 'mese' || q.per === 'anno') return ['barre', 'colonne', 'linee'];
+    if (q.confronto === 'andamento') return ['linee', 'area', 'colonne'];
+    if (q.per === 'mese' || q.per === 'trimestre' || q.per === 'anno') return ['barre', 'colonne', 'linee', 'area'];
     // La torta solo per quantità che si sommano, su tutte le voci (non «i primi 10»).
     const parti = !q.confronto && !q.top && q.misura !== 'marginePerc' && punti.every((p) => p.valore > 0);
     return parti ? ['barre', 'colonne', 'torta', 'ciambella'] : ['barre', 'colonne'];
@@ -407,8 +415,8 @@ const guida = [
       frase = `${r.soggetto}. ` + L(`Ogni punto è una voce. Più in alto per ${r.misura.toLowerCase()}: ${a.nome}; per ${r.misura2.toLowerCase()}: ${b.nome}.`, `Each dot is one item. Highest ${r.misura.toLowerCase()}: ${a.nome}; highest ${r.misura2.toLowerCase()}: ${b.nome}.`);
     }
     else {
-      // Per i mesi l'elenco è in ordine di calendario: il migliore va cercato.
-      const p = (q.per === 'mese' || q.per === 'anno') && !q.top ? [...r.punti].sort((x, y) => (q.ordine === 'basso' ? x.valore - y.valore : y.valore - x.valore))[0] : r.punti[0];
+      // Per mesi e trimestri l'elenco è in ordine di calendario: il migliore va cercato.
+      const p = (q.per === 'mese' || q.per === 'trimestre' || q.per === 'anno') && !q.top ? [...r.punti].sort((x, y) => (q.ordine === 'basso' ? x.valore - y.valore : y.valore - x.valore))[0] : r.punti[0];
       const dove = q.ordine === 'basso' ? L("all'ultimo posto", 'in last place') : L('al primo posto', 'in first place');
       frase = `${r.soggetto}, ${dove}: ${p.nome}, ${L('con', 'with')} ${formato(p.valore, q, true)}.`;
     }
@@ -572,6 +580,8 @@ const guida = [
   .linee .cursore { stroke: var(--text-secondary); stroke-dasharray: 3 3; }
   .linee .linea { fill: none; stroke: #3b7bf0; stroke-width: 2; stroke-linejoin: round; }
   .linee .linea.prima { stroke: #c9822a; }
+  .linee .area { fill: #3b7bf0; fill-opacity: 0.28; }
+  .linee .area.prima { fill: #c9822a; fill-opacity: 0.18; }
   .linee .fumetto { position: absolute; top: 0; transform: translateX(-50%); display: grid; padding: 0.4rem 0.7rem; font-size: 0.8rem; white-space: nowrap; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 8px; pointer-events: none; }
   .linee .fumetto[hidden] { display: none; }
   .demo .tabella { margin-top: 1.2rem; font-size: 0.9rem; }

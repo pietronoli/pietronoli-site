@@ -140,8 +140,8 @@ for (const anno of ANNI)
       }));
 
 export type Misura = 'fatturato' | 'margine' | 'marginePerc' | 'quantita';
-export type Dimensione = 'regione' | 'cliente' | 'famiglia' | 'prodotto' | 'mese' | 'anno' | 'paese';
-export type Grafico = 'barre' | 'colonne' | 'linee' | 'torta' | 'ciambella' | 'dispersione' | 'cascata';
+export type Dimensione = 'regione' | 'cliente' | 'famiglia' | 'prodotto' | 'mese' | 'trimestre' | 'anno' | 'paese';
+export type Grafico = 'barre' | 'colonne' | 'linee' | 'area' | 'torta' | 'ciambella' | 'dispersione' | 'cascata';
 export interface Query {
   misura: Misura;
   anno: number;
@@ -150,6 +150,7 @@ export interface Query {
   famiglia?: number;
   cliente?: number;
   mese?: number; // 0 = gennaio
+  trimestre?: number; // 0 = gennaio-marzo
   prodotto?: string; // parole da cercare nel nome del prodotto
   ordine?: 'alto' | 'basso';
   top?: number;
@@ -166,7 +167,7 @@ export const esempi: { domanda: Testo; query: Query }[] = [
   { domanda: ['Il peso di ogni linea di prodotto sul fatturato 2026', 'Share of each product line in 2026 revenue'], query: { misura: 'fatturato', anno: 2026, per: 'famiglia', grafico: 'torta' } },
   { domanda: ['Quali regioni italiane sono cresciute e quali calate rispetto al 2025?', 'Which Italian regions grew and which fell compared with 2025?'], query: { misura: 'fatturato', anno: 2026, per: 'regione', regione: ITALIA, confronto: 'crescita' } },
   { domanda: ['Fatturato e margine % di ogni prodotto nel 2026', 'Revenue and margin % of each product in 2026'], query: { misura: 'fatturato', misura2: 'marginePerc', anno: 2026, per: 'prodotto' } },
-  { domanda: ['Fatturato anno per anno', 'Revenue year by year'], query: { misura: 'fatturato', anno: TUTTI, per: 'anno', grafico: 'colonne' } },
+  { domanda: ['Fatturato per trimestri', 'Revenue by quarter'], query: { misura: 'fatturato', anno: TUTTI, per: 'trimestre', grafico: 'colonne' } },
   { domanda: ['I 10 prodotti più venduti in Germania nel 2026', 'Top 10 products sold in Germany in 2026'], query: { misura: 'quantita', anno: 2026, per: 'prodotto', regione: 20, top: 10 } },
   { domanda: ['Chi ha spinto la crescita del 2026?', 'What drove growth in 2026?'], query: { misura: 'fatturato', anno: 2026, per: 'paese', confronto: 'contributo' } },
 ];
@@ -175,7 +176,7 @@ const nomiMisure: Record<Misura, Testo> = {
   fatturato: ['Fatturato', 'Revenue'], margine: ['Margine', 'Margin'], marginePerc: ['Margine percentuale', 'Margin percentage'], quantita: ['Quantità vendute', 'Quantities sold'],
 };
 const nomiDimensioni: Record<Dimensione, Testo> = {
-  regione: ['regione', 'region'], cliente: ['cliente', 'customer'], famiglia: ['famiglia di prodotto', 'product family'], prodotto: ['prodotto', 'product'], mese: ['mese', 'month'], anno: ['anno', 'year'], paese: ['Paese', 'country'],
+  regione: ['regione', 'region'], cliente: ['cliente', 'customer'], famiglia: ['famiglia di prodotto', 'product family'], prodotto: ['prodotto', 'product'], mese: ['mese', 'month'], trimestre: ['trimestre', 'quarter'], anno: ['anno', 'year'], paese: ['Paese', 'country'],
 };
 export const mesi: Record<Lang, string[]> = {
   it: ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
@@ -186,14 +187,17 @@ function valore(sel: Riga[], misura: Misura) {
   const somma = (k: 'fatturato' | 'margine' | 'quantita') => sel.reduce((t, r) => t + r[k], 0);
   return misura === 'marginePerc' ? (somma('margine') / somma('fatturato')) * 100 : somma(misura);
 }
-const chiave = (r: Riga, d: Dimensione) =>
-  d === 'anno' ? r.anno : d === 'paese' ? Math.max(0, clienti[r.cliente][1] - REGIONI_ITALIANE + 1) : d === 'mese' ? r.mese : d === 'cliente' ? r.cliente : d === 'prodotto' ? r.prodotto : d === 'famiglia' ? prodotti[r.prodotto][1] : clienti[r.cliente][1];
+// Con tutti gli anni insieme ogni trimestre resta distinto per anno (chiave = anno × 4 + trimestre).
+const chiave = (r: Riga, d: Dimensione, tutti: boolean) =>
+  d === 'trimestre' ? (tutti ? r.anno * 4 : 0) + Math.floor(r.mese / 3) : d === 'anno' ? r.anno : d === 'paese' ? Math.max(0, clienti[r.cliente][1] - REGIONI_ITALIANE + 1) : d === 'mese' ? r.mese : d === 'cliente' ? r.cliente : d === 'prodotto' ? r.prodotto : d === 'famiglia' ? prodotti[r.prodotto][1] : clienti[r.cliente][1];
 
 const parole = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean);
 const cercaProdotti = (testo: string) => {
   const cercate = parole(testo);
   return new Set(prodotti.map((p, i) => [parole(p[0].join(' ')).join(' '), i] as const).filter(([nome]) => cercate.every((c) => nome.includes(c))).map(([, i]) => i));
 };
+
+const ordinali: Record<Lang, string[]> = { it: ['primo', 'secondo', 'terzo', 'quarto'], en: ['first', 'second', 'third', 'fourth'] };
 
 // Il soggetto della risposta, con tutti i filtri: «Fatturato della pasta in Francia nel gennaio 2026».
 function soggetto(q: Query, lang: Lang) {
@@ -205,7 +209,10 @@ function soggetto(q: Query, lang: Lang) {
   if (q.cliente !== undefined) parti.push((en ? 'for customer ' : 'per il cliente ') + clienti[q.cliente][0]);
   if (q.regione !== undefined) parti.push(en ? (q.regione === ESTERO ? 'outside Italy' : 'in ' + (q.regione === ITALIA ? 'Italy' : regioni[q.regione][0][1])) : inLuogo(q.regione));
   const primo = Math.min(...ANNI), ultimo = Math.max(...ANNI);
-  if (q.anno === TUTTI) {
+  if (q.trimestre !== undefined) {
+    const quale = en ? `in the ${ordinali.en[q.trimestre]} quarter` : `nel ${ordinali.it[q.trimestre]} trimestre`;
+    parti.push(q.anno === TUTTI ? `${quale} ${en ? `across all years (${primo}–${ultimo})` : `in tutti gli anni (${primo}-${ultimo})`}` : `${quale} ${en ? 'of' : 'del'} ${q.anno}`);
+  } else if (q.anno === TUTTI) {
     if (q.mese !== undefined) parti.push(en ? `in ${mesiInteri.en[q.mese]}` : `${/^[aeiou]/.test(mesiInteri.it[q.mese]) ? 'ad' : 'a'} ${mesiInteri.it[q.mese]}`);
     parti.push(en ? `across all years (${primo}–${ultimo})` : `in tutti gli anni (${primo}-${ultimo})`);
   } else if (q.mese !== undefined) parti.push(en ? `in ${mesiInteri.en[q.mese]} ${q.anno}` : `${/^[aeiou]/.test(mesiInteri.it[q.mese]) ? "nell'" : 'nel '}${mesiInteri.it[q.mese]} ${q.anno}`);
@@ -226,29 +233,32 @@ export function esegui(q: Query, lang: Lang) {
     && (q.cliente === undefined || r.cliente === q.cliente)
     && (q.famiglia === undefined || prodotti[r.prodotto][1] === q.famiglia)
     && (q.mese === undefined || r.mese === q.mese)
+    && (q.trimestre === undefined || Math.floor(r.mese / 3) === q.trimestre)
     && (!trovati || trovati.has(r.prodotto)));
   const attuale = filtra(q.anno);
   const precedente = q.confronto ? filtra(q.anno - 1) : [];
   const nome = (d: Dimensione, k: number) =>
-    d === 'anno' ? String(k) : d === 'paese' ? (k ? t(regioni[REGIONI_ITALIANE + k - 1][0]) : t(['Italia', 'Italy'])) : d === 'mese' ? mesi[lang][k] : d === 'cliente' ? clienti[k][0] : d === 'prodotto' ? t(prodotti[k][0]) : d === 'famiglia' ? t(famiglie[k]) : t(regioni[k][0]);
+    d === 'trimestre' ? (lang === 'en' ? 'Q' : 'T') + (k % 4 + 1) + (k >= 4 ? ' ' + Math.floor(k / 4) : '') : d === 'anno' ? String(k) : d === 'paese' ? (k ? t(regioni[REGIONI_ITALIANE + k - 1][0]) : t(['Italia', 'Italy'])) : d === 'mese' ? mesi[lang][k] : d === 'cliente' ? clienti[k][0] : d === 'prodotto' ? t(prodotti[k][0]) : d === 'famiglia' ? t(famiglie[k]) : t(regioni[k][0]);
 
   let punti: { nome: string; valore: number; prima?: number; secondo?: number }[] = [];
   if (q.per && attuale.length) {
     const d = q.per;
     const gruppi = (sel: Riga[]) => {
       const m = new Map<number, Riga[]>();
-      for (const r of sel) { const k = chiave(r, d); m.get(k)?.push(r) ?? m.set(k, [r]); }
+      for (const r of sel) { const k = chiave(r, d, q.anno === TUTTI); m.get(k)?.push(r) ?? m.set(k, [r]); }
       return m;
     };
     const prima_ = gruppi(precedente);
-    punti = [...gruppi(attuale)].map(([k, sel]) => {
+    const raccolti = [...gruppi(attuale)];
+    if (d === 'trimestre') raccolti.sort(([x], [y]) => x - y); // in ordine di calendario
+    punti = raccolti.map(([k, sel]) => {
       const v = valore(sel, q.misura);
       if (!q.confronto) return { nome: nome(d, k), valore: v, secondo: q.misura2 ? valore(sel, q.misura2) : undefined };
       const prima = valore(prima_.get(k) ?? [], q.misura);
       return { nome: nome(d, k), valore: q.confronto === 'crescita' ? (v / prima - 1) * 100 : q.confronto === 'contributo' ? v - prima : v, prima };
     }).filter((p) => Number.isFinite(p.valore));
     if (d === 'anno' && !q.top) punti.sort((x, y) => Number(x.nome) - Number(y.nome));
-    else if (d !== 'mese' || q.top) punti.sort((x, y) => (q.ordine === 'basso' ? x.valore - y.valore : y.valore - x.valore));
+    else if ((d !== 'mese' && d !== 'trimestre') || q.top) punti.sort((x, y) => (q.ordine === 'basso' ? x.valore - y.valore : y.valore - x.valore));
     if (q.top) punti = punti.slice(0, q.top);
   }
 
@@ -257,6 +267,7 @@ export function esegui(q: Query, lang: Lang) {
   if (q.per) parti.push((lang === 'en' ? 'by ' : 'per ') + t(nomiDimensioni[q.per]));
   parti.push(q.anno === TUTTI ? (lang === 'en' ? 'all years' : 'tutti gli anni') : (lang === 'en' ? 'year ' : 'anno ') + q.anno);
   if (q.mese !== undefined) parti.push((lang === 'en' ? 'month ' : 'mese ') + mesi[lang][q.mese]);
+  if (q.trimestre !== undefined) parti.push((lang === 'en' ? 'quarter Q' : 'trimestre T') + (q.trimestre + 1));
   if (q.regione !== undefined) parti.push(q.regione === ITALIA ? t(['Italia', 'Italy']) : q.regione === ESTERO ? t(['Estero', 'Outside Italy']) : t(regioni[q.regione][0]));
   if (q.cliente !== undefined) parti.push(clienti[q.cliente][0]);
   if (q.famiglia !== undefined) parti.push(t(famiglie[q.famiglia]));
