@@ -64,6 +64,11 @@
       "permanent": true
     },
     {
+      "source": "/celle-recensione",
+      "destination": "/celle/recensione",
+      "permanent": true
+    },
+    {
       "source": "/file-share",
       "destination": "/",
       "permanent": true
