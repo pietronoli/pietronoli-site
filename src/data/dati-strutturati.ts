@@ -6,6 +6,8 @@ import { i18n, type Lang } from '../i18n';
 const SITO = 'https://www.pietronoli.it';
 export const PERSONA = SITO + '/#pietro-noli';
 const ATTIVITA = SITO + '/#attivita';
+// La scheda dell'attività su Google Maps (Profilo dell'attività).
+const SCHEDA_GOOGLE = 'https://maps.app.goo.gl/Suf2QeBZM93rEt4Z8';
 
 export function datiStrutturati(lang: Lang) {
   const { L } = i18n(lang);
@@ -64,6 +66,8 @@ export function datiStrutturati(lang: Lang) {
     email: titolare.email,
     vatID: titolare.partitaIva,
     address: indirizzo,
+    sameAs: [SCHEDA_GOOGLE],
+    hasMap: SCHEDA_GOOGLE,
     founder: { '@id': PERSONA },
     employee: { '@id': PERSONA },
     knowsAbout: competenze,
